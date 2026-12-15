@@ -50,7 +50,7 @@ def load_index(vec_dir: Path, corpus_path: Path) -> tuple[list[dict], np.ndarray
     corpus = load_corpus(corpus_path)
     n = int(meta.get("count", len(vectors)))
     if n != len(vectors):
-        raise ValueError(f"vectors_meta count {n} != vectors.npy rows {len(vectors)}")
+        raise ValueError(f"vectors_meta count {n} != vector rows {len(vectors)}")
     if n > len(corpus):
         raise ValueError(f"{n} vectors but only {len(corpus)} corpus records")
     corpus = corpus[:n]
@@ -63,11 +63,44 @@ def load_index(vec_dir: Path, corpus_path: Path) -> tuple[list[dict], np.ndarray
     return corpus, vectors, meta
 
 
+SHARD_MAX_BYTES = 40_000_000   # GitHub refuses files over 100 MB and warns over 50 MB; stay well under both
+
+
+def save_vectors(out: Path, vec16: np.ndarray, meta: dict) -> list[str]:
+    """Write float16 vectors as shards vectors_000.npy, vectors_001.npy, ... (each under SHARD_MAX_BYTES)
+    and vectors_meta.json listing them. Old vector files in `out` are removed first, so no stale shard
+    can be loaded by mistake."""
+    out.mkdir(parents=True, exist_ok=True)
+    for old in list(out.glob("vectors_[0-9][0-9][0-9].npy")) + [out / "vectors.npy"]:
+        old.unlink(missing_ok=True)
+    row_bytes = max(vec16.shape[1] * vec16.itemsize, 1)
+    rows = max(SHARD_MAX_BYTES // row_bytes, 1)
+    names = []
+    for k, start in enumerate(range(0, max(len(vec16), 1), rows)):
+        name = f"vectors_{k:03d}.npy"
+        np.save(out / name, vec16[start:start + rows])
+        names.append(name)
+    (out / "vectors_meta.json").write_text(json.dumps({**meta, "shards": names}, indent=1))
+    return names
+
+
+def read_vector_files(vec_dir: Path, meta: dict) -> np.ndarray:
+    """Shards listed in the meta (new format) or a single vectors.npy (older runs)."""
+    if meta.get("shards"):
+        return np.concatenate([np.load(vec_dir / n) for n in meta["shards"]])
+    return np.load(vec_dir / "vectors.npy")
+
+
+def vector_files_mb(vec_dir: Path, meta: dict) -> list[float]:
+    names = meta.get("shards") or ["vectors.npy"]
+    return [(vec_dir / n).stat().st_size / 1e6 for n in names]
+
+
 def load_vectors(vec_dir: Path) -> tuple[np.ndarray, dict]:
     meta = json.loads((vec_dir / "vectors_meta.json").read_text(encoding="utf-8"))
     if meta["backend"] == "hash_standin" and submission_mode():
         raise StandInForbidden("stand-in vectors refused: SUBMISSION_MODE=1")
-    v = np.load(vec_dir / "vectors.npy").astype(np.float32)
+    v = read_vector_files(vec_dir, meta).astype(np.float32)
     v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
     return v, meta
 

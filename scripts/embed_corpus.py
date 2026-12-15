@@ -23,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder  # noqa: E402
-from app.search import corpus_fingerprint, load_corpus  # noqa: E402
+from app.search import corpus_fingerprint, load_corpus, save_vectors  # noqa: E402
 
 FIELD_DESC = {"embed_text": "crop: question", "embed_text_q": "question only"}
 
@@ -106,13 +106,12 @@ def main(argv=None) -> int:
         print("REFUSING to save: NaN/inf or all-zero vectors returned", file=sys.stderr)
         return 1
     vec16 = vec.astype(np.float16)
-    np.save(out / "vectors.npy", vec16)
-    (out / "vectors_meta.json").write_text(json.dumps({
+    save_vectors(out, vec16, {
         "backend": emb.backend, "model": "STAND-IN word hashing (not AI)" if emb.is_standin else "Param 2 Embedding",
         "dim": int(vec16.shape[1]), "count": int(vec16.shape[0]), "dtype": "float16",
         "embedded_field": a.field, "embedded_text": FIELD_DESC[a.field], "corpus_fingerprint": fp,
         "corpus_records_total": len(load_corpus(Path(a.corpus))),
-        "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=1))
+        "created": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     for c in part.glob("*"):
         c.unlink()
     part.rmdir()

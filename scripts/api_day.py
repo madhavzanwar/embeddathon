@@ -171,11 +171,11 @@ class Run:
         meta = json.loads((self.vec / "vectors_meta.json").read_text())
         if meta["backend"] != ("hash_standin" if self.reh else "param2") or meta["count"] != n:
             raise Stop(f"unexpected vectors: {meta}")
-        mb = (self.vec / "vectors.npy").stat().st_size / 1e6
-        if mb > 95:
-            print(f"  WARNING: vectors.npy is {mb:.0f} MB; GitHub refuses files over 100 MB. Options: embed fewer records "
-                  f"(--budget-hours / plan), or ship the file with the deploy instead of git.", flush=True)
-        return {"count": meta["count"], "dim": meta["dim"], "field": meta["embedded_field"], "vectors_mb": round(mb, 1)}
+        sizes = [(self.vec / n).stat().st_size / 1e6 for n in (meta.get("shards") or ["vectors.npy"])]
+        if max(sizes) > 95:
+            print(f"  WARNING: a vector file is {max(sizes):.0f} MB; GitHub refuses files over 100 MB.", flush=True)
+        return {"count": meta["count"], "dim": meta["dim"], "field": meta["embedded_field"],
+                "vectors_mb": round(sum(sizes), 1), "vector_files": len(sizes)}
 
     def smoke(self):
         code = (

@@ -31,7 +31,7 @@ Official rule: building starts **16 Dec 2026, 6 pm IST**; planning allowed befor
 
 ## Architecture decisions
 - Python 3.13, FastAPI, numpy, vanilla HTML/CSS/JS (no build step). No vector DB, no Chroma. Brute-force cosine in numpy (corpus ≤ ~50k × dim; milliseconds).
-- Embed corpus once offline → save `data/vectors.npy` (float16) + `data/vectors_meta.json` (backend, model name, dim, count, date). Runtime embeds only the user's query.
+- Embed corpus once offline → save `data/vectors_*.npy` (float16, shards under 40 MB) + `data/vectors_meta.json` (backend, model name, dim, count, date). Runtime embeds only the user's query.
 - Single adapter `app/param2.py`: real Param 2 client (**format is TODO until API docs arrive 16 Dec — do not guess**) and a clearly labelled **stand-in** (`HASH_STANDIN`, word hashing, no AI) used only for development.
 - Stand-in must be impossible to ship: `SUBMISSION_MODE=1` makes server/eval/embed scripts refuse any stand-in vectors or backend; `scripts/check_submission.py` verifies; UI shows a red banner whenever the stand-in is active; stand-in outputs go to `reports/standin/` only. **Never present stand-in results/scores as Param 2 results.**
 - Word search = own BM25 (no model). Hybrid = side-by-side lists (and optional rank fusion). "Not sure" = cut-off on cosine score (and top1–top3 margin), threshold chosen from test data, adjustable in config.

@@ -44,8 +44,13 @@ python scripts/api_day.py --budget-hours 2
    (numbers per language and script, the failures as they are, what the threshold does, limits). Separate facts
    from opinions. Never quote stand-in numbers.
 2. Look at the app (`uvicorn app.main:app`) with real vectors: the red stand-in banner must be gone.
-3. Size: if `data/vectors.npy` is over 95 MB the runbook warns; GitHub refuses files over 100 MB.
+3. Size: vectors are saved as shards `data/vectors_000.npy`, ... under 40 MB each, so GitHub (100 MB limit) accepts them.
 4. Commit (author `madhavzanwar`, real dates): vectors, meta, config, saved examples, reports, README. Push.
-5. Deploy (free tier; set `BHARATGEN_API_KEY` as a host secret, `SUBMISSION_MODE=1` is already in the Dockerfile).
+5. Host choice, from measurements on 15 Dec (45,000 records, stand-in run, Docker test on this machine):
+   server peak RAM about 490 MB with 256-number vectors, 600 MB with 1,024, 800 MB with 2,048. Image 394 MB.
+   So a 512 MB free tier (e.g. Render) is too small; Hugging Face Spaces free CPU (16 GB) fits.
+   Docker test passed: with `SUBMISSION_MODE=1` (set in the image) the stand-in is refused at start;
+   with it off, search, the board and its call counts work.
+6. Deploy (free tier; set `BHARATGEN_API_KEY` as a host secret, `SUBMISSION_MODE=1` is already in the Dockerfile).
    Test the live link in a private window: Marathi, Hindi, English, a "not sure" question, the board.
-6. `python scripts/check_submission.py` passes. Submit the link before 17 Dec 6 pm IST.
+7. `python scripts/check_submission.py` passes. Submit the link before 17 Dec 6 pm IST.

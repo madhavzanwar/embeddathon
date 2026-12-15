@@ -10,6 +10,7 @@ def test_dockerfile_copies_server_data_files():
     copied = set(re.findall(r"data/[\w.]+", " ".join(l for l in docker.splitlines() if l.startswith("COPY"))))
     main = (ROOT / "app" / "main.py").read_text()
     needed = {f"data/{n}" for n in re.findall(r'ROOT / "data" / "([\w.]+)"', main)}
-    needed |= {"data/corpus.jsonl", "data/vectors.npy", "data/vectors_meta.json"}
+    needed |= {"data/corpus.jsonl", "data/vectors_meta.json"}
+    assert "data/vectors_*.npy" in docker, "Dockerfile must copy the vector shards"
     assert "data/call_counts.json" in needed
     assert needed <= copied, f"missing in Dockerfile: {needed - copied}"

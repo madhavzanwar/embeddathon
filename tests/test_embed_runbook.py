@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 import app.param2 as P
-from app.search import corpus_fingerprint, load_index
+from app.search import corpus_fingerprint, load_index, load_vectors
 from scripts import embed_corpus as E
 
 
@@ -51,7 +51,7 @@ def test_failure_midway_keeps_progress_and_resume_matches_clean_run(corpus, tmp_
     monkeypatch.setattr(P.Embedder, "embed", real)
     assert run(p, tmp_path / "v") == 0
     assert run(p, tmp_path / "clean") == 0
-    a = np.load(tmp_path / "v" / "vectors.npy"); b = np.load(tmp_path / "clean" / "vectors.npy")
+    a = load_vectors(tmp_path / "v")[0]; b = load_vectors(tmp_path / "clean")[0]
     assert np.array_equal(a, b)
 
 
@@ -158,3 +158,32 @@ def test_read_env_key(tmp_path):
     assert A.read_env_key(tmp_path / "missing") == ""
     p.write_text("BHARATGEN_API_KEY=\n")
     assert A.read_env_key(p) == ""
+
+
+# ---- sharded vector files (GitHub refuses files over 100 MB)
+def test_save_vectors_shards_and_reloads(tmp_path, monkeypatch):
+    import app.search as S
+    monkeypatch.setattr(S, "SHARD_MAX_BYTES", 8 * 2 * 3)          # 3 rows of dim 8 float16 per shard
+    vec = np.random.default_rng(0).normal(size=(10, 8)).astype(np.float16)
+    (tmp_path / "vectors.npy").write_bytes(b"stale")                # an old single file must not survive
+    (tmp_path / "vectors_009.npy").write_bytes(b"stale")
+    names = S.save_vectors(tmp_path, vec, {"backend": "hash_standin", "count": 10})
+    assert names == ["vectors_000.npy", "vectors_001.npy", "vectors_002.npy", "vectors_003.npy"]
+    assert not (tmp_path / "vectors.npy").exists() and not (tmp_path / "vectors_009.npy").exists()
+    meta = json.loads((tmp_path / "vectors_meta.json").read_text())
+    assert np.array_equal(S.read_vector_files(tmp_path, meta), vec)
+
+
+def test_real_size_shards_stay_under_github_limits(tmp_path):
+    from app.search import SHARD_MAX_BYTES, save_vectors
+    vec = np.zeros((45_000, 2048), dtype=np.float16)                # worst case: long vectors, 184 MB in total
+    vec[:, 0] = 1
+    names = save_vectors(tmp_path, vec, {"backend": "x", "count": 45_000})
+    sizes = [(tmp_path / n).stat().st_size for n in names]
+    assert len(names) == 5 and max(sizes) < 50_000_000 and max(sizes) <= SHARD_MAX_BYTES + 200
+
+
+def test_load_vectors_reads_old_single_file(tmp_path):
+    np.save(tmp_path / "vectors.npy", np.ones((3, 4), dtype=np.float16))
+    (tmp_path / "vectors_meta.json").write_text(json.dumps({"backend": "x", "count": 3}))
+    assert load_vectors(tmp_path)[0].shape == (3, 4)
