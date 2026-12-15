@@ -151,3 +151,23 @@ button.link.back:hover{background:#fff}
   .weakbox{padding:14px}
   .weak-p{margin-bottom:10px}
 }
+
+/* step 9: home / ask screen */
+.band{margin:-16px -16px 16px;padding:20px 16px 24px;background:var(--tint);border-bottom:1px solid #DCE3CA}
+@media (min-width:672px){.band{border:1px solid #DCE3CA;border-top:0;border-radius:0 0 16px 16px}}
+.band h1{margin:0}
+.band .sub{font-size:14.5px;line-height:1.55;color:#4A5A4C;margin:4px 0 0}
+.chips.langs{flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chips.langs .chip{flex:0 0 auto;min-height:40px;padding:6px 16px;font-size:15px;line-height:1.4;color:#2B362C;background:var(--surface);border:1px solid #D4DCC8}
+.chips.langs .chip:hover{border-color:var(--g)}
+.chips.langs .chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.search-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.search-card label{margin:0 0 8px;font-size:16px}
+.search-card textarea{display:block;min-height:96px;font-size:16px;line-height:1.6;padding:14px 16px;background:#FAFBF7;border:1.5px solid #869180;border-radius:12px;box-shadow:none;resize:vertical}
+.search-card textarea:focus{border-color:var(--g);background:var(--surface);box-shadow:0 0 0 3px rgba(42,91,52,.14)}
+.search-card button.big{min-height:48px;margin:12px 0 0;padding:12px;font-size:16px;border-radius:12px}
+.ex-label{font-size:13px;font-weight:600;color:var(--ink-2);margin:18px 0 10px}
+.examples button{margin:0 0 8px;min-height:44px;padding:11px 14px;font-size:14px;line-height:1.5;color:#263127;border-radius:12px;box-shadow:none}
+.examples button:hover,.examples button:active{background:#EFF4E4;border-color:#B8C9A4}
+#t-note{background:#F6F0DC;border:1px solid #E8DCBA;color:#5C4616;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;margin:20px 0 8px}
+.nowrap{white-space:nowrap}

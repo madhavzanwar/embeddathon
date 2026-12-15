@@ -11,13 +11,17 @@
 <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 <main>
   <section id="ask" class="screen">
-    <h1 id="t-title" tabindex="-1"></h1>
-    <p id="t-sub" class="sub"></p>
-    <div id="langs" class="chips"></div>
-    <label for="q" id="t-label"></label>
-    <textarea id="q" rows="4" maxlength="300"></textarea>
-    <button id="go" class="big"></button>
-    <p id="t-ex" class="sub"></p>
+    <header class="band">
+      <h1 id="t-title" tabindex="-1"></h1>
+      <p id="t-sub" class="sub"></p>
+      <div id="langs" class="chips langs"></div>
+    </header>
+    <div class="search-card">
+      <label for="q" id="t-label"></label>
+      <textarea id="q" rows="3" maxlength="300"></textarea>
+      <button id="go" class="big"></button>
+    </div>
+    <p id="t-ex" class="ex-label"></p>
     <div id="examples" class="examples"></div>
     <p id="t-note" class="warn"></p>
   </section>
