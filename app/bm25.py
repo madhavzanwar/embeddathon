@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 
-from .textutil import tokens
+from .textutil import content_tokens as tokens  # filler words removed (fair baseline)
 
 
 class BM25:

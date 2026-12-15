@@ -93,3 +93,16 @@ def test_devanagari_word_search_uses_answer_index():
 
 def test_danda_not_part_of_word():
     assert tokens("नियंत्रण। फवारणी॥") == ["नियंत्रण", "फवारणी"]
+
+
+def test_stopwords_only_filler():
+    from app.textutil import content_tokens
+    assert content_tokens("कापसावरील बोंडअळी नियंत्रण कसे करावे") == ["कापसावरील", "बोंडअळी", "नियंत्रण"]
+    assert content_tokens("How to control pink bollworm in cotton") == ["control", "pink", "bollworm", "cotton"]
+    assert content_tokens("gehu me peela ratua ka ilaj batao") == ["gehu", "peela", "ratua", "ilaj"]
+
+
+def test_filler_words_alone_do_not_match():
+    b = BM25(["बाष्पीभवन कमी कसे करावे", "कापूस बोंडअळी नियंत्रण"])
+    hits = b.search("कापसावरील बोंडअळी नियंत्रण कसे करावे")
+    assert hits[0][0] == 1 and all(i != 0 for i, _ in hits)
