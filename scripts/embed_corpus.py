@@ -42,12 +42,14 @@ def main(argv=None) -> int:
 
     emb = Embedder(backend=a.backend)
     out = Path(a.out) if a.out else ROOT / "data" / ("standin" if emb.is_standin else "")
-    rows = load_corpus(Path(a.corpus))
-    if a.limit is not None:
-        rows = rows[: a.limit]
+    all_rows = load_corpus(Path(a.corpus))
+    rows = all_rows[: a.limit] if a.limit is not None else all_rows
     texts = [r[a.field] for r in rows]
     fp = corpus_fingerprint(rows, a.field)
-    want = {"backend": emb.backend, "field": a.field, "count": len(rows), "corpus_fingerprint": fp}
+    # Progress is a prefix of the corpus, so it stays valid when only --limit changes (e.g. a new time budget):
+    # the state pins backend, field and the fingerprint of the WHOLE corpus, not the record count.
+    fp_all = corpus_fingerprint(all_rows, a.field)
+    want = {"backend": emb.backend, "field": a.field, "corpus_fingerprint_all": fp_all}
 
     part = out / "partial"
     part.mkdir(parents=True, exist_ok=True)
@@ -64,7 +66,7 @@ def main(argv=None) -> int:
 
     chunks = sorted(part.glob("chunk_*.npy"))
     arrays = [np.load(c) for c in chunks]
-    done = sum(len(x) for x in arrays)
+    done = min(sum(len(x) for x in arrays), len(texts))      # more saved than now needed: use the first part
     if done:
         print(f"resuming: {done}/{len(texts)} already embedded", flush=True)
     buf, t0, n_new = [], time.time(), 0
@@ -97,7 +99,7 @@ def main(argv=None) -> int:
     finally:
         flush()                                   # keep everything already paid for, even on error / Ctrl-C
 
-    done = sum(len(x) for x in arrays)
+    done = min(sum(len(x) for x in arrays), len(texts))
     if done < len(texts):
         print(stopped or f"incomplete: {done}/{len(texts)}", flush=True)
         return 3 if stopped else 1
@@ -110,7 +112,7 @@ def main(argv=None) -> int:
         "backend": emb.backend, "model": "STAND-IN word hashing (not AI)" if emb.is_standin else "Param 2 Embedding",
         "dim": int(vec16.shape[1]), "count": int(vec16.shape[0]), "dtype": "float16",
         "embedded_field": a.field, "embedded_text": FIELD_DESC[a.field], "corpus_fingerprint": fp,
-        "corpus_records_total": len(load_corpus(Path(a.corpus))),
+        "corpus_records_total": len(all_rows),
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     for c in part.glob("*"):
         c.unlink()

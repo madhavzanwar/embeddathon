@@ -61,6 +61,42 @@ def test_resume_refused_when_settings_differ(corpus, tmp_path, monkeypatch):
     assert run(p, tmp_path / "v", "--field", "embed_text_q") == 2       # different field: refuse
 
 
+def _interrupt_after(monkeypatch, n_calls):
+    real, calls = P.Embedder.embed, {"n": 0}
+    def flaky(self, texts, kind):
+        calls["n"] += 1
+        if calls["n"] > n_calls:
+            raise P.ApiUnavailable("simulated outage")
+        return real(self, texts, kind)
+    monkeypatch.setattr(P.Embedder, "embed", flaky)
+    return real
+
+
+@pytest.mark.parametrize("new_limit", ["40", "12"])
+def test_resume_survives_a_new_limit(corpus, tmp_path, monkeypatch, new_limit):
+    """A re-plan (new time budget) changes --limit; paid progress must be reused, not refused."""
+    p, _ = corpus
+    real = _interrupt_after(monkeypatch, 4)                              # 4 batches x 4 = 16 saved
+    with pytest.raises(P.ApiUnavailable):
+        run(p, tmp_path / "v", "--limit", "30")
+    monkeypatch.setattr(P.Embedder, "embed", real)
+    assert run(p, tmp_path / "v", "--limit", new_limit) == 0
+    assert run(p, tmp_path / "clean", "--limit", new_limit) == 0
+    assert np.array_equal(load_vectors(tmp_path / "v")[0], load_vectors(tmp_path / "clean")[0])
+    assert load_index(tmp_path / "v", p)[2]["count"] == int(new_limit)
+
+
+def test_resume_refused_when_corpus_changed(corpus, tmp_path, monkeypatch):
+    p, rows = corpus
+    real = _interrupt_after(monkeypatch, 4)
+    with pytest.raises(P.ApiUnavailable):
+        run(p, tmp_path / "v")
+    monkeypatch.setattr(P.Embedder, "embed", real)
+    rows[40]["embed_text"] = "changed later in the file"                # even beyond the saved part
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    assert run(p, tmp_path / "v") == 2
+
+
 def test_limit_slice_and_load_index_cuts_corpus(corpus, tmp_path):
     p, rows = corpus
     assert run(p, tmp_path / "v", "--limit", "21") == 0
