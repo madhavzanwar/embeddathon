@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kisan Sawal – past answers</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="banner" class="banner red" hidden></div>
+<main>
+  <section id="ask" class="screen">
+    <h1 id="t-title"></h1>
+    <p id="t-sub" class="sub"></p>
+    <div id="langs" class="chips" role="radiogroup"></div>
+    <label for="q" id="t-label"></label>
+    <textarea id="q" rows="4" maxlength="300"></textarea>
+    <button id="go" class="big"></button>
+    <p id="t-ex" class="sub"></p>
+    <div id="examples" class="examples"></div>
+    <p id="t-note" class="warn"></p>
+  </section>
+
+  <section id="results" class="screen" hidden>
+    <button id="back1" class="link"></button>
+    <div id="notice" class="banner amber" hidden></div>
+    <div class="tabs" role="tablist">
+      <button id="tab-m" class="tab on"></button><button id="tab-w" class="tab"></button>
+    </div>
+    <p id="diff" class="sub"></p>
+    <div id="cards"></div>
+    <p id="t-warn" class="warn"></p>
+  </section>
+
+  <section id="notsure" class="screen" hidden>
+    <h1 id="ns-title"></h1>
+    <p id="ns-text" class="big-text"></p>
+    <a id="call" class="big call" href="tel:18001801551"></a>
+    <button id="back2" class="link"></button>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

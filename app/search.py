@@ -14,7 +14,7 @@ from typing import Optional
 import numpy as np
 
 from .bm25 import BM25
-from .param2 import CONFIG, Embedder, EmbedError, StandInForbidden, submission_mode
+from .param2 import CONFIG, Embedder, EmbedError, NotConfigured, StandInForbidden, submission_mode
 from .textutil import normalize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,6 +93,8 @@ class Searcher:
     # ------------------------------------------------------------ meaning
     def meaning_search(self, q: str, lang: str, qvec: Optional[np.ndarray] = None) -> dict:
         cfg = self.cfg
+        if self.vectors is None:
+            raise NotConfigured("no vectors loaded")
         if qvec is None:
             qvec = self.embedder.embed([q], kind="query")[0]
         qvec = qvec / max(float(np.linalg.norm(qvec)), 1e-9)

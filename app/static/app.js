@@ -1,0 +1,89 @@
+// UI strings in Marathi / Hindi / English. DRAFT translations by the developer: owner to review before submission.
+const T = {
+  mr: {title:"किसान सवाल", sub:"कृषी कॉल सेंटरने इतर शेतकऱ्यांना दिलेली खरी जुनी उत्तरे पहा.", label:"तुमची अडचण लिहा", go:"उत्तरे शोधा",
+       ex:"उदाहरणे:", note:"ही जुनी उत्तरे आहेत. फवारणीपूर्वी कृषी विज्ञान केंद्राकडून किंवा 1800-180-1551 वर फोन करून खात्री करा.",
+       back:"← मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
+       nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"☎ 1800-180-1551 वर फोन करा",
+       diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, ansLang:"उत्तराची भाषा"},
+  hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
+       ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
+       back:"← वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
+       nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"☎ 1800-180-1551 पर फोन करें",
+       diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, ansLang:"जवाब की भाषा"},
+  en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
+       ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
+       back:"← Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
+       nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"☎ Call 1800-180-1551",
+       diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, ansLang:"Answer language"},
+};
+const EXAMPLES = {
+  en:["How to control pink bollworm in cotton","Yellow leaves in paddy, what to apply"],
+  hi:["कपास में गुलाबी सुंडी का नियंत्रण कैसे करें","धान की पत्तियां पीली पड़ रही हैं"],
+  mr:["कापसावरील बोंडअळी नियंत्रण कसे करावे","कांद्यावर करपा रोग उपाय"],
+};
+let lang = localStorage.getItem("lang") || "mr", last = null, view = "m";
+const $ = id => document.getElementById(id);
+const show = id => ["ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
+
+function paint() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $("t-title").textContent = t.title; $("t-sub").textContent = t.sub; $("t-label").textContent = t.label;
+  $("go").textContent = t.go; $("t-ex").textContent = t.ex; $("t-note").textContent = t.note; $("t-warn").textContent = t.note;
+  $("back1").textContent = $("back2").textContent = t.back; $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
+  $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; $("call").textContent = t.call;
+  $("langs").replaceChildren(...["mr","hi","en"].map(l => {
+    const b = document.createElement("button"); b.className = "chip" + (l === lang ? " on" : ""); b.textContent = T[l].lang[l];
+    b.onclick = () => { lang = l; localStorage.setItem("lang", l); paint(); }; return b; }));
+  $("examples").replaceChildren(...EXAMPLES[lang].map(x => {
+    const b = document.createElement("button"); b.textContent = x; b.onclick = () => { $("q").value = x; ask(); }; return b; }));
+}
+
+function card(r, t) {
+  const d = document.createElement("div"); d.className = "card";
+  const a = document.createElement("p"); a.className = "ans"; a.textContent = r.answer;
+  const q = document.createElement("p"); q.className = "asked"; q.textContent = `${t.asked}: ${r.question}`;
+  const m = document.createElement("p"); m.className = "meta";
+  const b = document.createElement("span"); b.className = "badge" + (r.same_lang ? "" : " other");
+  b.textContent = `${t.ansLang}: ${T[lang].lang[r.answer_lang] || r.answer_lang}`;
+  m.append(b, `${r.crop} · ${r.district}, ${r.state} · ${t.date}: ${r.date}`);
+  d.append(a, q, m); return d;
+}
+
+function renderCards() {
+  const t = T[lang], list = view === "m" ? last.meaning : last.words;
+  $("tab-m").classList.toggle("on", view === "m"); $("tab-w").classList.toggle("on", view === "w");
+  const box = $("cards"); box.replaceChildren();
+  if (!list.length) { const p = document.createElement("p"); p.textContent = t.nores; box.append(p); }
+  list.forEach(r => box.append(card(r, t)));
+  const wordIds = new Set(last.words.map(r => r.id));
+  $("diff").textContent = view === "m" ? t.diff(last.meaning.filter(r => !wordIds.has(r.id)).length) : "";
+}
+
+async function ask() {
+  const q = $("q").value.trim(); if (!q) return;
+  $("go").textContent = T[lang].loading; $("go").disabled = true;
+  try {
+    const res = await fetch("/api/search", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({q, lang})});
+    last = await res.json();
+  } catch (e) { last = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
+  $("go").textContent = T[lang].go; $("go").disabled = false;
+  const n = $("notice"); n.hidden = !(last.notice); n.textContent = last.notice || "";
+  if (last.not_sure && !last.words.length) { show("notsure"); return; }
+  if (last.not_sure) { show("notsure"); return; }
+  view = last.meaning.length ? "m" : "w"; show("results"); renderCards();
+}
+
+$("go").onclick = ask;
+$("tab-m").onclick = () => { view = "m"; renderCards(); };
+$("tab-w").onclick = () => { view = "w"; renderCards(); };
+$("back1").onclick = $("back2").onclick = () => show("ask");
+paint();
+fetch("/api/status").then(r => r.json()).then(s => {
+  const b = $("banner");
+  if (s.standin) { b.hidden = false; b.textContent = "DEVELOPMENT STAND-IN: word hashing, NOT Param 2. Results are not real."; }
+  else if (!s.vectors_loaded) { b.hidden = false; b.className = "banner amber"; b.textContent = "Meaning search not set up yet: word search only."; }
+});

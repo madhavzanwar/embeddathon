@@ -1,0 +1,80 @@
+"""FastAPI server. The API key stays here (server side); the browser never sees it."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from .param2 import CONFIG, Embedder, StandInForbidden, _api_ended
+from .search import Searcher, load_corpus, load_vectors
+from .textutil import LANGS, normalize
+
+ROOT = Path(__file__).resolve().parent.parent
+STATIC = Path(__file__).resolve().parent / "static"
+state: dict = {}
+
+
+def _load() -> None:
+    vec_dir = Path(os.environ.get("VECTORS_DIR", ROOT / "data"))
+    corpus = load_corpus(ROOT / "data" / "corpus.jsonl")
+    vectors = meta = None
+    try:
+        vectors, meta = load_vectors(vec_dir)
+    except FileNotFoundError:
+        pass                                  # meaning search reports "not set up"; word search still works
+    embedder = Embedder()                      # raises StandInForbidden in SUBMISSION_MODE
+    if meta is not None and meta["backend"] != embedder.backend:
+        raise RuntimeError(f"vectors made with {meta['backend']} but EMBED_BACKEND={embedder.backend}")
+    state["searcher"] = Searcher(corpus, vectors, meta, embedder, CONFIG)
+    saved = ROOT / "app" / "saved_examples.json"
+    state["saved"] = json.loads(saved.read_text(encoding="utf-8")).get("examples", []) if saved.exists() else []
+
+
+app = FastAPI(title="Kisan past-answer finder")
+_load()
+
+
+class Ask(BaseModel):
+    q: str
+    lang: str = "en"
+
+
+def _saved_for(q: str, lang: str):
+    for ex in state["saved"]:
+        if normalize(ex["query"]).lower() == normalize(q).lower() and ex.get("lang") == lang:
+            return ex["response"]
+    return None
+
+
+@app.post("/api/search")
+def search(a: Ask):
+    lang = a.lang if a.lang in LANGS else "en"
+    r = state["searcher"].search(a.q[:300], lang)
+    if r["degraded"]:
+        ex = _saved_for(a.q, lang)
+        if ex:
+            return {**ex, "saved": True, "notice": "Live search is unavailable. This is a saved result."}
+    return r
+
+
+@app.get("/api/status")
+def status():
+    s = state["searcher"]
+    return {"backend": s.meta["backend"] if s.meta else None,
+            "standin": bool(s.embedder and s.embedder.is_standin),
+            "vectors_loaded": s.vectors is not None, "records": len(s.corpus),
+            "api_ended": _api_ended(), "helpline": CONFIG["helpline"],
+            "saved_examples": [{"query": e["query"], "lang": e["lang"]} for e in state["saved"]]}
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
