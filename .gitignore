@@ -10,3 +10,5 @@ logs/
 *.parquet
 .DS_Store
 node_modules/
+data/standin/
+reports/standin/

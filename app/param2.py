@@ -85,7 +85,7 @@ def log_call(record: dict) -> None:
 
 def standin_vector(text: str, dim: int = STANDIN_DIM) -> np.ndarray:
     """Signed hashing of lowercase word tokens (plus word bigrams). No AI."""
-    toks = re.findall(r"\w+", text.lower())
+    toks = re.findall(r"[\w\u0900-\u097F\u200c\u200d]+", text.lower())
     grams = toks + [a + "_" + b for a, b in zip(toks, toks[1:])]
     v = np.zeros(dim, dtype=np.float32)
     for g in grams:
