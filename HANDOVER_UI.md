@@ -93,13 +93,13 @@ python - <<'EOF'
 import os, sys; sys.path.insert(0, ".")
 os.environ.setdefault("EMBED_BACKEND", "hash_standin"); os.environ.setdefault("VECTORS_DIR", "data/standin")
 from app import param2
-param2.CONFIG["not_sure"].update(min_top1_cosine=0.80, weak_min_top1_cosine=0.50)   # DEMO ONLY, in memory
+param2.CONFIG["not_sure"].update(min_top1_cosine=0.75, weak_min_top1_cosine=0.50)   # DEMO ONLY, in memory
 import uvicorn; from app.main import app; uvicorn.run(app, port=8077)
 EOF
 ```
-With that server: "blight attack of onion seedling control measure" (Marathi) is **sure**; "pink bollworm cotton" (Hindi) is **weak**; "कांदा पिकावरील करपा नियंत्रण" (Marathi) is **not sure**. On the board: Maharashtra → Nasik (data), Uttar Pradesh → Sitapur ("No call counts").
+With that server (checked 15 Dec on the current corpus): "ASKED ABOUT ATTACK OF WILT ON TOMATO" (Marathi) is **sure** (0.77); "pink bollworm cotton" (Hindi) is **weak** (0.60); "कांदा पिकावरील करपा नियंत्रण" (Marathi) is **not sure** (0.43). These are stand-in scores; if the corpus changes, pick other queries. On the board: Maharashtra → Nasik (data), Uttar Pradesh → Sitapur ("No call counts").
 
-Tests: `python -m pytest -q` (161 pass as of commit `4195e06`). The UI has no unit tests; `tests/test_main.py` and `tests/test_board.py` cover the API it calls. Keep them green.
+Tests: `python -m pytest -q` (161 pass on 15 Dec). The UI has no unit tests; `tests/test_main.py` and `tests/test_board.py` cover the API it calls. Keep them green.
 
 Screenshots: Playwright with Chromium (`require('playwright')`). Phone check: viewport 360×800 and 412×915; officer check: 1280×800. Earlier screenshots (stand-in) are in `reports/standin/screens/` (gitignored), named `usp2_*.png`, `ns_*.png`, `board_*.png`.
 
@@ -138,7 +138,7 @@ UI strings in Marathi and Hindi are **developer drafts**: keep the meaning; the 
 ## 9. First task: inspect in detail before editing (report back to the owner)
 1. Read `CLAUDE.md`, this file, then every file in `app/static/` fully, then skim `app/main.py`, `app/search.py` (`search()`, `meaning_search()`, `decide_not_sure()`), `app/board.py`.
 2. Run the app (section 5), including the demo server for the weak and not-sure tiers.
-3. Take screenshots at 360×800 of: ask screen (mr, hi, en), results (sure), results (weak), results with a crop chip on, a card with "same advice in N calls" expanded, not-sure, degraded mode (stop the vectors: start without `VECTORS_DIR`, so meaning search is off), and `/board` at 1280×800 and 360×800.
+3. Take screenshots at 360×800 of: ask screen (mr, hi, en), results (sure), results (weak), results with a crop chip on, a card with "same advice in N calls" expanded, not-sure, degraded mode (start the server without `VECTORS_DIR`: meaning search is then off, word results show with an amber notice), and `/board` at 1280×800 and 360×800.
 4. Write a short findings list: what is broken, what is hard to use for a low-literacy farmer on a small phone, accessibility problems (contrast, tap targets, focus, `lang`, roles), and Devanagari rendering. Separate **facts** (seen in a screenshot) from **opinions**.
 5. Propose a plan in small steps; get the owner's OK; then change, screenshot, and commit after each step with a clear message.
 
