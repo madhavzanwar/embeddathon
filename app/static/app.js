@@ -119,6 +119,8 @@ function chipRow(kind, label) {
 function renderFacets() {
   const t = T[lang];
   $("facets1").replaceChildren(...[chipRow("crop", t.pickCrop), chipRow("state", t.pickState)].filter(Boolean));
+  requestAnimationFrame(() => $("facets1").querySelectorAll(".facet-list").forEach(l => {   // keep the chosen chip in view (rows scroll on phones)
+    const on = l.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > l.clientWidth) l.scrollLeft = on.offsetLeft - 8; }));
   // "Not sure" screen: a filter can only REMOVE candidates, so it can never turn "not sure" into an answer.
   // Offer only a way to clear a filter the farmer already chose, never new crop suggestions.
   $("facets2").replaceChildren(...["crop", "state"].filter(k => filt[k]).map(k => {

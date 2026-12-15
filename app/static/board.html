@@ -21,10 +21,11 @@
   <section id="vol" hidden>
     <h2>Calls <span class="tag real">real counts</span></h2>
     <p id="vol-total" class="hero"></p>
-    <div id="vol-chart" class="bars" role="img"></div>
+    <div id="vol-chart" class="bars" role="img" tabindex="0" aria-describedby="vol-read"></div>
     <div id="vol-axis" class="axis"></div>
-    <details><summary>Table view</summary><table id="vol-table"></table></details>
-    <div class="two">
+    <p id="vol-read" class="readout" aria-live="polite"></p>
+    <details id="vol-tablebox"><summary>Table view</summary><table id="vol-table"></table></details>
+    <div id="vol-two" class="two">
       <div><h3>Top crops (calls)</h3><div id="vol-crops"></div></div>
       <div><h3>Top query types (calls)</h3><div id="vol-qt"></div></div>
     </div>

@@ -22,7 +22,9 @@ function volumes(v) {
   $("vol").hidden = !v; if (!v) return;
   const has = v.available;
   ["vol-chart", "vol-axis", "vol-crops", "vol-qt"].forEach(id => $(id).replaceChildren());
-  $("vol-table").innerHTML = "";
+  $("vol-table").innerHTML = ""; $("vol-read").textContent = "";
+  // no counts: show the note only, never empty chart, table or bar lists
+  for (const id of ["vol-chart", "vol-axis", "vol-read", "vol-tablebox", "vol-two"]) $(id).hidden = !has;
   if (!has) { $("vol-total").textContent = "No call counts"; $("vol-note").textContent = v.note; return; }
   $("vol-total").textContent = `${fmt(v.total_calls)} calls`;
   const max = Math.max(1, ...v.monthly.map(m => m[1]));
@@ -41,6 +43,7 @@ function volumes(v) {
   v._months.forEach((ym, i) => { if (i === 0 || ym.endsWith("-01")) { const s = document.createElement("span");
     s.textContent = ym.slice(0, 4); s.style.position = "absolute"; s.style.left = `${100 * i / n}%`; ax.append(s); } });
   ch.setAttribute("aria-label", `Calls per month, ${v.monthly.length} months, peak ${fmt(max)}`);
+  pick(ch, ch.children.length - 1);
   $("vol-table").innerHTML = "<tr><th>Month</th><th>Calls</th></tr>" + v.monthly.map(([ym, n]) => `<tr><td>${ym}</td><td>${fmt(n)}</td></tr>`).join("");
   hbars($("vol-crops"), v.top_crops); hbars($("vol-qt"), v.top_query_types);
   $("vol-note").textContent = `${v.note} ${v.note_counts} Source: ${v.source}, built ${v.created}.` + (v.crop_calls != null ? ` Calls for the chosen crop: ${fmt(v.crop_calls)}.` : "");
@@ -62,6 +65,26 @@ function themesView(r) {
     const a = document.createElement("p"); a.className = "a"; a.textContent = `Answer given: ${x.example_answer}`;
     d.append(h, m, q, a); return d; }));
 }
+
+// Month readout under the chart: works by mouse, touch (tap or drag along the bars) and keyboard (arrow keys,
+// Home/End). Uses each bar's own text, so a gap still reads "no data in archive", never 0.
+function pick(ch, i) {
+  const bars = ch.children; if (!bars.length) return;
+  i = Math.max(0, Math.min(bars.length - 1, i)); ch.dataset.i = i;
+  [...bars].forEach((b, k) => b.classList.toggle("sel", k === i));
+  $("vol-read").textContent = bars[i].dataset.tip;
+}
+function barAt(ch, x) { const r = ch.getBoundingClientRect(), n = ch.children.length; return Math.floor((x - r.left + ch.scrollLeft) / (ch.scrollWidth / n)); }
+(() => {
+  const ch = $("vol-chart");
+  ch.addEventListener("pointerdown", e => pick(ch, barAt(ch, e.clientX)));
+  ch.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons) pick(ch, barAt(ch, e.clientX)); });
+  ch.addEventListener("keydown", e => {
+    const i = +ch.dataset.i || 0, step = {ArrowLeft: -1, ArrowRight: 1, PageUp: -12, PageDown: 12}[e.key];
+    if (step) pick(ch, i + step); else if (e.key === "Home") pick(ch, 0); else if (e.key === "End") pick(ch, ch.children.length - 1); else return;
+    e.preventDefault(); ch.children[+ch.dataset.i].scrollIntoView({block: "nearest", inline: "nearest"});
+  });
+})();
 
 let seq = 0;   // only the newest request may paint (an older, slower answer must not overwrite it)
 async function load() {

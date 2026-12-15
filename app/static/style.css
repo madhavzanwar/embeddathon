@@ -140,3 +140,14 @@ button.link.back:hover{background:#fff}
 .ns-q{margin:18px 0 0;padding:12px 14px;background:#F7F8F2;border:1px solid #E6EAE0;border-radius:12px;font-size:13.5px;line-height:1.5;color:var(--ink-2);text-align:left;overflow-wrap:anywhere}
 .ns-q b{font-weight:600;color:#3D4A3E}
 #notsure .facets{margin-top:14px}
+
+/* step 6: on phones each filter row is one line that scrolls sideways (the cut-off chip at the edge shows there is more),
+   so the first answer sits higher. Wider screens keep wrapping. */
+@media (max-width:560px){
+  .facet-list{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding:2px 16px 4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .facet-list::-webkit-scrollbar{display:none}
+  .chips.facet{margin-bottom:6px}
+  .facets{margin:12px 0 0}
+  .weakbox{padding:14px}
+  .weak-p{margin-bottom:10px}
+}
