@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from .param2 import CONFIG, Embedder, StandInForbidden, _api_ended
 from .board import Board
-from .search import Searcher, load_corpus, load_vectors
+from .search import Searcher, load_corpus, load_index
 from .textutil import LANGS, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,12 +23,11 @@ state: dict = {}
 
 def _load() -> None:
     vec_dir = Path(os.environ.get("VECTORS_DIR", ROOT / "data"))
-    corpus = load_corpus(ROOT / "data" / "corpus.jsonl")
     vectors = meta = None
     try:
-        vectors, meta = load_vectors(vec_dir)
+        corpus, vectors, meta = load_index(vec_dir, ROOT / "data" / "corpus.jsonl")   # corpus cut to the embedded slice
     except FileNotFoundError:
-        pass                                  # meaning search reports "not set up"; word search still works
+        corpus = load_corpus(ROOT / "data" / "corpus.jsonl")   # meaning search reports "not set up"; word search works
     embedder = Embedder()                      # raises StandInForbidden in SUBMISSION_MODE
     if meta is not None and meta["backend"] != embedder.backend:
         raise RuntimeError(f"vectors made with {meta['backend']} but EMBED_BACKEND={embedder.backend}")

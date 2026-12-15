@@ -1,21 +1,24 @@
 # TODO.md — shared to-do list (owner + teammate). Tick items only when tested.
 
 ## Decisions waiting on the owner
-- [ ] Switch corpus source to the larger KCC archive (`AnmolNimmala0/kcc-farmer-query-transcripts`, 17.5M rows) — see DATA.md "Alternative sources (15 Dec re-check)".
+- [x] Switch corpus source to the larger KCC archive (done 15 Dec; see DATA.md).
 - [ ] Teammate's name for README credits; confirm both registered by 16 Dec 5 pm.
 
 ## Waiting for the Param 2 API (key + docs delayed by organisers' glitch)
-- [ ] Fill the real call in `app/param2.py` (TODO(API-FORMAT)); no guessing.
-- [ ] Run `scripts/probe_api.py`: speed (texts/s), batch limit, max text length, vector size, rate limits, query-vs-document prefix.
-- [ ] From measured speed, set corpus size: time = records ÷ texts-per-second. Target 30–50k if it fits in ~2 h of embedding.
+Checklist: `API_DAY.md`. One resumable command: `python scripts/api_day.py` (rehearsed on the stand-in with `--rehearsal`).
+- [x] Runbook built 15 Dec: preflight → probe → length check → field comparison → plan → resumable embedding → smoke → evaluate → calibrate → examples → README call table → submission check.
+- [x] Embedding saves progress every 5 batches and on any error; a re-run resumes; a changed corpus or field is refused (fingerprint).
+- [ ] Fill the real call in `app/param2.py` (TODO(API-FORMAT)); no guessing. Add a query/document prefix there only if the docs say so.
+- [ ] Note the API facts (batch limit, length limit, quota, prefix rules) in NOTES.md. Check the daily quota covers about 51k texts.
+- [ ] Corpus size is set by `plan` from measured speed (70% of measured texts/s × budget hours). Target 30–50k.
 - [ ] **VERIFY LATER: cross-script matching.** Devanagari and romanised queries must find Latin-typed KCC questions. Unverified until Param 2 runs.
-- [ ] Compare `embed_text` (crop: question) vs `embed_text_q` (question only) on a 2k sample before embedding everything.
+- [x] Field comparison script (`scripts/compare_fields.py`, rule fixed in advance: winner must lead by ≥ 3 hits). [ ] Run on Param 2 (runbook step `compare`).
 - [ ] Calibrate the "not sure" cut-off from real scores (`scripts/calibrate.py`).
 - [ ] Capture saved example results (`scripts/capture_examples.py`), labelled with date.
 
 ## USP 1 — per-script honesty report (build first)
-- [ ] Evaluation split by script: Devanagari / romanised / English, per language.
-- [ ] Fair word baseline: drop filler words ("कसे करावे", "कैसे करें", "how to") from BM25 queries — seen in the Marathi screenshot, where an unrelated answer won on filler words.
+- [x] Evaluation split by script: Devanagari / romanised / English, per language.
+- [x] Fair word baseline (`app/textutil.py`): drop filler words ("कसे करावे", "कैसे करें", "how to") from BM25 queries — seen in the Marathi screenshot, where an unrelated answer won on filler words.
 - [ ] Owner reviews the 50 + 16 draft questions; add real farmer phrasing (FarmerChat India queries are a candidate test source, English only).
 - [ ] Report failures verbatim.
 

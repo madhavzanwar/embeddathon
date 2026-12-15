@@ -21,6 +21,12 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 | 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | TODO |
 | – | Anything else | never | – | – | 0 |
 
+Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
+
+<!-- MODEL-CALLS:START -->
+_Not measured yet: waiting for the Param 2 API._
+<!-- MODEL-CALLS:END -->
+
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
 
 ## Architecture

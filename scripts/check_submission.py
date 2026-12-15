@@ -21,6 +21,13 @@ else:
     meta = json.loads(meta_p.read_text())
     if meta.get("backend") != "param2":
         bad(f"vectors backend is {meta.get('backend')!r}, must be 'param2'")
+    sys.path.insert(0, str(ROOT))
+    try:
+        from app.search import load_index
+        c, v, m = load_index(ROOT / "data", ROOT / "data" / "corpus.jsonl")
+        notes.append(f"index: {len(c)} records embedded ({m.get('embedded_text')}) of {m.get('corpus_records_total', len(c))}")
+    except Exception as e:  # noqa
+        bad(f"vectors do not match data/corpus.jsonl: {e}")
 if (ROOT / "data" / "standin").exists():
     notes.append("data/standin exists locally (gitignored); make sure it is not deployed")
 

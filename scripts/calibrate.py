@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder  # noqa: E402
-from app.search import Searcher, choose_tiers, load_corpus, load_vectors  # noqa: E402
+from app.search import Searcher, choose_tiers, load_index  # noqa: E402
 from app.textutil import tokens  # noqa: E402
 from scripts.evalcore import calibration_rows  # noqa: E402
 
@@ -27,12 +27,12 @@ ap.add_argument("--vectors-dir", default=None)
 a = ap.parse_args()
 
 vdir = Path(a.vectors_dir) if a.vectors_dir else ROOT / ("data/standin" if a.standin_dry_run else "data")
-vecs, meta = load_vectors(vdir)
+corpus, vecs, meta = load_index(vdir, ROOT / "data" / "corpus.jsonl")
 if meta["backend"] != "param2" and not a.standin_dry_run:
     sys.exit("refusing: vectors are not Param 2")
 cfg = json.loads((ROOT / "config.json").read_text())
 cfg_off = {**cfg, "not_sure": {"min_top1_cosine": None}}          # measure raw scores, no cut-off applied
-S = Searcher(load_corpus(ROOT / "data" / "corpus.jsonl"), vecs, meta, Embedder(backend=meta["backend"]), cfg_off)
+S = Searcher(corpus, vecs, meta, Embedder(backend=meta["backend"]), cfg_off)
 jl = lambda p: [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 qs = jl(ROOT / "eval" / "questions_draft.jsonl") + jl(ROOT / "eval" / "questions_romanised_draft.jsonl")
 rows = calibration_rows(qs, jl(ROOT / "eval" / "oos_questions.jsonl"), jl(ROOT / "data" / "heldout.jsonl")[: a.heldout_n],

@@ -33,6 +33,36 @@ def load_corpus(path: Path) -> list[dict]:
         return [json.loads(l) for l in f if l.strip()]
 
 
+def corpus_fingerprint(records: list[dict], field: str) -> str:
+    """sha256 over (id, embedded text) of exactly the records that were embedded, in order."""
+    import hashlib
+    h = hashlib.sha256()
+    for r in records:
+        h.update(f"{r['id']}\t{r[field]}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
+def load_index(vec_dir: Path, corpus_path: Path) -> tuple[list[dict], np.ndarray, dict]:
+    """Corpus + vectors that belong together. If only a first slice of the corpus was embedded (slow API),
+    the corpus is cut to the same records (the corpus file is in round-robin language order, so a first
+    slice stays balanced). Refuses vectors made from a different corpus or text field."""
+    vectors, meta = load_vectors(vec_dir)
+    corpus = load_corpus(corpus_path)
+    n = int(meta.get("count", len(vectors)))
+    if n != len(vectors):
+        raise ValueError(f"vectors_meta count {n} != vectors.npy rows {len(vectors)}")
+    if n > len(corpus):
+        raise ValueError(f"{n} vectors but only {len(corpus)} corpus records")
+    corpus = corpus[:n]
+    fp = meta.get("corpus_fingerprint")
+    if fp is not None:
+        if fp != corpus_fingerprint(corpus, meta.get("embedded_field", "embed_text")):
+            raise ValueError("vectors were made from a different corpus or text field: re-embed")
+    elif n != len(load_corpus(corpus_path)):
+        raise ValueError("old vectors without a fingerprint must cover the whole corpus")
+    return corpus, vectors, meta
+
+
 def load_vectors(vec_dir: Path) -> tuple[np.ndarray, dict]:
     meta = json.loads((vec_dir / "vectors_meta.json").read_text(encoding="utf-8"))
     if meta["backend"] == "hash_standin" and submission_mode():

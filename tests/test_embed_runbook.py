@@ -1,0 +1,160 @@
+"""API-day tooling: resumable embedding, corpus slices, fingerprint checks. Stand-in only (no API), tmp dirs."""
+import json
+
+import numpy as np
+import pytest
+
+import app.param2 as P
+from app.search import corpus_fingerprint, load_index
+from scripts import embed_corpus as E
+
+
+@pytest.fixture()
+def corpus(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "LOG_PATH", tmp_path / "calls.jsonl")
+    rows = [{"id": f"r{i}", "embed_text": f"Crop{i % 3}: question number {i} about pest {i}", "embed_text_q": f"question {i}",
+             "question": f"q{i}", "answer": "a", "answer_lang": ["mr", "hi", "en"][i % 3]} for i in range(50)]
+    p = tmp_path / "corpus.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return p, rows
+
+
+def run(p, out, *extra):
+    return E.main(["--backend", "hash_standin", "--corpus", str(p), "--out", str(out), "--batch", "4", "--save-every", "2", *extra])
+
+
+def test_full_run_writes_fingerprinted_meta(corpus, tmp_path):
+    p, rows = corpus
+    assert run(p, tmp_path / "v") == 0
+    meta = json.loads((tmp_path / "v" / "vectors_meta.json").read_text())
+    assert meta["count"] == 50 and meta["embedded_field"] == "embed_text"
+    assert meta["corpus_fingerprint"] == corpus_fingerprint(rows, "embed_text")
+    assert not (tmp_path / "v" / "partial").exists()
+    c, v, _ = load_index(tmp_path / "v", p)
+    assert len(c) == len(v) == 50
+
+
+def test_failure_midway_keeps_progress_and_resume_matches_clean_run(corpus, tmp_path, monkeypatch):
+    p, _ = corpus
+    real, calls = P.Embedder.embed, {"n": 0}
+
+    def flaky(self, texts, kind):
+        calls["n"] += 1
+        if calls["n"] == 6:
+            raise P.ApiUnavailable("simulated outage")
+        return real(self, texts, kind)
+    monkeypatch.setattr(P.Embedder, "embed", flaky)
+    with pytest.raises(P.ApiUnavailable):
+        run(p, tmp_path / "v")
+    saved = sum(len(np.load(c)) for c in (tmp_path / "v" / "partial").glob("chunk_*.npy"))
+    assert saved == 20                                  # 5 good batches x 4 texts: nothing paid for is lost
+    monkeypatch.setattr(P.Embedder, "embed", real)
+    assert run(p, tmp_path / "v") == 0
+    assert run(p, tmp_path / "clean") == 0
+    a = np.load(tmp_path / "v" / "vectors.npy"); b = np.load(tmp_path / "clean" / "vectors.npy")
+    assert np.array_equal(a, b)
+
+
+def test_resume_refused_when_settings_differ(corpus, tmp_path, monkeypatch):
+    p, _ = corpus
+    assert run(p, tmp_path / "v", "--max-minutes", "0") == 3          # stops at once, state written
+    assert run(p, tmp_path / "v", "--field", "embed_text_q") == 2       # different field: refuse
+
+
+def test_limit_slice_and_load_index_cuts_corpus(corpus, tmp_path):
+    p, rows = corpus
+    assert run(p, tmp_path / "v", "--limit", "21") == 0
+    c, v, meta = load_index(tmp_path / "v", p)
+    assert len(c) == 21 and [r["id"] for r in c] == [r["id"] for r in rows[:21]] and meta["corpus_records_total"] == 50
+
+
+def test_load_index_refuses_changed_corpus(corpus, tmp_path):
+    p, rows = corpus
+    assert run(p, tmp_path / "v") == 0
+    rows[3]["embed_text"] = "changed"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    with pytest.raises(ValueError, match="different corpus"):
+        load_index(tmp_path / "v", p)
+
+
+def test_load_index_old_meta_without_fingerprint_must_cover_all(corpus, tmp_path):
+    p, _ = corpus
+    d = tmp_path / "old"; d.mkdir()
+    np.save(d / "vectors.npy", np.ones((10, 4), dtype=np.float16))
+    (d / "vectors_meta.json").write_text(json.dumps({"backend": "hash_standin", "count": 10}))
+    with pytest.raises(ValueError, match="whole corpus"):
+        load_index(d, p)
+
+
+# ---- runbook decisions (no subprocesses)
+from argparse import Namespace
+
+from scripts import api_day as A
+from scripts.compare_fields import decide
+
+
+@pytest.mark.parametrize("hits,winner", [({"embed_text": 40, "embed_text_q": 43}, "embed_text_q"),
+                                         ({"embed_text": 40, "embed_text_q": 42}, "embed_text"),
+                                         ({"embed_text": 45, "embed_text_q": 40}, "embed_text"),
+                                         ({"embed_text": 40, "embed_text_q": 40}, "embed_text")])
+def test_field_rule(hits, winner):
+    assert decide(hits)[0] == winner
+
+
+def runner(**kw):
+    a = Namespace(rehearsal=True, from_step=None, budget_hours=2.0, skip_compare=False, yes=True, status=False)
+    for k, v in kw.items():
+        setattr(a, k, v)
+    r = A.Run(a)
+    r.state = {}
+    return r
+
+
+def test_plan_fits_budget_and_keeps_language_balance():
+    r = runner(budget_hours=0.5)
+    r.state["probe"] = {"best_texts_per_s": 10.0}          # 70% of 10/s x 1800 s = 12,600 -> multiple of 3
+    p = r.plan()
+    assert p["limit"] == 12600 and p["limit"] % 3 == 0 and p["of"] == 45000
+    r.state["probe"] = {"best_texts_per_s": 1000.0}
+    assert r.plan()["limit"] == 45000                         # never more than the corpus
+
+
+def test_plan_refuses_tiny_corpus():
+    r = runner(budget_hours=0.1)
+    r.state["probe"] = {"best_texts_per_s": 2.0}
+    with pytest.raises(A.Stop, match="raise --budget-hours"):
+        r.plan()
+
+
+def test_batch_capped_and_defaulted():
+    r = runner()
+    assert r.batch() == 32
+    r.state["probe"] = {"max_ok_batch": 256}
+    assert r.batch() == 64
+    r.state["probe"] = {"max_ok_batch": 8}
+    assert r.batch() == 8
+
+
+def test_real_run_refuses_unimplemented_adapter():
+    import re
+    from pathlib import Path
+    src = re.sub(r'""".*?"""', "", (Path(A.ROOT) / "app" / "param2.py").read_text(), flags=re.S)
+    if "TODO(API-FORMAT)" not in src:
+        pytest.skip("real adapter implemented")
+    r = runner(rehearsal=False)
+    with pytest.raises(A.Stop, match="TODO\\(API-FORMAT\\)"):
+        r.preflight()
+
+
+def test_real_run_never_uses_standin_env():
+    r = runner(rehearsal=False)
+    assert r.env["EMBED_BACKEND"] == "param2" and "rehearsal" not in str(r.vec)
+
+
+def test_read_env_key(tmp_path):
+    p = tmp_path / ".env"
+    p.write_text('# comment\nOTHER=1\nexport BHARATGEN_API_KEY="abc123"\n')
+    assert A.read_env_key(p) == "abc123"
+    assert A.read_env_key(tmp_path / "missing") == ""
+    p.write_text("BHARATGEN_API_KEY=\n")
+    assert A.read_env_key(p) == ""
