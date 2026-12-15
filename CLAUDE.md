@@ -16,7 +16,7 @@ Product: **Kisan past-answer finder** — farmer types a question (Marathi / Hin
 - Age 18+, team of 1 or 2.
 
 ## TIMING RISK (read this)
-Official rule: building starts **16 Dec 2026, 6 pm IST**; planning allowed before. The owner reports that the team WhatsApp group says judges allow building from **15 Dec, 9 am IST**. **No written confirmation exists.** The owner decided to build from 15 Dec anyway. Therefore:
+Official rule: building starts **16 Dec 2026, 6 pm IST**; planning allowed before. The owner reports that the team WhatsApp group says judges allow building from **15 Dec, 9 am IST**. The owner then phoned the organisers and reports a **verbal yes** (no written record; still try to get one via the Doubt section). Building from 15 Dec continues. Therefore:
 - Never rewrite or fake commit dates. Real timestamps only.
 - README must state: building started on 15 Dec based on the organisers' WhatsApp announcement.
 - Get written confirmation (email or Doubt reply). If organisers say no: discard pre-6pm work (git history stays honest; delete code, re-do from `PHASES.md`) and tell the owner.

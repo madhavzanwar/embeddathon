@@ -11,3 +11,4 @@
 - UI strings (mr/hi) are developer drafts: owner must review wording.
 - config.json not_sure thresholds are null (uncalibrated) until real Param 2 eval data exists.
 - TODO(API): adapter real backend; prefix/format tests; corpus embedding; real eval; saved examples; deployment; Doubt questions (PLAN.md section 13).
+- 15 Dec: owner reports organisers confirmed by PHONE that building from 15 Dec is allowed. Verbal only. New end time not stated: assuming 17 Dec 6 pm IST unchanged (config.json api_end_iso). Ask for written confirmation when possible.
