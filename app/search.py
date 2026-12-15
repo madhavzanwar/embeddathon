@@ -24,7 +24,7 @@ def _is_devanagari(q: str) -> bool:
     return bool(letters) and sum(0x900 <= ord(ch) <= 0x97F for ch in letters) > len(letters) / 2
 
 ROOT = Path(__file__).resolve().parent.parent
-FIELDS = ("id", "question", "answer", "crop", "district", "state", "date", "answer_lang")
+FIELDS = ("id", "question", "answer", "answer_display", "crop", "district", "state", "date", "answer_lang")
 
 
 def load_corpus(path: Path) -> list[dict]:

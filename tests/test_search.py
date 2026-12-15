@@ -89,3 +89,7 @@ def test_devanagari_word_search_uses_answer_index():
     s = Searcher(corpus, e.embed([corpus[0]["embed_text"]]), {"backend": "hash_standin"}, e, CFG)
     assert s.word_search("बोंडअळी", "mr")[0]["id"] == "x"
     assert s.word_search("बोंडअळी", "mr") != [] and s.bm25.search("बोंडअळी") == []
+
+
+def test_danda_not_part_of_word():
+    assert tokens("नियंत्रण। फवारणी॥") == ["नियंत्रण", "फवारणी"]

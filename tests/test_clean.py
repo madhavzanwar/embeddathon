@@ -1,4 +1,4 @@
-from scripts.clean_data import (strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
+from scripts.clean_data import (display_answer, is_referral_only, norm_key, strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
                                 mask_pii, script_of)
 
 
@@ -99,3 +99,42 @@ def test_iter_rows_renames_and_drops(tmp_path):
     pq.write_table(t, tmp_path / "part-0.parquet")
     r = list(iter_rows(str(tmp_path)))[0]
     assert r["year"] == 2019 and "KCCCallID" not in r and "BlockName" not in r and "_StateCD" not in r
+
+
+def test_norm_key_keeps_devanagari_vowel_signs():
+    assert norm_key("कीट") != norm_key("कट")
+    assert norm_key("Control  of BLIGHT!") == "control of blight"
+    assert norm_key("बोंडअळी, नियंत्रण।") == "बोंडअळी नियंत्रण"
+
+
+def test_display_strips_salutation():
+    assert display_answer("x y", "श्रीमान जी धान की फसल में यूरिया डालें") == "धान की फसल में यूरिया डालें"
+    assert display_answer("x y", "प्रिय किसान भाई, गेहूं में सिंचाई करें") == "गेहूं में सिंचाई करें"
+
+
+def test_display_sentence_case_keeps_doses_and_acronyms():
+    d = display_answer("thrips in onion", "SPRAY FIPRONIL 5% SC 2 ML PER LITER WATER. USE NPK 19:19:19")
+    assert d == "Spray fipronil 5% SC 2 ml per liter water. Use NPK 19:19:19"
+
+
+def test_display_removes_echoed_question():
+    q = "how to control fungal disease in radish"
+    a = "Information regarding how to control fungal disease in radish ?spray mancozeb @ 2 gm per litre"
+    assert display_answer(q, a) == "Spray mancozeb @ 2 gm per litre"
+
+
+def test_display_leaves_normal_text():
+    a = "Spray Redomil Gold 30gm per 15 liter water"
+    assert display_answer("blight in cotton", a) == a
+
+
+def test_referral_only():
+    assert is_referral_only("please contact your nearest KVK")
+    assert is_referral_only("कृषि विभाग से संपर्क करें")
+    assert not is_referral_only("spray 2 ml imidacloprid and contact KVK if needed")
+
+
+def test_answer_repeat_cap():
+    rows = [_row(f"question number {i} about pests here", "spray carbendazim 2 gm per litre water", state="PUNJAB", crop=f"C{i}") for i in range(10)]
+    corpus, held, st = build(rows, quota={"mr": 0, "hi": 0, "en": 10}, heldout_per_lang=0)
+    assert len(corpus) == 3 and st["drop_answer_repeat_cap"] == 7

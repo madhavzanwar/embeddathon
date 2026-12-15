@@ -90,7 +90,7 @@ def answer_lang(answer: str, state: str) -> str | None:
     """Heuristic label from script + word lists + state. Not a model. None = out of scope
     (other scripts, or romanised Hindi, which would be mislabelled English)."""
     sc = script_of(answer)
-    words = re.findall(r"[\w\u0900-\u097F]+", answer.lower())
+    words = re.findall(r"[\w\u0900-\u0963\u0966-\u097F]+", answer.lower())
     if sc == "lat":
         roman = _count(words, ROMAN_HI)
         return None if roman >= 2 and roman / max(len(words), 1) >= 0.08 else "en"
@@ -117,8 +117,57 @@ def strip_prefix(q: str) -> str:
     return out if len(out.split()) >= 2 else q
 
 
+_KEY_TOKEN = re.compile(r"[\w\u0900-\u0963\u0966-\u097F]+")
+
+
 def norm_key(s: str) -> str:
-    return re.sub(r"[^\w]+", " ", s.lower()).strip()
+    """Lowercase word tokens joined by spaces. Keeps Devanagari vowel signs (\\w alone drops them,
+    which made different Hindi/Marathi words collide during de-duplication)."""
+    return " ".join(_KEY_TOKEN.findall(s.lower()))
+
+
+SALUTE = re.compile(r"^\s*(?:श्रीमान\s*जी|श्रीमान|प्रिय\s*(?:महोदय|किसान(?:\s*भाई)?|कृषक(?:\s*बंधु|\s*बंधू)?)|महोदय(?:\s*जी)?|किसान\s*भाई|शेतकरी\s*(?:बंधू|मित्र)|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))\s*[,:।!-]*\s*", re.I)
+REFERRAL = re.compile(r"(?:contact|consult|visit|call)\s+(?:your\s+)?(?:nearest\s+)?(?:kvk|krishi vigyan|agri(?:culture)?\s+officer|ado|block|district|veterinary|bank)"
+                      r"|संपर्क\s*(?:करें|करे|करा|साधा|करावा)|सम्पर्क\s*(?:करें|करे)|भेट\s*द्या", re.I)
+ANS_LEAD = re.compile(r"^\s*(?:information|query|question|details?)\s+(?:regarding|about|on|of)\s+", re.I)
+ACRONYMS = {"npk", "dap", "mop", "ssp", "kvk", "ec", "wp", "sc", "sl", "wg", "wdg", "gr", "cs", "od", "ew", "sp", "fs", "zn",
+            "znso4", "ppm", "imd", "icar", "atma", "ado", "pm", "msp", "dap", "urea", "b", "n", "p", "k"}
+MAX_SAME_ANSWER = 3   # cap records sharing one normalised answer text, per language
+
+
+def _sentence_case(a: str) -> str:
+    """For ALL-CAPS Latin answers: lowercase, keep acronyms and tokens with digits, capitalise sentences."""
+    out = []
+    for tok in re.split(r"(\s+)", a):
+        core = re.sub(r"[^A-Za-z0-9%]", "", tok)
+        if not core or any(ch.isdigit() for ch in core) or core.lower() in ACRONYMS - {"urea", "b", "n", "p", "k"}:
+            out.append(tok)
+        else:
+            out.append(tok.lower())
+    t = "".join(out)
+    return re.sub(r"(^|[.?!]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)
+
+
+def display_answer(q: str, a: str) -> str:
+    """Cleaner text for the farmer's screen. The original answer is kept unchanged in `answer`."""
+    d = SALUTE.sub("", a, count=1).strip(" ,:-")
+    body = ANS_LEAD.sub("", d)
+    qn, bn = norm_key(strip_prefix(q)), norm_key(body)
+    if len(qn.split()) >= 4 and bn.startswith(qn):
+        n = len(qn.split())
+        spans = list(re.finditer(r"[\w\u0900-\u0963\u0966-\u097F]+", body))
+        if len(spans) > n:
+            d = body[spans[n].start():].lstrip(" ?:.-,")
+    letters = [ch for ch in d if ch.isalpha() and ord(ch) < 0x250]
+    if letters and sum(ch.isupper() for ch in letters) > 0.7 * len(letters):
+        d = _sentence_case(d)
+    if len(d.split()) < 3:
+        return a
+    return d[:1].upper() + d[1:] if d[:1].isascii() else d
+
+
+def is_referral_only(a: str) -> bool:
+    return bool(REFERRAL.search(a)) and len(a.split()) <= 12 and not re.search(r"\d|[०-९]", a)
 
 
 def is_template(q: str) -> bool:
@@ -133,6 +182,8 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
     if WEATHER.search(q) or WEATHER.search(a[:200]):
         return False
     if MANDI.search(a[:120]) or re.search(r"\bprice\b|\brate of\b|भाव|दाम", q, re.I):
+        return False
+    if is_referral_only(a):
         return False
     nq, na = len(q.split()), len(a.split())
     if nq < 3 or nq > 40 or na < 4 or na > 120:
@@ -165,7 +216,7 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
     stats = Counter()
     years, states = Counter(), Counter()
     seen_pair, seen_q, seen_e = set(), set(), set()
-    res, n_acc = defaultdict(list), Counter()
+    res, n_acc, same_ans = defaultdict(list), Counter(), Counter()
     for r in rows:
         stats["input"] += 1
         if int(r.get("year") or 0) < MIN_YEAR:
@@ -201,6 +252,11 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
             stats["drop_dup_embed_text"] += 1
             continue
         seen_e.add(ek)
+        ak = _h(norm_key(a) + "|" + lang)
+        if same_ans[ak] >= MAX_SAME_ANSWER:
+            stats["drop_answer_repeat_cap"] += 1
+            continue
+        same_ans[ak] += 1
         item = {"question": q, "answer": a, "answer_lang": lang, "crop": crop,
                 "query_type": str(r.get("QueryType", "")).strip(),
                 "state": str(r.get("StateName", "")).title(), "district": str(r.get("DistrictName", "")).title(),
@@ -242,10 +298,12 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
         it["id"] = f"kcc{i:06d}"
         it["embed_text_q"] = strip_prefix(it["question"])
         it["embed_text"] = f'{it["crop"]}: {it["embed_text_q"]}'
+        it["answer_display"] = display_answer(it["question"], it["answer"])
         years[it["date"][:4]] += 1
         states[it["state"]] += 1
     for i, it in enumerate(heldout):
         it["id"] = f"held{i:05d}"
+        it["answer_display"] = display_answer(it["question"], it["answer"])
     stats["corpus"], stats["heldout"] = len(corpus), len(heldout)
     out = dict(stats)
     out["corpus_by_lang"] = {l: len(v) for l, v in corpus_by.items()}

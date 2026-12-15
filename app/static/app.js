@@ -44,7 +44,7 @@ function paint() {
 
 function card(r, t) {
   const d = document.createElement("div"); d.className = "card";
-  const a = document.createElement("p"); a.className = "ans"; a.textContent = r.answer;
+  const a = document.createElement("p"); a.className = "ans"; a.textContent = r.answer_display || r.answer;
   const q = document.createElement("p"); q.className = "asked"; q.textContent = `${t.asked}: ${r.question}`;
   const m = document.createElement("p"); m.className = "meta";
   const b = document.createElement("span"); b.className = "badge" + (r.same_lang ? "" : " other");
