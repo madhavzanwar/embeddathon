@@ -150,7 +150,9 @@ def _sentence_case(a: str) -> str:
 
 def display_answer(q: str, a: str) -> str:
     """Cleaner text for the farmer's screen. The original answer is kept unchanged in `answer`."""
-    d = SALUTE.sub("", a, count=1).strip(" ,:-")
+    d = a.lstrip(" -–—:,.*=>")
+    for _ in range(2):                       # "किसान भाई किसान भाई ..." has two
+        d = SALUTE.sub("", d, count=1).lstrip(" -–—:,.*=>")
     body = ANS_LEAD.sub("", d)
     qn, bn = norm_key(strip_prefix(q)), norm_key(body)
     if len(qn.split()) >= 4 and bn.startswith(qn):
@@ -167,7 +169,17 @@ def display_answer(q: str, a: str) -> str:
 
 
 JUNK_ANS = re.compile(r"not sure about|no answer|wrong number|call (?:dropped|disconnected|cut)|disconnected (?:by|due)|"
-                      r"no response from|test call|blank call|call conference|not clear|^\W*(?:na|nil|no|ok|yes|done)\W*$", re.I)
+                      r"no response from|test call|blank call|call conference|not clear|not audible|call again|^\W*(?:na|nil|no|ok|yes|done)\W*$", re.I)
+PRICE_ANS = re.compile(r"(?:रुपये|रुपए|रु\.?|rs\.?|₹)\s*/?\s*(?:(?:प्रति|per)\s*)?(?:क्विंटल|quint\w*|qtl)|(?:क्विंटल|quint\w*|qtl)\s*(?:रुपये|रुपए|rs)"
+                       r"|बाजारभाव|बाजार\s*भाव|market\s*rates?|bazar\s*bhav", re.I)
+
+
+def answer_adds_little(q: str, a: str) -> bool:
+    """True when the answer mostly repeats the question (agent typed into the wrong field)."""
+    qt, at = norm_key(q).split(), norm_key(a).split()
+    if not qt or len(at) < len(qt) or at[:len(qt)] != qt:
+        return False
+    return len(at) - len(qt) < 3
 
 
 def is_junk_answer(a: str) -> bool:
@@ -189,9 +201,9 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
         return False
     if WEATHER.search(q) or WEATHER.search(a[:200]):
         return False
-    if MANDI.search(a[:120]) or re.search(r"\bprice\b|\brate of\b|भाव|दाम", q, re.I):
+    if MANDI.search(a[:120]) or re.search(r"\bprice\b|\brates? of\b|market\s*rates?|भाव|दाम", q, re.I):
         return False
-    if is_referral_only(a) or is_junk_answer(a):
+    if is_referral_only(a) or is_junk_answer(a) or PRICE_ANS.search(a) or answer_adds_little(q, a):
         return False
     nq, na = len(q.split()), len(a.split())
     if nq < 3 or nq > 40 or na < 4 or na > 120:

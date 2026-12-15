@@ -1,4 +1,4 @@
-from scripts.clean_data import (is_junk_answer, display_answer, is_referral_only, norm_key, strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
+from scripts.clean_data import (answer_adds_little, is_junk_answer, display_answer, is_referral_only, norm_key, strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
                                 mask_pii, script_of)
 
 
@@ -154,3 +154,16 @@ def test_iter_rows_multiple_sources(tmp_path):
     pq.write_table(pa.table({"QueryText": ["b"], "year": [2023]}), tmp_path / "m.parquet")
     rows = list(iter_rows(str(tmp_path / "d"), str(tmp_path / "m.parquet")))
     assert [r["year"] for r in rows] == [2019, 2023]
+
+
+def test_display_leading_dashes_and_double_salutation():
+    assert display_answer("x y", "--श्रीमान जी कृषि यंत्र किराए पर लें") == "कृषि यंत्र किराए पर लें"
+    assert display_answer("x y", "किसान भाई किसान भाई आप एमपी किसान एप लें") == "आप एमपी किसान एप लें"
+
+
+def test_price_and_echo_records_dropped():
+    assert not keep_record("asked about cotton crop in parbhani", "कापूस पिकाचे आजचे बाजारभाव परभणी ४८०० रु /क्विंटल", "", "")
+    assert not keep_record("tomato rate at bangalore market", "TOMATO RATE AT BANGALORE 1000-1500 RS PER QUINTLE", "", "")
+    assert answer_adds_little("VOICE WAS NOT AUDIBLE PLEASE CALL", "Voice was not audible please call again")
+    assert not answer_adds_little("thrips in onion", "thrips in onion spray fipronil 2 ml per litre")
+    assert not keep_record("fertiliser use in different crops", "fertiliser use in different crops explained", "", "")
