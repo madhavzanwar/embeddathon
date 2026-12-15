@@ -2,22 +2,22 @@
 const T = {
   mr: {title:"किसान सवाल", sub:"कृषी कॉल सेंटरने इतर शेतकऱ्यांना दिलेली खरी जुनी उत्तरे पहा.", label:"तुमची अडचण लिहा", go:"उत्तरे शोधा",
        ex:"उदाहरणे:", note:"ही जुनी उत्तरे आहेत. फवारणीपूर्वी कृषी विज्ञान केंद्राकडून किंवा 1800-180-1551 वर फोन करून खात्री करा.",
-       back:"← मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
-       nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"☎ 1800-180-1551 वर फोन करा",
+       back:"मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
+       nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"1800-180-1551 वर फोन करा",
        diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा"},
   hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
        ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
-       back:"← वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
-       nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"☎ 1800-180-1551 पर फोन करें",
+       back:"वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
+       nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"1800-180-1551 पर फोन करें",
        diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा"},
   en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
        ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
-       back:"← Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
-       nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"☎ Call 1800-180-1551",
+       back:"Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
+       nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"Call 1800-180-1551",
        diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language"},
 };
 const EXAMPLES = {
   en:["How to control pink bollworm in cotton","Yellow leaves in paddy, what to apply"],
@@ -27,15 +27,25 @@ const EXAMPLES = {
 let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null};
 const $ = id => document.getElementById(id);
 const show = id => ["ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
+// Small inline icons (drawn for this app, no icon library). Decorative: the text next to them says the same.
+const ICON = {
+  back: '<path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  phone: '<path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>',
+  alert: '<path d="M12 3.5 2.5 20h19L12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+};
+function withIcon(el, icon, text) {
+  el.innerHTML = `<svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">${ICON[icon]}</svg>`;
+  const s = document.createElement("span"); s.textContent = text; el.append(s); return el;
+}
 
 function paint() {
   const t = T[lang];
   document.documentElement.lang = lang;
   $("t-title").textContent = t.title; $("t-sub").textContent = t.sub; $("t-label").textContent = t.label;
   $("go").textContent = t.go; $("t-ex").textContent = t.ex; $("t-note").textContent = t.note; $("t-warn").textContent = t.note;
-  $("back1").textContent = $("back2").textContent = t.back; $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
-  $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; $("call2").textContent = t.call;
-  $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; $("call").textContent = t.call;
+  withIcon($("back1"), "back", t.back); withIcon($("back2"), "back", t.back); $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
+  $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; withIcon($("call2"), "phone", t.call);
+  $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; withIcon($("call"), "phone", t.call);
   $("langs").replaceChildren(...["mr","hi","en"].map(l => {
     const b = document.createElement("button"); b.className = "chip" + (l === lang ? " on" : ""); b.textContent = T[l].lang[l];
     b.onclick = () => { lang = l; localStorage.setItem("lang", l); paint(); }; return b; }));
@@ -46,19 +56,23 @@ function paint() {
 function card(r, t) {
   const d = document.createElement("div"); d.className = "card";
   const a = document.createElement("p"); a.className = "ans"; a.textContent = r.answer_display || r.answer;
-  const q = document.createElement("p"); q.className = "asked"; q.textContent = `${t.asked}: ${r.question}`;
+  const q = document.createElement("p"); q.className = "asked";
+  const ql = document.createElement("b"); ql.textContent = `${t.asked}:`; q.append(ql, ` ${r.question}`);
   const m = document.createElement("p"); m.className = "meta";
   const b = document.createElement("span"); b.className = "badge" + (r.same_lang ? "" : " other");
   b.textContent = `${t.ansLang}: ${T[lang].lang[r.answer_lang] || r.answer_lang}`;
-  m.append(b, `${r.crop} · ${r.district}, ${r.state} · ${t.date}: ${r.date}`);
+  const mt = document.createElement("span"); mt.className = "where";
+  const md = document.createElement("span"); md.className = "when"; md.textContent = `${t.date}: ${r.date}`;
+  mt.append(`${r.crop} · ${r.district}, ${r.state} · `, md); m.append(b, mt);
   d.append(a, q, m);
-  if (r.has_dose) { const w = document.createElement("p"); w.className = "dose"; w.textContent = t.dose; d.append(w); }
+  if (r.has_dose) { const w = document.createElement("p"); w.className = "dose"; withIcon(w, "alert", t.dose); d.append(w); }
   if (r.group_size > 1) {
     const y = r.group_years.length ? ` (${r.group_years[0] === r.group_years[1] ? r.group_years[0] : r.group_years.join("–")})` : "";
     const g = document.createElement("details"); g.className = "group";
     const s = document.createElement("summary"); s.textContent = t.same(r.group_size, y); g.append(s);
     r.members.forEach(x => { const p = document.createElement("p"); p.className = "member";
-      p.textContent = `${x.answer_display || x.answer} — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`; g.append(p); });
+      const w = document.createElement("span"); w.className = "where"; w.textContent = ` — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`;
+      p.append(x.answer_display || x.answer, w); g.append(p); });
     d.append(g);
   }
   return d;

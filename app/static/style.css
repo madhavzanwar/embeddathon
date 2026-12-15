@@ -38,7 +38,7 @@ b,strong{font-weight:600}
 .banner.amber{background:var(--amber);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:var(--r-ctl);margin:8px 0}
 .warn{background:var(--amber);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:var(--r-ctl);padding:10px 12px;font-size:.9rem;line-height:1.6}
 
-/* language and filter chips */
+/* language chips (ask screen) */
 .chips{display:flex;gap:8px;margin:12px 0}
 .chip{flex:1;min-height:52px;font:inherit;font-size:1.1rem;font-weight:500;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-pill);color:var(--g);cursor:pointer}
 .chip:hover{border-color:var(--g)}
@@ -48,41 +48,70 @@ b,strong{font-weight:600}
 label{display:block;font-weight:600;margin-top:8px;line-height:1.45}
 textarea{width:100%;font:inherit;font-size:1.15rem;line-height:1.6;padding:12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 textarea:focus{border-color:var(--g);outline:none;box-shadow:0 0 0 3px var(--g-soft)}
-button.big,a.big{display:block;width:100%;min-height:56px;margin:12px 0;font:inherit;font-size:1.2rem;font-weight:600;line-height:1.45;background:var(--g);color:#fff;border:0;border-radius:var(--r-ctl);text-align:center;text-decoration:none;padding:14px;cursor:pointer}
+button.big,a.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:12px 0;font:inherit;font-size:1.2rem;font-weight:600;line-height:1.45;background:var(--g);color:#fff;border:0;border-radius:var(--r-ctl);text-align:center;text-decoration:none;padding:14px;cursor:pointer}
 button.big:hover{background:var(--g-hover)}
 button.big:disabled{opacity:.7;cursor:progress}
 a.call{background:var(--call)}
 a.call:hover{background:var(--call-hover)}
+a.big .ico{width:22px;height:22px}
+.ico{flex:0 0 auto}
 button.link{background:none;border:0;color:var(--g);font:inherit;font-size:1.05rem;padding:12px 0;min-height:48px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .examples button{display:block;width:100%;text-align:left;margin:6px 0;min-height:48px;font:inherit;font-size:1rem;line-height:1.5;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:10px 12px;box-shadow:var(--shadow);cursor:pointer}
 .examples button:hover{border-color:var(--g)}
 
-/* tabs: a segmented control on the sage wash */
-.tabs{display:flex;gap:4px;margin:8px 0;padding:4px;background:var(--tint);border-radius:calc(var(--r-ctl) + 4px)}
-.tab{flex:1;min-height:48px;font:inherit;font-size:1rem;font-weight:500;color:var(--ink-2);border:0;background:transparent;border-radius:var(--r-ctl);cursor:pointer}
-.tab.on{background:var(--surface);color:var(--g);font-weight:600;box-shadow:var(--shadow)}
+/* results: header strip with a back pill */
+.topbar{margin:-16px -16px 14px;padding:12px 16px;background:var(--tint);border-bottom:1px solid #DCE3CA}
+button.link.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.7);border:1px solid #DCE3CA;
+  font-size:15px;font-weight:600;line-height:1.3;text-decoration:none;color:var(--g)}
+button.link.back:hover{background:#fff}
+#notsure button.link.back{margin-top:8px}
+
+/* search mode: segmented control */
+.tabs{display:flex;gap:4px;margin:0;padding:4px;background:#E9EDE0;border:1px solid #DCE2CE;border-radius:12px}
+.tab{flex:1;min-height:44px;font:inherit;font-size:15px;font-weight:500;line-height:1.3;color:#3B473C;border:0;background:transparent;border-radius:9px;cursor:pointer}
+.tab.on{background:var(--g);color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(24,38,26,.18)}
+#diff{font-size:13px;line-height:1.5;color:var(--ink-2);margin:10px 0 14px}
+#diff:empty{display:none}
+
+/* low-confidence box: supportive, not alarming */
+.weakbox{background:#FFFBF2;border:1px solid #EBD7A7;border-left:4px solid #C88A1E;border-radius:14px;padding:16px;margin:12px 0}
+.weak-h{font-size:16px;font-weight:600;color:var(--ink);line-height:1.45;margin:0}
+.weak-p{font-size:14px;color:#4A544B;line-height:1.55;margin:4px 0 12px}
+.call.small{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fff;text-decoration:none;border-radius:var(--r-ctl);min-height:44px;padding:10px 18px;font-size:15px;font-weight:600;line-height:1.3}
+@media (max-width:420px){.call.small{display:flex;width:100%}}
+
+/* crop and state filters */
+.facets{margin:12px 0 4px}
+.chips.facet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.facet-h{font-size:13px;font-weight:600;color:var(--ink-2);min-width:46px}
+.chips.facet .chip{flex:0 0 auto;min-height:40px;padding:7px 14px;font-size:14px;font-weight:500;line-height:1.4;color:#2B362C;background:var(--surface);border:1px solid #D5DCC8}
+.chips.facet .chip:hover{border-color:var(--g)}
+.chips.facet .chip.on{background:var(--g);border-color:var(--g);color:#fff}
 
 /* answer cards */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
-.card .ans{font-size:1.25rem;font-weight:600;line-height:1.6;margin:0 0 8px;white-space:pre-wrap}
-.card .asked{font-size:.95rem;color:var(--ink-2);margin:6px 0}
-.card .meta{font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}
-.badge{display:inline-block;font-size:.8rem;font-weight:500;padding:2px 10px;border-radius:var(--r-pill);background:var(--g-soft);color:var(--g-soft-ink);margin-right:6px}
-.badge.other{background:var(--amber);color:var(--amber-ink)}
+#cards{display:flex;flex-direction:column;gap:14px;margin:4px 0}
+.card{background:var(--surface);border:1px solid #E2E6D8;border-radius:16px;padding:18px;margin:0;box-shadow:var(--shadow)}
+.card .ans{font-size:18px;font-weight:600;line-height:1.6;color:var(--ink);margin:0;white-space:pre-wrap}
+.card .asked{font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:12px 0 0;padding-top:10px;border-top:1px solid #ECEFE4}
+.card .asked b{font-weight:600;color:#3D4A3E}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px;line-height:1.5;color:#667367;font-variant-numeric:tabular-nums}
+.card .meta .when{white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:500;line-height:1.5;padding:3px 10px;border-radius:var(--r-pill);background:var(--g-soft);color:var(--g-soft-ink)}
+.badge.other{background:#F4EEDB;color:#6E5218}
 .big-text{font-size:1.3rem;line-height:1.6}
-.dose{background:var(--amber);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:var(--r-ctl);padding:6px 10px;font-size:.85rem;margin:10px 0 0}
-.group{margin-top:10px;font-size:.9rem}
-.group summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--g);font-weight:600}
-.group .member{margin:6px 0;padding:8px 10px;background:var(--inset);border-left:3px solid var(--g-soft);border-radius:0 8px 8px 0;color:var(--ink-2)}
+.dose{display:flex;align-items:center;gap:8px;background:var(--amber);color:var(--amber-ink);border:1px solid var(--amber-line);border-radius:var(--r-ctl);padding:9px 12px;font-size:13px;font-weight:500;line-height:1.45;margin:12px 0 0}
+.dose .ico{width:16px;height:16px}
 
-/* weak tier (contrast fix is step 2 in TODO.md) */
-.weakbox{background:var(--inset);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;margin:8px 0}
-.weakbox p{margin:6px 0 10px}
-.call.small{color:#fff;text-decoration:none;border-radius:var(--r-ctl);display:inline-block;min-height:44px;line-height:44px;padding:0 14px;font-size:1rem;font-weight:600}
+/* same advice in N past calls */
+.group{margin-top:14px;background:#F7F8F2;border:1px solid #E6EAE0;border-radius:12px;padding:4px 14px}
+.group summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:600;line-height:1.4;color:var(--g)}
+.group[open] summary{margin-bottom:4px}
+.group .member{margin:0;padding:10px 0;border-top:1px solid #E6EAE0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+.group .member .where{color:#647064;font-variant-numeric:tabular-nums}
+.group .member:last-child{padding-bottom:12px}
+
+/* weak tier cards (contrast fix is step 2 in TODO.md) */
 #cards.weak .card{opacity:.75;background:var(--inset);border-style:dashed}
 
-/* filter chips */
-.facets{margin:8px 0}
-.chips.facet{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
-.facet-h{font-size:.9rem;color:var(--ink-2);margin-right:4px}
-.chips.facet .chip{flex:0 0 auto;min-height:44px;font-size:1rem;padding:0 14px}
+/* "old answers" advisory under the results */
+#t-warn{background:#F6F0DC;border:1px solid #E8DCBA;color:#5C4616;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.55;margin:20px 0 8px}
