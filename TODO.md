@@ -30,9 +30,14 @@
 
 ## "Not sure" gap
 - [ ] More records (see corpus size above).
-- [ ] Calibrated cut-off + top1–top3 margin.
-- [ ] Greyed "weak match" tier shown with the helpline.
-- [ ] Crop / state filter chips so the farmer narrows instead of hitting a dead end.
+- [x] Three tiers (15 Dec): sure / weak (greyed cards + helpline box) / none ("not sure" screen). A small top1–top3 margin demotes sure → weak, never to none.
+- [x] `scripts/calibrate.py` picks both cut-offs from labelled queries: draft (crop + expected word in top 3), held-out (same crop + ≥ 25% answer-word overlap), out-of-scope (always wrong). Defaults: sure ≤ 10% wrong, weak band ≤ 50% wrong and ≥ 5 queries. Fixed 15 Dec: in-scope questions with a WRONG top answer used to count as "correct" in calibration.
+- [ ] RUN ON PARAM 2: `python scripts/calibrate.py` (writes config.json). Stand-in dry run works (`--standin-dry-run`, writes nothing).
+- [ ] Opinion, owner to decide: 10% / 50% are starting values. 100 hand-written queries + 450 held-out is a small sample; say so in EVALUATION.md.
+- [x] Crop / state chips on results screens (labels from the 20 nearest candidates; "Others" and number labels left out). Filtered search re-ranks inside that crop/state only.
+- [x] Chips NOT offered on the "not sure" screen: a filter only removes candidates, so it can never lift a "not sure" into an answer. Only "clear my filter" is shown there.
+- [ ] Owner: review Marathi/Hindi crop and state names in `app/static/labels.js` (46 crops, 24 states; others show the English KCC label).
+- [ ] Idea, not built: on "not sure", show word-search matches as a clearly separate "calls with your words (not checked)" list. Needs its own check of how often those are wrong.
 
 ## USP 3 — officer theme board (only after USP 1–2 are tested and Param 2 numbers are good)
 - [ ] Group calls by district + month into themes using Param 2 vectors.

@@ -31,3 +31,11 @@ button.link{background:none;border:0;color:var(--g);font-size:1.05rem;padding:12
 .group{margin-top:8px;font-size:.9rem}
 .group summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--g);font-weight:600}
 .group .member{margin:6px 0;padding-left:10px;border-left:3px solid #e6efe6;color:#333}
+.weakbox{background:#f1f1f1;border:2px solid #999;border-radius:12px;padding:12px;margin:8px 0}
+.weakbox p{margin:6px 0 10px}
+.call.small{color:#fff;text-decoration:none;border-radius:10px;display:inline-block;min-height:44px;line-height:44px;padding:0 14px;font-size:1rem}
+#cards.weak .card{opacity:.75;background:#f7f7f7;border-style:dashed}
+.facets{margin:8px 0}
+.chips.facet{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.facet-h{font-size:.9rem;color:var(--mut);margin-right:4px}
+.chips.facet .chip{flex:0 0 auto;min-height:44px;font-size:1rem;padding:0 12px}

@@ -62,6 +62,41 @@ def choose_threshold(in_scores, oos_scores, max_wrong_rate: float = 0.10) -> dic
                     "answered_rate": 0.0, "wrong_confident_rate": 0.0}
 
 
+def choose_tiers(rows, max_wrong_sure: float = 0.10, max_wrong_weak: float = 0.50, min_band: int = 5) -> dict:
+    """Pick two cut-offs from labelled rows [(top1_cosine, correct_bool), ...].
+    correct = the shown top 3 contain a right answer; ALWAYS False for out-of-scope questions.
+    sure: lowest cut-off t where the wrong share among rows with top1 >= t is <= max_wrong_sure
+          (lowest such t = most questions answered with confidence).
+    weak: lowest t_w < sure where the wrong share among rows in [t_w, sure) is <= max_wrong_weak and the
+          band holds >= min_band rows; otherwise no weak tier (weak = sure).
+    Below weak: "not sure" screen only."""
+    r = sorted(((float(a), bool(b)) for a, b in rows), key=lambda x: x[0])
+    if not r:
+        return {"min_top1_cosine": 1.0, "weak_min_top1_cosine": 1.0, "n": 0}
+    sc = [a for a, _ in r]
+    sure = None
+    for t in sorted(set(sc)):
+        above = [ok for a, ok in r if a >= t]
+        if above and (1 - sum(above) / len(above)) <= max_wrong_sure:
+            sure = t
+            break
+    if sure is None:
+        sure = sc[-1] + 1e-3          # nothing is good enough: no query reaches the sure tier
+    weak = sure
+    for t in sorted(set(x for x in sc if x < sure)):
+        band = [ok for a, ok in r if t <= a < sure]
+        if len(band) >= min_band and (1 - sum(band) / len(band)) <= max_wrong_weak:
+            weak = t
+            break
+    sure_rows = [ok for a, ok in r if a >= sure]
+    band_rows = [ok for a, ok in r if weak <= a < sure]
+    return {"min_top1_cosine": sure, "weak_min_top1_cosine": weak, "n": len(r),   # unrounded: rounding can cross a score
+            "sure_share": round(len(sure_rows) / len(r), 3),
+            "sure_wrong_rate": round(1 - sum(sure_rows) / len(sure_rows), 3) if sure_rows else None,
+            "weak_share": round(len(band_rows) / len(r), 3),
+            "weak_wrong_rate": round(1 - sum(band_rows) / len(band_rows), 3) if band_rows else None}
+
+
 class Searcher:
     def __init__(self, corpus: list[dict], vectors: Optional[np.ndarray], meta: Optional[dict],
                  embedder: Optional[Embedder], config: Optional[dict] = None):
@@ -71,6 +106,11 @@ class Searcher:
             raise ValueError("vectors and corpus differ in length")
         if embedder is not None and meta is not None and embedder.backend != meta["backend"]:
             raise ValueError(f"query backend {embedder.backend} != vector backend {meta['backend']}")
+        self._by = {"crop": {}, "state": {}}
+        for i, c in enumerate(corpus):
+            for f in ("crop", "state"):
+                self._by[f].setdefault(c.get(f), []).append(i)
+        self._by = {f: {k: np.array(v) for k, v in d.items()} for f, d in self._by.items()}
         # Two plain word indexes so the baseline is FAIR: corpus questions are typed in Latin
         # letters, so a Devanagari query can only match words inside the (Devanagari) answers.
         self.bm25 = BM25([c.get("embed_text") or c["question"] for c in corpus])
@@ -94,15 +134,22 @@ class Searcher:
                 out.append(i)
         return out
 
-    def word_search(self, q: str, lang: str, k: int = 3) -> list[dict]:
-        hits = (self.bm25_ans if _is_devanagari(q) else self.bm25).search(q, 20)
+    def _keep(self, i: int, crop: Optional[str], state: Optional[str]) -> bool:
+        c = self.corpus[i]
+        return (crop is None or c.get("crop") == crop) and (state is None or c.get("state") == state)
+
+    def word_search(self, q: str, lang: str, k: int = 3, crop: Optional[str] = None, state: Optional[str] = None) -> list[dict]:
+        filt = crop is not None or state is not None
+        hits = (self.bm25_ans if _is_devanagari(q) else self.bm25).search(q, 5000 if filt else 20)
+        hits = [(i, v) for i, v in hits if self._keep(i, crop, state)][:20]
         order = [i for i, _ in hits]
         sc = dict(hits)
         order = self._dedupe(order, self.corpus)
         return [self._view(i, sc[i], lang) for i in order[:k]]
 
     # ------------------------------------------------------------ meaning
-    def meaning_search(self, q: str, lang: str, qvec: Optional[np.ndarray] = None) -> dict:
+    def meaning_search(self, q: str, lang: str, qvec: Optional[np.ndarray] = None,
+                       crop: Optional[str] = None, state: Optional[str] = None) -> dict:
         cfg = self.cfg
         if self.vectors is None:
             raise NotConfigured("no vectors loaded")
@@ -110,7 +157,17 @@ class Searcher:
             qvec = self.embedder.embed([q], kind="query")[0]
         qvec = qvec / max(float(np.linalg.norm(qvec)), 1e-9)
         cos = self.vectors @ qvec
-        top = [int(i) for i in np.argsort(-cos)[: cfg["top_k_candidates"]]]
+        k = cfg["top_k_candidates"]
+        unfiltered = [int(i) for i in np.argsort(-cos)[:k]]
+        facets = self._facets(unfiltered)              # from the UNFILTERED neighbours, so the farmer can switch
+        if crop is None and state is None:
+            top = unfiltered
+        else:
+            pool = np.arange(len(self.corpus))
+            for f, v in (("crop", crop), ("state", state)):
+                if v is not None:
+                    pool = np.intersect1d(pool, self._by[f].get(v, np.array([], dtype=int)))
+            top = [int(i) for i in pool[np.argsort(-cos[pool])][:k]] if len(pool) else []
         cc = cfg.get("consensus", {})
         if cc.get("enabled"):
             best = float(cos[top[0]]) if top else 0.0
@@ -144,37 +201,55 @@ class Searcher:
             shown_cos = [float(cos[i]) for i in shown]
         top1 = float(cos[top[0]]) if top else 0.0           # "not sure" uses the raw best match, whatever the grouping
         margin = float(shown_cos[0] - shown_cos[-1]) if len(shown_cos) > 1 else None
-        return {"results": results, "top1": top1, "margin": margin, "qvec": qvec}
+        return {"results": results, "top1": top1, "margin": margin, "qvec": qvec, "facets": facets}
+
+    def _facets(self, idx: list[int]) -> dict:
+        """Crop and state chips: labels among the nearest candidates, most frequent first ('Others' left out)."""
+        out = {}
+        for f in ("crop", "state"):
+            cnt: dict = {}
+            for i in idx:
+                v = self.corpus[i].get(f)
+                if v and v not in ("Others", "Na", "NA") and re.search(r"[A-Za-z]{2}", v):   # no "0" / "10702" labels
+                    cnt[v] = cnt.get(v, 0) + 1
+            out[f] = [{"value": v, "n": n} for v, n in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))][: self.cfg.get("max_facets", 6)]
+        return out
 
     def decide_not_sure(self, top1: float, margin: Optional[float]) -> dict:
+        """Three tiers. sure: top1 >= min_top1_cosine (a small top1-top3 margin demotes to weak: the shown
+        cards give competing advice). weak: weak_min_top1_cosine <= top1 < sure -> cards shown greyed with
+        the helpline. none: below -> "not sure" screen. All cut-offs null -> uncalibrated (cards shown)."""
         ns = self.cfg["not_sure"]
-        t1, tm = ns.get("min_top1_cosine"), ns.get("min_margin_top1_top3")
-        if t1 is None and tm is None:
-            return {"not_sure": False, "calibrated": False, "reason": None}
-        if t1 is not None and top1 < t1:
-            return {"not_sure": True, "calibrated": True, "reason": f"top1 {top1:.3f} < {t1:.3f}"}
-        if tm is not None and margin is not None and margin < tm:
-            return {"not_sure": True, "calibrated": True, "reason": f"margin {margin:.3f} < {tm:.3f}"}
-        return {"not_sure": False, "calibrated": True, "reason": None}
+        t1, tw, tm = ns.get("min_top1_cosine"), ns.get("weak_min_top1_cosine"), ns.get("min_margin_top1_top3")
+        if t1 is None:
+            return {"not_sure": False, "tier": "uncalibrated", "calibrated": False, "reason": None}
+        if top1 >= t1:
+            if tm is not None and margin is not None and margin < tm:
+                return {"not_sure": False, "tier": "weak", "calibrated": True, "reason": f"margin {margin:.3f} < {tm:.3f}"}
+            return {"not_sure": False, "tier": "sure", "calibrated": True, "reason": None}
+        if tw is not None and top1 >= tw:
+            return {"not_sure": False, "tier": "weak", "calibrated": True, "reason": f"top1 {top1:.3f} < {t1:.3f}"}
+        return {"not_sure": True, "tier": "none", "calibrated": True, "reason": f"top1 {top1:.3f} below cut-off"}
 
     # ------------------------------------------------------------ main
-    def search(self, q: str, lang: str = "en") -> dict:
+    def search(self, q: str, lang: str = "en", crop: Optional[str] = None, state: Optional[str] = None) -> dict:
         q = normalize(q)
         out = {"query": q, "lang": lang, "backend": self.meta["backend"] if self.meta else None,
                "standin": bool(self.embedder and self.embedder.is_standin),
                "helpline": self.cfg["helpline"], "words": [], "meaning": [], "not_sure": False,
-               "degraded": False, "notice": None}
+               "degraded": False, "notice": None, "tier": None, "facets": {"crop": [], "state": []},
+               "filter": {"crop": crop, "state": state}}
         if not q:
             out.update(not_sure=True, reason="empty")
             return out
-        out["words"] = self.word_search(q, lang, self.cfg["top_k_show"])
+        out["words"] = self.word_search(q, lang, self.cfg["top_k_show"], crop, state)
         try:
-            m = self.meaning_search(q, lang)
+            m = self.meaning_search(q, lang, crop=crop, state=state)
         except EmbedError as e:
             out.update(degraded=True, notice=e.user_message)
             out["not_sure"] = not out["words"]
             return out
-        out["meaning"] = m["results"]
+        out["meaning"], out["facets"] = m["results"], m["facets"]
         out.update(top1=round(m["top1"], 4), margin=None if m["margin"] is None else round(m["margin"], 4))
         out.update(self.decide_not_sure(m["top1"], m["margin"]))
         return out

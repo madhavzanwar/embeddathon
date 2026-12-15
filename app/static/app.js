@@ -5,26 +5,26 @@ const T = {
        back:"← मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
        nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"☎ 1800-180-1551 वर फोन करा",
        diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", ansLang:"उत्तराची भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा"},
   hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
        ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
        back:"← वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
        nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"☎ 1800-180-1551 पर फोन करें",
        diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", ansLang:"जवाब की भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा"},
   en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
        ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
        back:"← Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
        nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"☎ Call 1800-180-1551",
        diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", ansLang:"Answer language"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language"},
 };
 const EXAMPLES = {
   en:["How to control pink bollworm in cotton","Yellow leaves in paddy, what to apply"],
   hi:["कपास में गुलाबी सुंडी का नियंत्रण कैसे करें","धान की पत्तियां पीली पड़ रही हैं"],
   mr:["कापसावरील बोंडअळी नियंत्रण कसे करावे","कांद्यावर करपा रोग उपाय"],
 };
-let lang = localStorage.getItem("lang") || "mr", last = null, view = "m";
+let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null};
 const $ = id => document.getElementById(id);
 const show = id => ["ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
 
@@ -34,6 +34,7 @@ function paint() {
   $("t-title").textContent = t.title; $("t-sub").textContent = t.sub; $("t-label").textContent = t.label;
   $("go").textContent = t.go; $("t-ex").textContent = t.ex; $("t-note").textContent = t.note; $("t-warn").textContent = t.note;
   $("back1").textContent = $("back2").textContent = t.back; $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
+  $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; $("call2").textContent = t.call;
   $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; $("call").textContent = t.call;
   $("langs").replaceChildren(...["mr","hi","en"].map(l => {
     const b = document.createElement("button"); b.className = "chip" + (l === lang ? " on" : ""); b.textContent = T[l].lang[l];
@@ -73,21 +74,48 @@ function renderCards() {
   $("diff").textContent = view === "m" ? t.diff(last.meaning.filter(r => !wordIds.has(r.id)).length) : "";
 }
 
-async function ask() {
+function chipRow(kind, label) {
+  const items = (last.facets && last.facets[kind]) || [], cur = filt[kind];
+  if (!items.length && !cur) return null;
+  const row = document.createElement("div"); row.className = "chips facet";
+  const h = document.createElement("span"); h.className = "facet-h"; h.textContent = label; row.append(h);
+  const mk = (v, text) => { const b = document.createElement("button"); b.className = "chip" + (v === cur ? " on" : "");
+    b.textContent = text; b.onclick = () => { filt = {...filt, [kind]: v}; ask(false); }; return b; };
+  row.append(mk(null, T[lang].all));
+  const vals = items.map(x => x.value); if (cur && !vals.includes(cur)) vals.unshift(cur);
+  vals.forEach(v => row.append(mk(v, labelFor(kind, v, lang))));
+  return row;
+}
+
+function renderFacets() {
+  const t = T[lang];
+  $("facets1").replaceChildren(...[chipRow("crop", t.pickCrop), chipRow("state", t.pickState)].filter(Boolean));
+  // "Not sure" screen: a filter can only REMOVE candidates, so it can never turn "not sure" into an answer.
+  // Offer only a way to clear a filter the farmer already chose, never new crop suggestions.
+  $("facets2").replaceChildren(...["crop", "state"].filter(k => filt[k]).map(k => {
+    const b = document.createElement("button"); b.className = "chip on"; b.textContent = `${labelFor(k, filt[k], lang)} ✕`;
+    b.onclick = () => { filt = {...filt, [k]: null}; ask(false); }; return b; }));
+}
+
+async function ask(fresh = true) {
   const q = $("q").value.trim(); if (!q) return;
+  if (fresh) filt = {crop:null, state:null};            // a new question starts without filters
   $("go").textContent = T[lang].loading; $("go").disabled = true;
   try {
-    const res = await fetch("/api/search", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({q, lang})});
+    const res = await fetch("/api/search", {method:"POST", headers:{"Content-Type":"application/json"},
+                                            body:JSON.stringify({q, lang, crop: filt.crop, state: filt.state})});
     last = await res.json();
   } catch (e) { last = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
   $("go").textContent = T[lang].go; $("go").disabled = false;
   const n = $("notice"); n.hidden = !(last.notice); n.textContent = last.notice || "";
-  if (last.not_sure && !last.words.length) { show("notsure"); return; }
+  renderFacets();
   if (last.not_sure) { show("notsure"); return; }
+  $("weak").hidden = last.tier !== "weak";
+  $("cards").classList.toggle("weak", last.tier === "weak");
   view = last.meaning.length ? "m" : "w"; show("results"); renderCards();
 }
 
-$("go").onclick = ask;
+$("go").onclick = () => ask(true);
 $("tab-m").onclick = () => { view = "m"; renderCards(); };
 $("tab-w").onclick = () => { view = "w"; renderCards(); };
 $("back1").onclick = $("back2").onclick = () => show("ask");

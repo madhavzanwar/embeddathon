@@ -126,7 +126,7 @@ def norm_key(s: str) -> str:
     return " ".join(_KEY_TOKEN.findall(s.lower()))
 
 
-SALUTE = re.compile(r"^\s*(?:श्रीमान\s*जी|श्रीमान|प्रिय\s*(?:महोदय|किसान(?:\s*भाई)?|कृषक(?:\s*बंधु|\s*बंधू)?)|महोदय(?:\s*जी)?|किसान\s*भाई|शेतकरी\s*(?:बंधू|मित्र)|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))\s*[,:।!-]*\s*", re.I)
+SALUTE = re.compile(r"^\s*(?:श्री\s*मान\s*जी|श्री\s*मान|प्रिय\s*(?:महोदय|किसान(?:\s*भाई)?|कृषक(?:\s*बंधु|\s*बंधू)?)|महोदय(?:\s*जी)?|किसान\s*भाई|शेतकरी\s*(?:बंधू|मित्र)|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))\s*[,:।!-]*\s*", re.I)
 REFERRAL = re.compile(r"(?:contact|consult|visit|call)\s+(?:your\s+)?(?:nearest\s+)?(?:kvk|krishi vigyan|agri(?:culture)?\s+officer|ado|block|district|veterinary|bank)"
                       r"|संपर्क\s*(?:करें|करे|करा|साधा|करावा)|सम्पर्क\s*(?:करें|करे)|भेट\s*द्या", re.I)
 ANS_LEAD = re.compile(r"^\s*(?:information|query|question|details?)\s+(?:regarding|about|on|of)\s+", re.I)
@@ -194,6 +194,20 @@ def is_template(q: str) -> bool:
     return bool(TEMPLATE.match(q)) or norm_key(q) in GENERIC_Q
 
 
+# One person's own case (application status, rejection, payment), often with their name: personal data,
+# and useless to any other farmer. Names cannot be found in general without a model, so this targets the
+# forms seen in the data (15 Dec audit: "MAHAVIR YADAV, आपका आवेदन …", "KALIA status of <NAME>- …").
+PERSONAL_I = re.compile(r"(?:आपका|आपके|आपकी|तुमचा|तुमच्या|तुमची|तुमचे)\s+(?:आवेदन|अर्ज|पंजीयन|पंजीकरण|रजिस्ट्रेशन)"
+                        r"|\byour\s+(?:application|registration|final\s+verification|beneficiary\s+status)\b"
+                        r"|\bapplication\s+(?:no|number|id)\b|आवेदक\s+का\s+नाम|applicant'?s?\s+name", re.I)
+PERSONAL_NAME = re.compile(r"^\W*[A-Z]{2,}(?:\s+[A-Z]{2,}){1,3}\s*,?\s*(?:आपका|आपके|आपकी|Your)\b"
+                           r"|\bstatus\s+of\s+[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){1,3}\s*[-–:]")
+
+
+def personal_case(q: str, a: str) -> bool:
+    return bool(PERSONAL_I.search(a) or PERSONAL_NAME.search(a) or PERSONAL_NAME.search(q))
+
+
 def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
     if not q or not a or is_template(q):
         return False
@@ -254,6 +268,9 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
         a, na = mask_pii(a)
         if na + nq > 0:               # contact details (often with names): drop the whole record
             stats["drop_pii"] += 1
+            continue
+        if personal_case(q, a):
+            stats["drop_personal_case"] += 1
             continue
         pair = _h(norm_key(q) + "|" + norm_key(a))
         if pair in seen_pair:

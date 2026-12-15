@@ -1,6 +1,7 @@
 """FastAPI server. The API key stays here (server side); the browser never sees it."""
 from __future__ import annotations
 
+from typing import Optional
 import json
 import os
 from pathlib import Path
@@ -42,6 +43,8 @@ _load()
 class Ask(BaseModel):
     q: str
     lang: str = "en"
+    crop: Optional[str] = None
+    state: Optional[str] = None
 
 
 def _saved_for(q: str, lang: str):
@@ -54,7 +57,10 @@ def _saved_for(q: str, lang: str):
 @app.post("/api/search")
 def search(a: Ask):
     lang = a.lang if a.lang in LANGS else "en"
-    r = state["searcher"].search(a.q[:300], lang)
+    S = state["searcher"]
+    crop = a.crop if a.crop in S._by["crop"] else None       # only labels that exist; anything else is ignored
+    st = a.state if a.state in S._by["state"] else None
+    r = S.search(a.q[:300], lang, crop, st)
     if r["degraded"]:
         ex = _saved_for(a.q, lang)
         if ex:

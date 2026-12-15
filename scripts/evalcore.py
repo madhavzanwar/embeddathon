@@ -70,3 +70,23 @@ def evaluate_questions(questions, corpus, word_fn, meaning_fn, embed_errors=(Exc
 
 def jaccard(a: set, b: set) -> float:
     return len(a & b) / len(a | b) if (a or b) else 0.0
+
+
+def heldout_hit(r: dict, h: dict, tokens_fn) -> bool:
+    """A held-out record is 'found' if a shown result is the same crop and its answer shares >= 25% words."""
+    return r.get("crop") == h["crop"] and jaccard(set(tokens_fn(h["answer"])), set(tokens_fn(r["answer"]))) >= 0.25
+
+
+def calibration_rows(questions, oos, heldout, meaning_fn, tokens_fn) -> list[tuple[float, bool, str]]:
+    """(top1 cosine, correct, source) per query, for choose_tiers. correct = a right answer is in the shown top 3.
+    Out-of-scope questions are always 'not correct': any confident answer to them is wrong."""
+    rows = []
+    for q in questions:
+        m = meaning_fn(q["question"], q["lang"])
+        rows.append((m["top1"], any(weak_match(r, q) for r in m["results"][:3]), "draft"))
+    for q in oos:
+        rows.append((meaning_fn(q["question"], q["lang"])["top1"], False, "oos"))
+    for h in heldout:
+        m = meaning_fn(h["question"], h["answer_lang"])
+        rows.append((m["top1"], any(heldout_hit(r, h, tokens_fn) for r in m["results"][:3]), "heldout"))
+    return rows

@@ -167,3 +167,39 @@ def test_price_and_echo_records_dropped():
     assert answer_adds_little("VOICE WAS NOT AUDIBLE PLEASE CALL", "Voice was not audible please call again")
     assert not answer_adds_little("thrips in onion", "thrips in onion spray fipronil 2 ml per litre")
     assert not keep_record("fertiliser use in different crops", "fertiliser use in different crops explained", "", "")
+
+
+# ---- one person's own case (found in the 15 Dec audit). Invented names below, same shapes as the data.
+import pytest as _pt
+from scripts.clean_data import personal_case
+
+
+@_pt.mark.parametrize("q,a", [
+    ("PM kisan status", "RAMU KUMAR, आपका आवेदन पंचायत स्तर से रद्द कर दिया गया हैं |Remark: reject"),
+    ("KALIA status of ABCD EFGH", "KALIA status of ABCD EFGH- Ineligible. Another member of the family got benefit."),
+    ("PM Kisan status", "PM KISAN Scheme status of Abcd Efgh- You already got your installments."),
+    ("wheat registration", "किसान भाई आपके पंजीयन को स्वीकार कर दिया गया है"),
+    ("subsidy", "Searched Records: आवेदक का नाम :: ABCD EFGH जिला:: XYZ"),
+    ("status", "Your Final verification is in progress. So advised to wait."),
+    ("अर्ज", "तुमचा अर्ज मंजूर झाला आहे"),
+])
+def test_personal_case_dropped(q, a):
+    assert personal_case(q, a)
+
+
+@_pt.mark.parametrize("q,a", [
+    ("pink bollworm control", "SPRAY EMAMECTIN BENZOATE 5 SG 4 GM PER 10 LITRE WATER"),
+    ("bank loan", "contact with your nearest bank branch where you have your account"),
+    ("FYM nutrient status of FYM", "FYM has 0.5% N"),
+    ("PM Kisan scheme", "प्रधानमंत्री किसान सम्मान निधि योजना में आपको आवेदन करना होगा, नजदीकी CSC पर जाएं"),
+    ("status of PM KISAN", "Visit pmkisan.gov.in"),
+    ("onion blight", "श्री मान जी मैनकोजेब 2.5 ग्राम प्रति लीटर पानी में छिड़काव करें"),
+])
+def test_general_advice_kept(q, a):
+    assert not personal_case(q, a)
+
+
+def test_display_strips_spaced_shri_maan_ji():
+    from scripts.clean_data import display_answer
+    assert display_answer("q", "श्री मान जी यूरिया 25 किलो /एकर की दर से बुरकाव करे").startswith("यूरिया")
+    assert display_answer("q", "श्रीमान जी, यूरिया 25 किलो").startswith("यूरिया")

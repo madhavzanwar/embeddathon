@@ -6,7 +6,7 @@
 The published rules say building starts on 16 December 2026, 6 pm IST. **This project started on 15 December 2026** (first commits are timestamped 15 December, about 10:30 am IST, see `git log`) because the team WhatsApp group said the organisers allow building from 15 December, 9 am IST. The team later asked the organisers by phone and was told building from 15 December is allowed (**verbal confirmation only; no written record at the time of writing**). Work done before 6 pm on 16 December is: planning, repo skeleton, data cleaning, word search, screens, evaluation harness and a development stand-in. If the organisers say this is not allowed, that work should be discarded. Commit times are real and unedited.
 
 ## What it does
-A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to three real past answers from the Kisan Call Centre (KCC) to the same problem, each with the original question, crop, district, date and answer language. If nothing is close enough it says "we are not sure" and shows the KCC helpline 1800-180-1551. A "words only" tab shows plain word search so the difference from meaning search is visible.
+A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to three real past answers from the Kisan Call Centre (KCC) to the same problem, each with the original question, crop, district, date and answer language. If the match is only fair, the cards are greyed with the helpline beside them; if nothing is close enough it says "we are not sure" and shows the KCC helpline 1800-180-1551. Past calls giving the same advice are merged into one card ("same advice in N past calls · years"), and crop/state chips narrow the results. A "words only" tab shows plain word search so the difference from meaning search is visible.
 
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
@@ -21,7 +21,7 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 | 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | TODO |
 | – | Anything else | never | – | – | 0 |
 
-Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" cut-off (a threshold, not a trained classifier), script-based language label of records.
+Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
 
 ## Architecture
 Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works and saved, labelled example results can be replayed (TODO: capture in Phase 6).
