@@ -8,13 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder  # noqa: E402
-from app.search import Searcher, load_corpus, load_vectors  # noqa: E402
+from app.search import Searcher, load_index  # noqa: E402
 
-vecs, meta = load_vectors(ROOT / "data")
+corpus, vecs, meta = load_index(ROOT / "data", ROOT / "data" / "corpus.jsonl")
 if meta["backend"] != "param2":
     sys.exit("refusing: vectors are not Param 2")
 emb = Embedder(backend="param2")
-S = Searcher(load_corpus(ROOT / "data" / "corpus.jsonl"), vecs, meta, emb)
+S = Searcher(corpus, vecs, meta, emb)
 qs = [json.loads(l) for l in open(ROOT / "eval" / "questions_draft.jsonl", encoding="utf-8")]
 pick = [q for q in qs if q["id"] in ("q01", "q03", "q18", "q19", "q35", "q36")]
 oos = [json.loads(l) for l in open(ROOT / "eval" / "oos_questions.jsonl", encoding="utf-8")][:2]

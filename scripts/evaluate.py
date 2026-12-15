@@ -28,7 +28,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder, EmbedError  # noqa: E402
-from app.search import Searcher, choose_threshold, load_corpus, load_vectors  # noqa: E402
+from app.search import Searcher, choose_threshold, load_index  # noqa: E402
 from app.textutil import tokens  # noqa: E402
 from scripts.evalcore import SCRIPTS, evaluate_questions, jaccard  # noqa: E402
 
@@ -53,9 +53,8 @@ def pct(x, n):
     return "n/a" if n == 0 else f"{100 * x / n:.0f}%"
 
 
-vecs, meta = load_vectors(Path(a.vectors_dir))
+corpus, vecs, meta = load_index(Path(a.vectors_dir), Path(a.corpus))
 emb = Embedder(backend=meta["backend"])
-corpus = load_corpus(Path(a.corpus))
 S = Searcher(corpus, vecs, meta, emb)
 standin = emb.is_standin
 outdir = Path(a.out_dir) if a.out_dir else ROOT / "reports" / ("standin" if standin else "")

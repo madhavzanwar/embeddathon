@@ -4,7 +4,7 @@ os.environ["VECTORS_DIR"] = "data/standin"
 import pytest
 from fastapi.testclient import TestClient
 
-pytestmark = pytest.mark.skipif(not os.path.exists("data/standin/vectors.npy"), reason="stand-in vectors not built")
+pytestmark = pytest.mark.skipif(not os.path.exists("data/standin/vectors_meta.json"), reason="stand-in vectors not built")
 
 
 def client():
