@@ -48,9 +48,9 @@
 - [ ] Known data limits shown to users: KCC crop labels are sometimes wrong (a "Bengal Gram" theme showed a sugarcane question); "Others" is the largest crop label.
 
 ## UI design (UI session, from the 15 Dec inspection at 360×800 and 1280×800)
-- [ ] 0. Global look: design tokens (warm canvas, white cards, sage tint, earthy green, amber notes, crimson call), self-hosted Plus Jakarta Sans + Noto Sans Devanagari (OFL, no CDN), Devanagari line-height, slimmer stand-in banner (same text).
+- [x] 0. Global look: design tokens (warm canvas, white cards, sage tint, earthy green, amber notes, crimson call), self-hosted Plus Jakarta Sans + Noto Sans Devanagari (OFL, no CDN), Devanagari line-height, slimmer stand-in banner (same text).
 - [ ] 1. Cards: year pill at the top; meta split into place and crop lines; crop/state via `labelFor` (now English in mr/hi); `lang` attribute on answer and question from `answer_lang`; "show more" for answers over ~40 words (full text stays in the page, never cut).
-- [ ] 2. Weak tier: drop opacity 0.75 (meta 3.8:1, badges 3.7:1, below WCAG AA 4.5:1); tinted background plus a "less sure" label on each card.
+- [x] 2. Weak tier: opacity 0.75 removed (meta was 3.8:1, badges 3.7:1); weak cards keep full contrast and get the amber left edge of the "may not match" box. No per-card label added (would be new mr/hi copy; owner can ask for it). Muted text #6F7A6F → #5F6B60 (passes 4.5:1 on all surfaces); text box border #869180 (3.3:1).
 - [ ] 3. Not-sure screen: repeat the farmer's question, calm "call centre can help" with the big call button, secondary "try other words". Still no crop/state chips (deliberate).
 - [ ] 4. Loading state: skeleton cards, `aria-live` announcement, localised network-error text.
 - [ ] 5. Accessibility: `aria-checked` on language buttons (radiogroup), `role="tab"` + `aria-selected`, visible focus ring, "same advice" summary ≥ 44px (now 40px), move focus on screen change.

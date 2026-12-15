@@ -92,12 +92,13 @@ function chipRow(kind, label) {
   const items = (last.facets && last.facets[kind]) || [], cur = filt[kind];
   if (!items.length && !cur) return null;
   const row = document.createElement("div"); row.className = "chips facet";
-  const h = document.createElement("span"); h.className = "facet-h"; h.textContent = label; row.append(h);
+  const h = document.createElement("span"); h.className = "facet-h"; h.textContent = label;
+  const list = document.createElement("div"); list.className = "facet-list"; row.append(h, list);
   const mk = (v, text) => { const b = document.createElement("button"); b.className = "chip" + (v === cur ? " on" : "");
     b.textContent = text; b.onclick = () => { filt = {...filt, [kind]: v}; ask(false); }; return b; };
-  row.append(mk(null, T[lang].all));
+  list.append(mk(null, T[lang].all));
   const vals = items.map(x => x.value); if (cur && !vals.includes(cur)) vals.unshift(cur);
-  vals.forEach(v => row.append(mk(v, labelFor(kind, v, lang))));
+  vals.forEach(v => list.append(mk(v, labelFor(kind, v, lang))));
   return row;
 }
 
