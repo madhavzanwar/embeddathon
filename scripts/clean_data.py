@@ -4,7 +4,7 @@ Rule-based only (no model). Input: parquet with the KCC schema
 (StateName, DistrictName, BlockName, Season, Sector, Category, Crop, QueryType,
 QueryText, KccAns, CreatedOn, year, month).
 
-Usage: python scripts/clean_data.py data/raw/kcc_full data --per-lang 15000 --heldout 150
+Usage: python scripts/clean_data.py data/raw/kcc_full data/raw/kcc_mirror.parquet --out data --per-lang 15000 --heldout 150
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ WEATHER = re.compile(r"weather|forecast|rainfall|हवामान|मौसम
 QUOTA = {"mr": 2500, "hi": 2500, "en": 3000}
 HELDOUT_PER_LANG = 100
 MAX_CROP_SHARE = 0.12   # no single crop above 12% of a language bucket
-MIN_YEAR = 2012
+MIN_YEAR = 2015   # older advice more often names chemicals since restricted; owner can lower this
 
 
 def clean_text(s: str) -> str:
@@ -166,6 +166,14 @@ def display_answer(q: str, a: str) -> str:
     return d[:1].upper() + d[1:] if d[:1].isascii() else d
 
 
+JUNK_ANS = re.compile(r"not sure about|no answer|wrong number|call (?:dropped|disconnected|cut)|disconnected (?:by|due)|"
+                      r"no response from|test call|blank call|call conference|not clear|^\W*(?:na|nil|no|ok|yes|done)\W*$", re.I)
+
+
+def is_junk_answer(a: str) -> bool:
+    return bool(JUNK_ANS.search(a))
+
+
 def is_referral_only(a: str) -> bool:
     return bool(REFERRAL.search(a)) and len(a.split()) <= 12 and not re.search(r"\d|[०-९]", a)
 
@@ -183,7 +191,7 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
         return False
     if MANDI.search(a[:120]) or re.search(r"\bprice\b|\brate of\b|भाव|दाम", q, re.I):
         return False
-    if is_referral_only(a):
+    if is_referral_only(a) or is_junk_answer(a):
         return False
     nq, na = len(q.split()), len(a.split())
     if nq < 3 or nq > 40 or na < 4 or na > 120:
@@ -316,11 +324,13 @@ RENAME = {"_Year": "year", "_Month": "month"}
 DROP_COLS = {"KCCCallID", "_StateCD", "_DistrictCd", "BlockName"}   # call IDs / codes / block: not needed
 
 
-def iter_rows(src: str):
-    """Stream rows from one parquet file or a directory of parquet parts."""
+def iter_rows(*srcs: str):
+    """Stream rows from parquet files and/or directories of parquet parts, in the order given."""
     import pyarrow.parquet as pq
-    p = Path(src)
-    files = sorted(p.glob("*.parquet")) if p.is_dir() else [p]
+    files = []
+    for src in srcs:
+        p = Path(src)
+        files += sorted(p.glob("*.parquet")) if p.is_dir() else [p]
     for n, f in enumerate(files, 1):
         t = pq.read_table(f)
         t = t.rename_columns([RENAME.get(c, c) for c in t.column_names])
@@ -334,16 +344,16 @@ def iter_rows(src: str):
 def main() -> None:
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", help="parquet file or directory of parquet parts")
-    ap.add_argument("outdir")
+    ap.add_argument("src", nargs="+", help="parquet files or directories of parquet parts")
+    ap.add_argument("--out", required=True)
     ap.add_argument("--per-lang", type=int, default=None, help="corpus records per answer language")
     ap.add_argument("--heldout", type=int, default=HELDOUT_PER_LANG, help="held-out records per language")
     ap.add_argument("--source-name", default="")
     a = ap.parse_args()
     quota = {l: a.per_lang for l in QUOTA} if a.per_lang else QUOTA
-    corpus, heldout, stats = build(iter_rows(a.src), quota=quota, heldout_per_lang=a.heldout)
-    stats["source"] = a.source_name or a.src
-    out = Path(a.outdir)
+    corpus, heldout, stats = build(iter_rows(*a.src), quota=quota, heldout_per_lang=a.heldout)
+    stats["source"] = a.source_name or " + ".join(a.src)
+    out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, items in (("corpus.jsonl", corpus), ("heldout.jsonl", heldout)):
         with (out / name).open("w", encoding="utf-8") as f:

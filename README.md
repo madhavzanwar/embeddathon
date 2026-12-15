@@ -42,7 +42,7 @@ Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app 
 ```bash
 pip install -r requirements-dev.txt
 cp .env.example .env            # fill BHARATGEN_API_KEY (never commit)
-python scripts/clean_data.py data/raw/kcc_mirror.parquet data
+python scripts/clean_data.py data/raw/kcc_full data/raw/kcc_mirror.parquet --out data --per-lang 15000 --heldout 150
 # dev only, NOT Param 2:
 EMBED_BACKEND=hash_standin python scripts/embed_corpus.py
 EMBED_BACKEND=hash_standin VECTORS_DIR=data/standin uvicorn app.main:app

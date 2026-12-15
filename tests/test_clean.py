@@ -1,4 +1,4 @@
-from scripts.clean_data import (display_answer, is_referral_only, norm_key, strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
+from scripts.clean_data import (is_junk_answer, display_answer, is_referral_only, norm_key, strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
                                 mask_pii, script_of)
 
 
@@ -46,7 +46,7 @@ def test_build_dedupes_and_drops_old():
     rows = [_row("control of blight attack cotton", "Spray Redomil Gold 30gm per 15 liter"),
             _row("Control of blight attack cotton!", "Spray Redomil Gold 30gm per 15 liter"),
             _row("control of blight attack cotton", "Spray something else entirely here"),
-            _row("old question about cotton pests", "Spray something old enough here", year=2010)]
+            _row("old question about cotton pests", "Spray something old enough here", year=2013)]
     corpus, held, stats = build(rows)
     assert stats["drop_dup_pair"] == 1 and stats["drop_dup_question"] == 1 and stats["drop_old"] == 1
 
@@ -138,3 +138,19 @@ def test_answer_repeat_cap():
     rows = [_row(f"question number {i} about pests here", "spray carbendazim 2 gm per litre water", state="PUNJAB", crop=f"C{i}") for i in range(10)]
     corpus, held, st = build(rows, quota={"mr": 0, "hi": 0, "en": 10}, heldout_per_lang=0)
     assert len(corpus) == 3 and st["drop_answer_repeat_cap"] == 7
+
+
+def test_junk_answers():
+    for a in ("TEST CALL FROM KCC COIMBATORE MANAGER", "CALL DISCONNECTED DUE TO NET WORK PROBLEM", "--not sure about the question", "NA"):
+        assert is_junk_answer(a)
+    assert not is_junk_answer("Spray mancozeb 2 gm per litre")
+
+
+def test_iter_rows_multiple_sources(tmp_path):
+    import pyarrow as pa, pyarrow.parquet as pq
+    from scripts.clean_data import iter_rows
+    (tmp_path / "d").mkdir()
+    pq.write_table(pa.table({"QueryText": ["a"], "_Year": [2019]}), tmp_path / "d" / "p.parquet")
+    pq.write_table(pa.table({"QueryText": ["b"], "year": [2023]}), tmp_path / "m.parquet")
+    rows = list(iter_rows(str(tmp_path / "d"), str(tmp_path / "m.parquet")))
+    assert [r["year"] for r in rows] == [2019, 2023]
