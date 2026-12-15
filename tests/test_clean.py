@@ -1,4 +1,4 @@
-from scripts.clean_data import (answer_lang, build, clean_text, is_template, keep_record,
+from scripts.clean_data import (strip_prefix, answer_lang, build, clean_text, is_template, keep_record,
                                 mask_pii, script_of)
 
 
@@ -31,6 +31,8 @@ def test_language_labels():
     assert answer_lang("Spray 30 ml water", "MAHARASHTRA") == "en"
     assert answer_lang("भुईमूग जाती टीएजी", "MAHARASHTRA") == "mr"
     assert answer_lang("गेहूं की किस्में", "UTTAR PRADESH") == "hi"
+    assert answer_lang("गेहूं में यूरिया का प्रयोग करें", "MAHARASHTRA") == "hi"
+    assert answer_lang("kisan ji coper oxiclorid 4 gram dawa pani ke hisab se spray kare", "UP") is None
     assert answer_lang("கேள்வி பதில்", "TAMILNADU") is None
     assert script_of("123") == "none"
 
@@ -47,3 +49,21 @@ def test_build_dedupes_and_drops_old():
             _row("old question about cotton pests", "Spray something old enough here", year=2010)]
     corpus, held, stats = build(rows)
     assert stats["drop_dup_pair"] == 1 and stats["drop_dup_question"] == 1 and stats["drop_old"] == 1
+
+
+def test_strip_prefix():
+    assert strip_prefix("FARMER ASKED ABOUT SUCKING PEST IN COTTON ?") == "SUCKING PEST IN COTTON"
+    assert strip_prefix("Asking about control of thrips in onion") == "control of thrips in onion"
+    assert strip_prefix("control of blight") == "control of blight"
+
+
+def test_farmer_lead_and_price_rows():
+    assert strip_prefix("Farmer ask about attack of pink bollworm") == "attack of pink bollworm"
+    assert strip_prefix("farmers wants to know about thrips control") == "thrips control"
+    assert not keep_record("onion price today in pune market", "Rs 20 per kg today in market", "", "")
+    assert not keep_record("wheat support information please", "17/02/2023 Mandi : Jodhpur Commodity wheat", "", "")
+
+
+def test_registration_numbers_masked():
+    s, n = mask_pii("पंजीकरण संख्या UP127592253 है")
+    assert "UP127592253" not in s and n == 1

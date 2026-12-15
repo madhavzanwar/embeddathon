@@ -12,3 +12,4 @@
 - config.json not_sure thresholds are null (uncalibrated) until real Param 2 eval data exists.
 - TODO(API): adapter real backend; prefix/format tests; corpus embedding; real eval; saved examples; deployment; Doubt questions (PLAN.md section 13).
 - 15 Dec: owner reports organisers confirmed by PHONE that building from 15 Dec is allowed. Verbal only. New end time not stated: assuming 17 Dec 6 pm IST unchanged (config.json api_end_iso). Ask for written confirmation when possible.
+- 15 Dec: dataset finalised (7,963 records + 300 held out). Fixed: romanised-Hindi answers dropped, Marathi/Hindi label by marker words, mandi/price rows dropped, registration IDs dropped, prefixes stripped for embedding. Phase 2 must compare embed_text vs embed_text_q.

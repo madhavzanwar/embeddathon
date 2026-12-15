@@ -20,7 +20,8 @@ from pathlib import Path
 
 HELPLINE = re.compile(r"1800[\s-]?180[\s-]?1551")
 PHONE = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
-LONGNUM = re.compile(r"(?<!\d)\d[\d\s-]{8,}\d(?!\d)")
+LONGNUM = re.compile(r"(?<!\d)\d[\d\s-]{8,}\d(?!\d)|(?<!\d)\d{8,}(?!\d)")
+REGNO = re.compile(r"(?<![A-Za-z])[A-Z]{2}\d{8,}(?!\d)")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 URL = re.compile(r"https?://\S+|www\.\S+")
 TEMPLATE = re.compile(r"^\s*farmer\s+asked\s+(?:query\s+)?(?:on|about)\s+\w+\s*\??\s*$", re.I)
@@ -52,7 +53,7 @@ def mask_pii(s: str) -> tuple[str, int]:
 
     s = HELPLINE.sub(hold, s)
     n = 0
-    for rx, tag in ((EMAIL, "[email]"), (URL, "[link]"), (PHONE, "[number]"), (LONGNUM, "[number]")):
+    for rx, tag in ((REGNO, "[id]"), (EMAIL, "[email]"), (URL, "[link]"), (PHONE, "[number]"), (LONGNUM, "[number]")):
         s, c = rx.subn(tag, s)
         n += c
     for k, v in keep.items():
@@ -75,14 +76,45 @@ def script_of(s: str) -> str:
     return c.most_common(1)[0][0] if c else "none"
 
 
+# Word lists (rule-based, no model) to tell Marathi / Hindi / romanised Hindi from English.
+MR_WORDS = set("आहे आहेत करा करावी करावे करावा नियंत्रणासाठी पाण्यात पाण्यातून लिटर ग्रॅम फवारणी फवारावे आणि किंवा साठी मध्ये येत्या तुमच्या शेतकरी पिकावर पिकात घ्या द्यावे".split())
+HI_WORDS = set("है हैं करें करे में का की के से को लिए और या पर किसान फसल छिड़काव डालें दें करना होता चाहिए प्रति".split())
+ROMAN_HI = set("kare karen karein ke ki ka ko me mein se hai hain kisan ji dawa dava pani paani chidkav chhidkav hisab liye lie fasal khad mitti bhai aur ya par nahi hota kar karna dalen dale ghol mishran matra".split())
+
+
+def _count(words: list[str], vocab: set[str]) -> int:
+    return sum(1 for w in words if w in vocab)
+
+
 def answer_lang(answer: str, state: str) -> str | None:
-    """Heuristic label from script + state. Not a model. None = out of scope."""
+    """Heuristic label from script + word lists + state. Not a model. None = out of scope
+    (other scripts, or romanised Hindi, which would be mislabelled English)."""
     sc = script_of(answer)
+    words = re.findall(r"[\w\u0900-\u097F]+", answer.lower())
     if sc == "lat":
-        return "en"
+        roman = _count(words, ROMAN_HI)
+        return None if roman >= 2 and roman / max(len(words), 1) >= 0.08 else "en"
     if sc == "dev":
+        mr, hi = _count(words, MR_WORDS), _count(words, HI_WORDS)
+        if mr > hi:
+            return "mr"
+        if hi > mr:
+            return "hi"
         return "mr" if state.strip().upper() in {"MAHARASHTRA", "GOA"} else "hi"
     return None
+
+
+PREFIX = re.compile(r"^\s*(?:farmer\s+(?:is\s+)?(?:asked|asking|needs?|wants?|want|enquir\w*)\s*(?:query|information|info|for|about|on|regarding|to know about)?\s*(?:about|on|regarding|of|for)?\s*|(?:asked|asking|query|information|info)\s+(?:about|on|regarding)\s+|asking\s+about\s+|give\s+(?:me\s+)?information\s+(?:about|on|regarding)\s+|information\s+(?:about|regarding|on)\s+|tell\s+me\s+(?:about\s+)?)", re.I)
+
+
+FARMER_LEAD = re.compile(r"^\s*farmers?(?:'s|s)?\s+(?:\w+\s+){0,3}?(?:about|on|regarding|for|related to|to know about|information about|query about)\s+", re.I)
+MANDI = re.compile(r"mandi|मंडी|bazar price|market price|बाजार भाव|बाज़ार भाव|\bmsp\b|समर्थन मूल्य", re.I)
+
+
+def strip_prefix(q: str) -> str:
+    """Remove call-centre boilerplate like 'Farmer asked about ...' (rule-based)."""
+    out = FARMER_LEAD.sub("", PREFIX.sub("", q)).strip(" ?.")
+    return out if len(out.split()) >= 2 else q
 
 
 def norm_key(s: str) -> str:
@@ -99,6 +131,8 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
     if qtype.strip().lower() == "weather" or category.strip().lower() == "weather":
         return False
     if WEATHER.search(q) or WEATHER.search(a[:200]):
+        return False
+    if MANDI.search(a[:120]) or re.search(r"\bprice\b|\brate of\b|भाव|दाम", q, re.I):
         return False
     nq, na = len(q.split()), len(a.split())
     if nq < 3 or nq > 40 or na < 4 or na > 120:
@@ -140,7 +174,7 @@ def build(rows, seed: int = 7):
             stats["drop_dup_pair"] += 1
             continue
         seen_pair.add(pair)
-        qk = norm_key(q) + "|" + lang
+        qk = norm_key(strip_prefix(q)) + "|" + lang
         if qk in seen_q:
             stats["drop_dup_question"] += 1
             continue
@@ -168,9 +202,19 @@ def build(rows, seed: int = 7):
         stats[f"available_{lang}"] = len(items)
         heldout += picked[:HELDOUT_PER_LANG]
         corpus += picked[HELDOUT_PER_LANG:]
+    seen_e, uniq = set(), []
+    for it in corpus:
+        k = norm_key(strip_prefix(it["question"])) + "|" + it["crop"].lower()
+        if k in seen_e:
+            stats["drop_dup_embed_text"] += 1
+            continue
+        seen_e.add(k)
+        uniq.append(it)
+    corpus = uniq
     for i, it in enumerate(corpus):
         it["id"] = f"kcc{i:05d}"
-        it["embed_text"] = f'{it["crop"]}: {it["question"]}'
+        it["embed_text_q"] = strip_prefix(it["question"])
+        it["embed_text"] = f'{it["crop"]}: {it["embed_text_q"]}'
     for i, it in enumerate(heldout):
         it["id"] = f"held{i:04d}"
     stats["corpus"], stats["heldout"] = len(corpus), len(heldout)
