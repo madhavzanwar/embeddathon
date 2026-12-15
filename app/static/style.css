@@ -171,3 +171,6 @@ button.link.back:hover{background:#fff}
 .examples button:hover,.examples button:active{background:#EFF4E4;border-color:#B8C9A4}
 #t-note{background:#F6F0DC;border:1px solid #E8DCBA;color:#5C4616;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;margin:20px 0 8px}
 .nowrap{white-space:nowrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{flex:0 0 auto;display:block}
+.brand h1{margin:0}
