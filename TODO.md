@@ -20,9 +20,13 @@
 - [ ] Report failures verbatim.
 
 ## USP 2 — consensus answers (build second)
-- [ ] Group near-identical past answers among the top candidates; show "N similar calls · most common advice".
-- [ ] Recency boost, date shown prominently.
-- [ ] Dose/chemical warning chip (fixed word list). Banned-pesticide list only after checking the official CIB&RC list.
+- [x] Group same advice among close candidates (`app/consensus.py`, rule-based, no model): same answer language + same crop label, advice words after the "for control of …" marker, Jaccard ≥ 0.35, within 0.10 cosine of the best match; exact duplicate answers always join. Card shows "N past calls · years" + expandable list. 15 Dec.
+- [x] Recency: small capped bonus (max 0.02, 2015→2023). Date already on every card.
+- [x] Dose chip ("has a dose: check the label"), number + unit regex, Latin and Devanagari digits.
+- [ ] TUNE ON PARAM 2: `consensus.max_gap_from_top1` (0.10 is a guess; cosine scales differ by model) and how often groups form. With stand-in vectors only 4 of 900 cards grouped (stand-in candidates are word-hash neighbours); we can't know the real rate until the API works.
+- [ ] Owner: review the Marathi/Hindi wording of the group line and dose chip.
+- [ ] Optional later: banned-pesticide flag, only from the official CIB&RC list (not checked yet).
+- [ ] Check on a real phone that "अॅ" renders (headless Chromium showed a dotted circle in "अॅन्ट्राकॉल").
 
 ## "Not sure" gap
 - [ ] More records (see corpus size above).

@@ -5,19 +5,19 @@ const T = {
        back:"← मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
        nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"☎ 1800-180-1551 वर फोन करा",
        diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, ansLang:"उत्तराची भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", ansLang:"उत्तराची भाषा"},
   hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
        ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
        back:"← वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
        nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"☎ 1800-180-1551 पर फोन करें",
        diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, ansLang:"जवाब की भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", ansLang:"जवाब की भाषा"},
   en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
        ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
        back:"← Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
        nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"☎ Call 1800-180-1551",
        diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, ansLang:"Answer language"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", ansLang:"Answer language"},
 };
 const EXAMPLES = {
   en:["How to control pink bollworm in cotton","Yellow leaves in paddy, what to apply"],
@@ -50,7 +50,17 @@ function card(r, t) {
   const b = document.createElement("span"); b.className = "badge" + (r.same_lang ? "" : " other");
   b.textContent = `${t.ansLang}: ${T[lang].lang[r.answer_lang] || r.answer_lang}`;
   m.append(b, `${r.crop} · ${r.district}, ${r.state} · ${t.date}: ${r.date}`);
-  d.append(a, q, m); return d;
+  d.append(a, q, m);
+  if (r.has_dose) { const w = document.createElement("p"); w.className = "dose"; w.textContent = t.dose; d.append(w); }
+  if (r.group_size > 1) {
+    const y = r.group_years.length ? ` (${r.group_years[0] === r.group_years[1] ? r.group_years[0] : r.group_years.join("–")})` : "";
+    const g = document.createElement("details"); g.className = "group";
+    const s = document.createElement("summary"); s.textContent = t.same(r.group_size, y); g.append(s);
+    r.members.forEach(x => { const p = document.createElement("p"); p.className = "member";
+      p.textContent = `${x.answer_display || x.answer} — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`; g.append(p); });
+    d.append(g);
+  }
+  return d;
 }
 
 function renderCards() {

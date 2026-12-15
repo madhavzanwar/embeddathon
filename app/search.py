@@ -14,6 +14,7 @@ from typing import Optional
 import numpy as np
 
 from .bm25 import BM25
+from .consensus import group_candidates, has_dose, rank_groups
 from .param2 import CONFIG, Embedder, EmbedError, NotConfigured, StandInForbidden, submission_mode
 from .textutil import normalize
 
@@ -79,7 +80,8 @@ class Searcher:
     def _view(self, i: int, score: float, lang: str) -> dict:
         c = self.corpus[i]
         d = {k: c.get(k) for k in FIELDS}
-        d.update(score=round(float(score), 4), same_lang=(c.get("answer_lang") == lang))
+        d.update(score=round(float(score), 4), same_lang=(c.get("answer_lang") == lang), has_dose=has_dose(c["answer"]),
+                 group_size=1, group_years=[], members=[])
         return d
 
     @staticmethod
@@ -108,14 +110,40 @@ class Searcher:
             qvec = self.embedder.embed([q], kind="query")[0]
         qvec = qvec / max(float(np.linalg.norm(qvec)), 1e-9)
         cos = self.vectors @ qvec
-        top = np.argsort(-cos)[: cfg["top_k_candidates"]]
-        bonus = cfg["same_language_bonus"]
-        adj = {int(i): float(cos[i]) + (bonus if self.corpus[i].get("answer_lang") == lang else 0.0) for i in top}
-        ranked = self._dedupe(sorted(adj, key=lambda i: -adj[i]), self.corpus)
-        shown = ranked[: cfg["top_k_show"]]
-        results = [self._view(i, cos[i], lang) for i in shown]
-        top1 = float(cos[shown[0]]) if shown else 0.0
-        margin = float(cos[shown[0]] - cos[shown[-1]]) if len(shown) > 1 else None
+        top = [int(i) for i in np.argsort(-cos)[: cfg["top_k_candidates"]]]
+        cc = cfg.get("consensus", {})
+        if cc.get("enabled"):
+            best = float(cos[top[0]]) if top else 0.0
+            close = [(i, float(cos[i])) for i in top if float(cos[i]) >= best - cc["max_gap_from_top1"]]
+            groups = group_candidates(close, self.corpus, cc["min_jaccard"])
+            # Far candidates are shown alone; only an exact copy of an answer already in a group joins it.
+            key = lambda i: re.sub(r"\W+", "", self.corpus[i]["answer"].lower())[:80]
+            owner = {key(i): g for g in groups for i, _ in g}
+            for i in top[len(close):]:
+                g = owner.get(key(i))
+                if g is not None:
+                    g.append((i, float(cos[i])))
+                else:
+                    owner[key(i)] = g = [(i, float(cos[i]))]
+                    groups.append(g)
+            ranked = rank_groups(groups, self.corpus, lang, cfg)[: cfg["top_k_show"]]
+            results = []
+            for _, g in ranked:
+                v = self._view(g[0][0], g[0][1], lang)
+                years = sorted({(self.corpus[i].get("date") or "")[:4] for i, _ in g} - {""})
+                v.update(group_size=len(g), group_years=[years[0], years[-1]] if years else [],
+                         members=[{k: self.corpus[i].get(k) for k in ("answer_display", "answer", "date", "district", "state")}
+                                  for i, _ in g[1: 1 + cc["max_members_shown"]]])
+                results.append(v)
+            shown_cos = [r["score"] for r in results]
+        else:
+            bonus = cfg["same_language_bonus"]
+            adj = {i: float(cos[i]) + (bonus if self.corpus[i].get("answer_lang") == lang else 0.0) for i in top}
+            shown = self._dedupe(sorted(adj, key=lambda i: -adj[i]), self.corpus)[: cfg["top_k_show"]]
+            results = [self._view(i, cos[i], lang) for i in shown]
+            shown_cos = [float(cos[i]) for i in shown]
+        top1 = float(cos[top[0]]) if top else 0.0           # "not sure" uses the raw best match, whatever the grouping
+        margin = float(shown_cos[0] - shown_cos[-1]) if len(shown_cos) > 1 else None
         return {"results": results, "top1": top1, "margin": margin, "qvec": qvec}
 
     def decide_not_sure(self, top1: float, margin: Optional[float]) -> dict:
