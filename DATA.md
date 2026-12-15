@@ -23,3 +23,14 @@ District and state kept; block, farmer identifiers dropped. Records with numbers
 
 ## Safety
 Answers are old (2012–2023) and may be unsafe or wrong today (pesticide doses, banned chemicals). The UI shows the date and a "confirm with KVK / call 1800-180-1551" warning.
+
+## Alternative sources (15 Dec re-check, Hugging Face + web search)
+| Source | What it is | Verdict |
+|---|---|---|
+| `AnmolNimmala0/kcc-farmer-query-transcripts` | **17,510,104 KCC rows** (its own cleaning summary), 1,000 parquet parts, 675 MB, same columns + KCCCallID. No README or licence on the mirror; underlying data GODL-India. | **Best candidate.** Our cleaner on a 21-part sample (209,719 rows, years 2017–2021): 5,181 usable Marathi, 4,833 Hindi, 12,957 English. That sample alone has more Marathi than our whole 1M mirror (3,855). Full-archive yield is unknown: the sample is not uniform and cross-part duplicates are not removed. |
+| `DigiGreen/farmerchat-queries-large` | 1.45M Q&A from the FarmerChat app (238k India), CC-BY-4.0, English only | Questions are typed by real farmers, but **answers are AI-generated**. Do not use as corpus. Possible test-question source (English). |
+| `sthanika-ai/Indic-KCC-Agri-Advisory-Benchmark` | 500 KCC questions × 11 languages, gated, GODL | Evaluation only (translations; LLM judge not used). |
+| `tojpaj/kisan-advisory-multilingual-indic`, `vinod-anbalagan/indian-agri-advice-multilingual` | KCC-derived, rewritten/expanded by AI tools | Reject: AI-rewritten answers; doses can change. |
+| `skylord/kcc-sample-110k` | KCC sample + `KccAns_eng` (translated answers) | Reject the translated field; otherwise a smaller duplicate of KCC. |
+| `bharatgenai/BhashaBench-Krishi` | Gated benchmark, en/hi | Exam-style evaluation, not a corpus. |
+| AgriGov (arXiv 2606.08272) | en/hi/mr text for 50 farmer schemes | Different task (schemes). |
