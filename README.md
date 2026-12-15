@@ -16,9 +16,9 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 
 | # | Call | When | Input | Output | Count |
 |---|---|---|---|---|---|
-| 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 7,963 cleaned KCC "crop: question" strings | vectors saved to `data/vectors.npy` | TODO |
+| 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC "crop: question" strings (or a balanced first slice if the API is slow) | vectors saved to `data/vectors.npy` | TODO |
 | 2 | Param 2 embed (query) | each search | the user's typed question | 1 vector (compared locally with numpy) | TODO |
-| 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | draft questions, out-of-scope questions, 300 held-out questions | vectors | TODO |
+| 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | TODO |
 | – | Anything else | never | – | – | 0 |
 
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" cut-off (a threshold, not a trained classifier), script-based language label of records.
@@ -27,7 +27,7 @@ Not model calls: BM25 word search, cosine similarity, same-language preference, 
 Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works and saved, labelled example results can be replayed (TODO: capture in Phase 6).
 
 ## Data
-KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 7,963 records (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
+KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language) (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
 
 ## Evaluation
 TODO: `reports/EVALUATION.md` (per-language numbers, word vs meaning, cut-off choice, failures). Draft harness: `scripts/evaluate.py`; draft questions in `eval/` need the owner's review.

@@ -2,13 +2,30 @@
 
 ## Source
 - Kisan Call Centre (KCC) transcripts, Ministry of Agriculture & Farmers Welfare, Government of India, published on data.gov.in (also listed on AIKosh, which states "Open Government License, India"). Licence: Government Open Data License – India (GODL-India): reuse allowed **with attribution**.
-- Dev copy: Hugging Face mirror `Omegaindebt/Kisan_Call_Centre_Transcripts` (1,000,000 rows, 122 MB parquet, years 2009–2024, schema identical to the data.gov.in files). The mirror states no licence of its own; we credit the original source. **Not verified against data.gov.in / kcc-chakshu (both unreachable from the build sandbox, 15 Dec). Re-verify before submission.**
+- Copies used (Hugging Face mirrors, same columns as the data.gov.in files): `AnmolNimmala0/kcc-farmer-query-transcripts` (1,000 parquet parts, 647 MB, 14,248,464 rows, 2017–2021; adds `KCCCallID`, which we drop) and `Omegaindebt/Kisan_Call_Centre_Transcripts` (1,000,000 rows, 2009–2024). Neither mirror states a licence of its own; we credit the original source. **Not verified against data.gov.in / kcc-chakshu (both unreachable from the build sandbox, 15 Dec). Re-verify before submission.**
 - Not used: the gated `sthanika-ai/Indic-KCC-Agri-Advisory-Benchmark` (owner must request access; its LLM judge is never used).
 
 ## Cleaning (`scripts/clean_data.py`, rule-based, no model; final run 15 Dec)
-Input 1,000,000 → **corpus 7,963** (en 2,974 / hi 2,489 / mr 2,500) + **300 held out** for evaluation (`data/heldout.jsonl`, never in the corpus).
-Dropped: before 2012 (43,455); template/generic, weather, price/mandi/MSP, too short/long, encoding-damaged ("???") rows (476,285); other scripts or **romanised Hindi** answers (69,834); any record with a phone number, long digit run, PM-Kisan-style registration ID, email or link (49,777); duplicate pairs (110,650), duplicate questions (107,717), duplicate embed texts (37). HTML entities decoded. Call-centre boilerplate ("Farmer asked about …") is stripped from the text that gets embedded; the original question is still shown to users. No crop above 12% of a language bucket.
-Each record has `embed_text` ("crop: question") and `embed_text_q` (question only). Crop labels are sometimes wrong (e.g. "Wheat: variety of chick pea"), so Phase 2 must compare both on a small sample before embedding everything.
+Sources, read in this order and de-duplicated together: `AnmolNimmala0/kcc-farmer-query-transcripts` (14,248,464 rows, 2017–2021) + `Omegaindebt/Kisan_Call_Centre_Transcripts` (1,000,000 rows, 2009–2024). **Input 15,248,464 rows → corpus 45,000** (15,000 each: Marathi, Hindi, English answers) **+ 450 held out** (150 per language, never in the corpus).
+
+Usable records after all rules (before sampling): Marathi 55,400, Hindi 233,926, English 280,412. Records are a uniform random sample (reservoir) of those, max 12% per crop, written in round-robin language order so any first N records stay balanced.
+
+| Dropped because | Rows |
+|---|---|
+| before 2015 | 210,178 |
+| quality: template/generic question, weather, price/mandi/market rate, too short/long, encoding damage, referral-only, junk ("test call", "call disconnected"), answer only repeats the question | 9,791,793 |
+| other scripts (Tamil, Telugu…) or romanised-Hindi answers | 1,179,016 |
+| personal data: phone numbers, long digit runs, PM-Kisan-style IDs, emails, links (whole record dropped) | 748,036 |
+| duplicate question+answer pair | 1,545,665 |
+| duplicate question (same language) | 1,100,024 |
+| duplicate question+crop | 31,276 |
+| same answer text already used 3 times (keeps variety) | 72,738 |
+
+Corpus years: 2015: 454, 2016: 240, 2017: 3,241, 2018: 2,408, 2019: 16,837, 2020: 9,265, 2021: 11,307, 2022: 641, 2023: 607. Most records are 2019–2021; 2022–2023 are few because only the smaller source covers them.
+
+Each record has: `question` (as typed by the call centre), `answer` (unchanged original), `answer_display` (same text with leading salutations/dashes removed, an echoed question removed, ALL-CAPS English put in sentence case keeping doses and acronyms), `embed_text` ("crop: question" with "Farmer asked about…" removed), `embed_text_q` (question only), crop, query type, state, district, date, answer language.
+
+Checks run on the final corpus (`scripts/audit_corpus.py`): 0 price answers, 0 phone/ID numbers (the only long numbers left are the KCC helpline 18001801551), 1 display text still starting with a salutation, no Devanagari questions.
 
 ## Facts found in the data (15 Dec)
 - Questions are ~99.9% Latin script (English or typed Hinglish/Marathi in Latin letters), median 33 characters; **Devanagari questions do not exist in the corpus**. A Marathi/Hindi query in Devanagari therefore matches English-typed questions: this is the real cross-script test of Param 2.
