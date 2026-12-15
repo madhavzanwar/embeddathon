@@ -1,0 +1,5 @@
+# Runtime. No model libraries here: Param 2 Embedding is the only AI model (called over HTTP via app/param2.py).
+fastapi
+uvicorn
+httpx
+numpy

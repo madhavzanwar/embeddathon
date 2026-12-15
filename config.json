@@ -1,0 +1,14 @@
+{
+  "embed_backend_default": "param2",
+  "api_end_iso": "2026-12-17T18:00:00+05:30",
+  "top_k_show": 3,
+  "top_k_candidates": 20,
+  "same_language_bonus": 0.05,
+  "not_sure": {
+    "min_top1_cosine": null,
+    "min_margin_top1_top3": null,
+    "note": "null = not yet calibrated. Choose from eval data (PLAN.md section 6); stand-in values must not be reused for Param 2."
+  },
+  "helpline": "1800-180-1551",
+  "retry": { "max_attempts": 4, "base_delay_s": 0.5, "max_delay_s": 8, "timeout_s": 20 }
+}
