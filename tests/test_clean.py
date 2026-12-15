@@ -67,3 +67,35 @@ def test_farmer_lead_and_price_rows():
 def test_registration_numbers_masked():
     s, n = mask_pii("पंजीकरण संख्या UP127592253 है")
     assert "UP127592253" not in s and n == 1
+
+
+def _many(n, lang_state, ans_word, crop_prefix="Crop"):
+    # unique questions/answers/crops so nothing is de-duplicated or crop-capped
+    tail = "उत्तर क्रमांक दिलेला" if ans_word != "spray" else "answer number given now"
+    return [_row(f"question number {i} about pest {lang_state}", f"{ans_word} {tail} {i}", state=lang_state,
+                 crop=f"{crop_prefix}{i}") for i in range(n)]
+
+
+def test_round_robin_and_quota():
+    rows = (_many(10, "UTTAR PRADESH", "गेहूं में करें") + _many(10, "MAHARASHTRA", "फवारणी करा आहे")
+            + _many(10, "PUNJAB", "spray"))
+    corpus, held, st = build(rows, quota={"mr": 3, "hi": 3, "en": 3}, heldout_per_lang=1)
+    assert [c["answer_lang"] for c in corpus] == ["mr", "hi", "en"] * 3
+    assert len(held) == 3 and st["available_en"] == 10 and st["short_of_quota_mr"] == 0
+    assert not ({c["question"] for c in corpus} & {h["question"] for h in held})
+
+
+def test_reservoir_bounded_and_short_quota_reported():
+    corpus, held, st = build(_many(50, "PUNJAB", "spray"), quota={"mr": 2, "hi": 0, "en": 20},
+                             heldout_per_lang=0, reservoir=10)
+    assert st["available_en"] == 50 and len(corpus) == 10 and st["short_of_quota_en"] == 10
+    assert st["short_of_quota_mr"] == 2
+
+
+def test_iter_rows_renames_and_drops(tmp_path):
+    import pyarrow as pa, pyarrow.parquet as pq
+    from scripts.clean_data import iter_rows
+    t = pa.table({"KCCCallID": [1], "QueryText": ["q"], "KccAns": ["a"], "_Year": [2019], "_StateCD": ["01"], "BlockName": ["X"]})
+    pq.write_table(t, tmp_path / "part-0.parquet")
+    r = list(iter_rows(str(tmp_path)))[0]
+    assert r["year"] == 2019 and "KCCCallID" not in r and "BlockName" not in r and "_StateCD" not in r

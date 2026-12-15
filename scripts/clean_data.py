@@ -4,7 +4,7 @@ Rule-based only (no model). Input: parquet with the KCC schema
 (StateName, DistrictName, BlockName, Season, Sector, Category, Crop, QueryType,
 QueryText, KccAns, CreatedOn, year, month).
 
-Usage: python scripts/clean_data.py data/raw/kcc_mirror.parquet data
+Usage: python scripts/clean_data.py data/raw/kcc_full data --per-lang 15000 --heldout 150
 """
 from __future__ import annotations
 
@@ -146,11 +146,26 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
     return True
 
 
-def build(rows, seed: int = 7):
-    """rows: iterable of dicts. Returns (corpus, heldout, stats)."""
+def _h(s: str) -> int:
+    """8-byte hash for de-duplication sets (keeps memory small on 17M rows)."""
+    return int.from_bytes(hashlib.blake2b(s.encode("utf-8"), digest_size=8).digest(), "big")
+
+
+def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int | None = None,
+          reservoir: int = 200_000):
+    """rows: iterable of dicts (streamed). Returns (corpus, heldout, stats).
+
+    Every accepted record goes through a per-language reservoir sample (Algorithm R),
+    so memory stays bounded and the kept records are a uniform random sample of all
+    accepted records, whatever order the input parts come in.
+    """
+    quota = quota or QUOTA
+    held_n = HELDOUT_PER_LANG if heldout_per_lang is None else heldout_per_lang
+    rng = random.Random(seed)
     stats = Counter()
-    seen_pair, seen_q = set(), set()
-    buckets = defaultdict(list)
+    years, states = Counter(), Counter()
+    seen_pair, seen_q, seen_e = set(), set(), set()
+    res, n_acc = defaultdict(list), Counter()
     for r in rows:
         stats["input"] += 1
         if int(r.get("year") or 0) < MIN_YEAR:
@@ -169,71 +184,116 @@ def build(rows, seed: int = 7):
         if na + nq > 0:               # contact details (often with names): drop the whole record
             stats["drop_pii"] += 1
             continue
-        pair = hashlib.sha1((norm_key(q) + "|" + norm_key(a)).encode()).hexdigest()
+        pair = _h(norm_key(q) + "|" + norm_key(a))
         if pair in seen_pair:
             stats["drop_dup_pair"] += 1
             continue
         seen_pair.add(pair)
-        qk = norm_key(strip_prefix(q)) + "|" + lang
+        qs = norm_key(strip_prefix(q))
+        qk = _h(qs + "|" + lang)
         if qk in seen_q:
             stats["drop_dup_question"] += 1
             continue
         seen_q.add(qk)
-        buckets[lang].append({
-            "question": q, "answer": a, "answer_lang": lang,
-            "crop": str(r.get("Crop", "")).strip(), "query_type": str(r.get("QueryType", "")).strip(),
-            "state": str(r.get("StateName", "")).title(), "district": str(r.get("DistrictName", "")).title(),
-            "date": str(r.get("CreatedOn", ""))[:10],
-        })
-    rng = random.Random(seed)
-    corpus, heldout = [], []
-    for lang, quota in QUOTA.items():
-        items = buckets[lang]
+        crop = str(r.get("Crop", "")).strip()
+        ek = _h(qs + "|" + crop.lower())
+        if ek in seen_e:
+            stats["drop_dup_embed_text"] += 1
+            continue
+        seen_e.add(ek)
+        item = {"question": q, "answer": a, "answer_lang": lang, "crop": crop,
+                "query_type": str(r.get("QueryType", "")).strip(),
+                "state": str(r.get("StateName", "")).title(), "district": str(r.get("DistrictName", "")).title(),
+                "date": str(r.get("CreatedOn", ""))[:10]}
+        n_acc[lang] += 1
+        bucket = res[lang]
+        if len(bucket) < reservoir:
+            bucket.append(item)
+        else:
+            j = rng.randrange(n_acc[lang])
+            if j < reservoir:
+                bucket[j] = item
+    corpus_by, heldout = {}, []
+    for lang, qn in quota.items():
+        items = res[lang]
         rng.shuffle(items)
-        cap = max(1, int((quota + HELDOUT_PER_LANG) * MAX_CROP_SHARE))
+        cap = max(1, int((qn + held_n) * MAX_CROP_SHARE))
         per_crop, picked = Counter(), []
         for it in items:
             if per_crop[it["crop"]] >= cap:
                 continue
             per_crop[it["crop"]] += 1
             picked.append(it)
-            if len(picked) >= quota + HELDOUT_PER_LANG:
+            if len(picked) >= qn + held_n:
                 break
-        stats[f"available_{lang}"] = len(items)
-        heldout += picked[:HELDOUT_PER_LANG]
-        corpus += picked[HELDOUT_PER_LANG:]
-    seen_e, uniq = set(), []
-    for it in corpus:
-        k = norm_key(strip_prefix(it["question"])) + "|" + it["crop"].lower()
-        if k in seen_e:
-            stats["drop_dup_embed_text"] += 1
-            continue
-        seen_e.add(k)
-        uniq.append(it)
-    corpus = uniq
+        stats[f"available_{lang}"] = n_acc[lang]
+        stats[f"short_of_quota_{lang}"] = max(0, qn + held_n - len(picked))
+        heldout += picked[:held_n]
+        corpus_by[lang] = picked[held_n:]
+    # Round-robin order: any prefix of the corpus stays language-balanced, so we can embed
+    # only the first N records if the API turns out to be slow.
+    corpus, k = [], 0
+    while any(k < len(v) for v in corpus_by.values()):
+        for lang in quota:
+            if k < len(corpus_by[lang]):
+                corpus.append(corpus_by[lang][k])
+        k += 1
     for i, it in enumerate(corpus):
-        it["id"] = f"kcc{i:05d}"
+        it["id"] = f"kcc{i:06d}"
         it["embed_text_q"] = strip_prefix(it["question"])
         it["embed_text"] = f'{it["crop"]}: {it["embed_text_q"]}'
+        years[it["date"][:4]] += 1
+        states[it["state"]] += 1
     for i, it in enumerate(heldout):
-        it["id"] = f"held{i:04d}"
+        it["id"] = f"held{i:05d}"
     stats["corpus"], stats["heldout"] = len(corpus), len(heldout)
-    return corpus, heldout, dict(stats)
+    out = dict(stats)
+    out["corpus_by_lang"] = {l: len(v) for l, v in corpus_by.items()}
+    out["corpus_years"] = dict(sorted(years.items()))
+    out["corpus_top_states"] = dict(states.most_common(12))
+    return corpus, heldout, out
 
 
-def main(src: str, outdir: str) -> None:
-    import pandas as pd
-    df = pd.read_parquet(src)
-    corpus, heldout, stats = build(df.to_dict("records"))
-    out = Path(outdir)
+RENAME = {"_Year": "year", "_Month": "month"}
+DROP_COLS = {"KCCCallID", "_StateCD", "_DistrictCd", "BlockName"}   # call IDs / codes / block: not needed
+
+
+def iter_rows(src: str):
+    """Stream rows from one parquet file or a directory of parquet parts."""
+    import pyarrow.parquet as pq
+    p = Path(src)
+    files = sorted(p.glob("*.parquet")) if p.is_dir() else [p]
+    for n, f in enumerate(files, 1):
+        t = pq.read_table(f)
+        t = t.rename_columns([RENAME.get(c, c) for c in t.column_names])
+        keep = [c for c in t.column_names if c not in DROP_COLS]
+        for r in t.select(keep).to_pylist():
+            yield r
+        if n % 100 == 0:
+            print(f"  read {n}/{len(files)} files", file=sys.stderr, flush=True)
+
+
+def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src", help="parquet file or directory of parquet parts")
+    ap.add_argument("outdir")
+    ap.add_argument("--per-lang", type=int, default=None, help="corpus records per answer language")
+    ap.add_argument("--heldout", type=int, default=HELDOUT_PER_LANG, help="held-out records per language")
+    ap.add_argument("--source-name", default="")
+    a = ap.parse_args()
+    quota = {l: a.per_lang for l in QUOTA} if a.per_lang else QUOTA
+    corpus, heldout, stats = build(iter_rows(a.src), quota=quota, heldout_per_lang=a.heldout)
+    stats["source"] = a.source_name or a.src
+    out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
     for name, items in (("corpus.jsonl", corpus), ("heldout.jsonl", heldout)):
         with (out / name).open("w", encoding="utf-8") as f:
             for it in items:
                 f.write(json.dumps(it, ensure_ascii=False) + "\n")
-    (out / "clean_stats.json").write_text(json.dumps(stats, indent=1))
-    print(json.dumps(stats, indent=1))
+    (out / "clean_stats.json").write_text(json.dumps(stats, indent=1, ensure_ascii=False))
+    print(json.dumps(stats, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main()
