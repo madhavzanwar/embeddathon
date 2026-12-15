@@ -31,6 +31,8 @@ h1{font-size:1.6rem;margin:.2em 0;color:var(--g);text-wrap:balance}
 b,strong{font-weight:600}
 .sub{color:var(--ink-2);font-size:.9rem;margin:.3em 0}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+h1[tabindex="-1"]:focus{outline:none}
 
 /* stand-in banner and notices: wording unchanged, only styled */
 .banner{padding:8px 16px;font-size:.95rem;font-weight:500;line-height:1.45}
@@ -106,7 +108,7 @@ button.link.back:hover{background:#fff}
 
 /* same advice in N past calls */
 .group{margin-top:14px;background:#F7F8F2;border:1px solid #E6EAE0;border-radius:12px;padding:4px 14px}
-.group summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:600;line-height:1.4;color:var(--g)}
+.group summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:600;line-height:1.4;color:var(--g)}
 .group[open] summary{margin-bottom:4px}
 .group .member{margin:0;padding:10px 0;border-top:1px solid #E6EAE0;font-size:13.5px;line-height:1.55;color:var(--ink)}
 .group .member .where{color:var(--mut);font-variant-numeric:tabular-nums}
