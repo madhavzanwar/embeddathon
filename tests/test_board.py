@@ -66,3 +66,10 @@ def test_api_rejects_unknown_state_and_ignores_unknown_filters(monkeypatch):
     r = cl.get("/api/board", params={"state_name": "Maharashtra", "district": "<b>x</b>", "year": "1900", "crop": "Onion"}).json()
     assert r["filter"] == {"state": "Maharashtra", "district": None, "year": None, "crop": "Onion"}
     assert cl.get("/board").status_code == 200
+
+
+def test_missing_place_is_not_zero_calls():
+    b, _ = board()
+    v = b.view("Maharashtra", "Nasik", "2015")["volumes"]
+    assert v["available"] is False and v["total_calls"] is None and "not the same as zero" in v["note"]
+    assert b.view("Maharashtra", "Nasik")["volumes"]["available"] is True

@@ -203,3 +203,11 @@ def test_display_strips_spaced_shri_maan_ji():
     from scripts.clean_data import display_answer
     assert display_answer("q", "श्री मान जी यूरिया 25 किलो /एकर की दर से बुरकाव करे").startswith("यूरिया")
     assert display_answer("q", "श्रीमान जी, यूरिया 25 किलो").startswith("यूरिया")
+
+
+def test_place_names_match_call_counter():
+    from scripts.clean_data import place
+    from scripts.aggregate_calls import norm
+    for raw in ["Y S R ", "  NASIK", "EAST  NIMAR", "Jammu And Kashmir"]:
+        assert place(raw) == norm(raw)
+    assert place("Y S R ") == "Y S R"

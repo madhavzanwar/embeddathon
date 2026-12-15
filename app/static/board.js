@@ -20,6 +20,10 @@ function hbars(el, pairs) {
 
 function volumes(v) {
   $("vol").hidden = !v; if (!v) return;
+  const has = v.available;
+  ["vol-chart", "vol-crops", "vol-qt"].forEach(id => $(id).replaceChildren());
+  $("vol-table").innerHTML = "";
+  if (!has) { $("vol-total").textContent = "No call counts"; $("vol-note").textContent = v.note; return; }
   $("vol-total").textContent = `${fmt(v.total_calls)} calls`;
   const max = Math.max(1, ...v.monthly.map(m => m[1]));
   const ch = $("vol-chart"); ch.replaceChildren(...v.monthly.map(([ym, n]) => {

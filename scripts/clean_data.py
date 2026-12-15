@@ -231,6 +231,12 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
     return True
 
 
+def place(s) -> str:
+    """State/district label: spaces trimmed and collapsed, Title Case. Same rule as scripts/aggregate_calls.py
+    so the board can join corpus records with call counts ('Y S R ' was a mismatch, 15 Dec)."""
+    return " ".join(str(s or "").split()).title()
+
+
 def _h(s: str) -> int:
     """8-byte hash for de-duplication sets (keeps memory small on 17M rows)."""
     return int.from_bytes(hashlib.blake2b(s.encode("utf-8"), digest_size=8).digest(), "big")
@@ -296,7 +302,7 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
         same_ans[ak] += 1
         item = {"question": q, "answer": a, "answer_lang": lang, "crop": crop,
                 "query_type": str(r.get("QueryType", "")).strip(),
-                "state": str(r.get("StateName", "")).title(), "district": str(r.get("DistrictName", "")).title(),
+                "state": place(r.get("StateName")), "district": place(r.get("DistrictName")),
                 "date": str(r.get("CreatedOn", ""))[:10]}
         n_acc[lang] += 1
         bucket = res[lang]

@@ -50,7 +50,11 @@ class Board:
         for d, y, k, n in self.counts["query_type"][state]:
             if ok((d, y)):
                 qtypes[k] += n
-        return {"total_calls": sum(monthly.values()), "monthly": sorted(monthly.items()),
+        if not monthly:   # not "0 calls": the archive simply has no rows for this place/year
+            return {"available": False, "total_calls": None, **self.counts_meta,
+                    "note": "No call counts for this choice in the KCC archive (it covers 2017-2021 and is "
+                            "incomplete: some districts are missing). This is not the same as zero calls."}
+        return {"available": True, "total_calls": sum(monthly.values()), "monthly": sorted(monthly.items()),
                 "top_crops": crops.most_common(10), "top_query_types": qtypes.most_common(8),
                 "crop_calls": crops.get(crop) if crop else None,
                 "note": "Monthly calls are for all crops (the counts table has no crop x month split).",
