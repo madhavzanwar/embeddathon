@@ -81,3 +81,11 @@ def test_backend_mismatch_rejected():
 def test_choose_threshold_respects_wrong_rate():
     r = choose_threshold([0.8, 0.7, 0.6, 0.5], [0.55, 0.4, 0.3, 0.2], max_wrong_rate=0.0)
     assert r["wrong_confident_rate"] == 0 and r["min_top1_cosine"] > 0.55
+
+
+def test_devanagari_word_search_uses_answer_index():
+    corpus = [{"id": "x", "question": "bollworm in cotton", "answer": "कापूस बोंडअळी साठी फवारणी करा", "crop": "Cotton", "answer_lang": "mr", "embed_text": "Cotton: bollworm in cotton"}]
+    e = Embedder(backend="hash_standin")
+    s = Searcher(corpus, e.embed([corpus[0]["embed_text"]]), {"backend": "hash_standin"}, e, CFG)
+    assert s.word_search("बोंडअळी", "mr")[0]["id"] == "x"
+    assert s.word_search("बोंडअळी", "mr") != [] and s.bm25.search("बोंडअळी") == []

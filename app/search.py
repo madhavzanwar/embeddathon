@@ -17,6 +17,12 @@ from .bm25 import BM25
 from .param2 import CONFIG, Embedder, EmbedError, NotConfigured, StandInForbidden, submission_mode
 from .textutil import normalize
 
+
+def _is_devanagari(q: str) -> bool:
+    """Rule: query is mostly Devanagari letters (no model)."""
+    letters = [ch for ch in q if ch.isalpha()]
+    return bool(letters) and sum(0x900 <= ord(ch) <= 0x97F for ch in letters) > len(letters) / 2
+
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ("id", "question", "answer", "crop", "district", "state", "date", "answer_lang")
 
@@ -64,7 +70,10 @@ class Searcher:
             raise ValueError("vectors and corpus differ in length")
         if embedder is not None and meta is not None and embedder.backend != meta["backend"]:
             raise ValueError(f"query backend {embedder.backend} != vector backend {meta['backend']}")
+        # Two plain word indexes so the baseline is FAIR: corpus questions are typed in Latin
+        # letters, so a Devanagari query can only match words inside the (Devanagari) answers.
         self.bm25 = BM25([c.get("embed_text") or c["question"] for c in corpus])
+        self.bm25_ans = BM25([(c.get("embed_text") or c["question"]) + " " + c["answer"] for c in corpus])
 
     # ------------------------------------------------------------ helpers
     def _view(self, i: int, score: float, lang: str) -> dict:
@@ -84,7 +93,7 @@ class Searcher:
         return out
 
     def word_search(self, q: str, lang: str, k: int = 3) -> list[dict]:
-        hits = self.bm25.search(q, 20)
+        hits = (self.bm25_ans if _is_devanagari(q) else self.bm25).search(q, 20)
         order = [i for i, _ in hits]
         sc = dict(hits)
         order = self._dedupe(order, self.corpus)

@@ -20,7 +20,7 @@ Scores 1–5 (my opinion [O], on the five judging points; est. before seeing rea
 | C. Complaint sorting + repeat finder | 3 | 4 | 3 (no good public complaint set; would need synthetic data → weak) | 3 | 3 | ~16 |
 | D. Same story in many languages | 3 | 4 | 3 | 3 | 4 | ~17 |
 
-[O] A is strongest **for a solo 24 h build** because real data with real multilingual text exists today, and the evaluation can be honest. B is higher in raw usefulness but needs a scheme dataset I cannot verify and is the most-copied idea. Checkpoint at ~8 pm 16 Dec (§10) can switch to C if Param 2 fails on Hindi/Marathi.
+[O] A is strongest **for a 2-person 24 h build** because real data with real multilingual text exists today, and the evaluation can be honest. B is higher in raw usefulness but needs a scheme dataset I cannot verify and is the most-copied idea. Checkpoint at ~8 pm 16 Dec (§10) can switch to C if Param 2 fails on Hindi/Marathi.
 
 **Strongest reasons against A**
 1. It is a listed sample idea; others will build it. Differentiators must be real: evidence per result, honest "not sure", per-language report with failures, word-vs-meaning comparison.
@@ -44,7 +44,7 @@ User: a smallholder farmer (or a family member / extension helper) on a cheap An
 | AI coding tools allowed | Used; disclosed in README | |
 | Submit once with code, README, evaluation, optional demo | Phase 7 | |
 | Handle API ending 17 Dec 6 pm | Saved example results labelled "saved Param 2 result, date"; runtime falls back to saved examples | `app/saved_examples.json` |
-| Team ≤ 2, 18+, one team per person | Solo | |
+| Team ≤ 2, 18+, one team per person | Team of two (confirm both are 18+ and on no other team) | |
 | No translation/OCR/voice/language-detection AI | User picks language; no mic; script check is a Unicode-range rule, not a model | |
 | No classifier on Param 2 | Only cosine thresholds | Doubt #6 |
 | Questions via Doubt only | Section 13 | |
@@ -130,7 +130,7 @@ logs/       model_calls.jsonl (ignored; summary into README)
 tests/      test_bm25.py  test_textutil.py  test_adapter.py  test_search.py  test_clean.py
 ```
 
-## 10. Hour-by-hour (solo; real clock = IST)
+## 10. Hour-by-hour (written for solo; now two people: split per PHASES.md owners; real clock = IST)
 Pre-6 pm 16 Dec (if allowed): skeleton, cleaning, BM25, UI, eval harness, stand-in, docs.
 | Time | Work |
 |---|---|

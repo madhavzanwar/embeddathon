@@ -1,6 +1,6 @@
 # CLAUDE.md — rules for every session in this repo
 
-Project: BharatGen Embeddathon 2026 entry (Techfest, IIT Bombay). Solo entry by `madhavzanwar`.
+Project: BharatGen Embeddathon 2026 entry (Techfest, IIT Bombay). Team of 2 (owner `madhavzanwar` + one teammate; commits stay authored as `madhavzanwar`).
 Product: **Kisan past-answer finder** — farmer types a question (Marathi / Hindi / English), sees up to three real past Kisan Call Centre (KCC) answers to the same problem, or an honest "not sure" with the KCC number 1800-180-1551.
 
 ## Competition rules (official)
