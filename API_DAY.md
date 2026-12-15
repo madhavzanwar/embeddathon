@@ -51,6 +51,6 @@ python scripts/api_day.py --budget-hours 2
    So a 512 MB free tier (e.g. Render) is too small; Hugging Face Spaces free CPU (16 GB) fits.
    Docker test passed: with `SUBMISSION_MODE=1` (set in the image) the stand-in is refused at start;
    with it off, search, the board and its call counts work.
-6. Deploy (free tier; set `BHARATGEN_API_KEY` as a host secret, `SUBMISSION_MODE=1` is already in the Dockerfile).
+6. Deploy: follow `deploy/hf_space/SETUP.md` (Factory rebuild after pushing the vectors). (free tier; set `BHARATGEN_API_KEY` as a host secret, `SUBMISSION_MODE=1` is already in the Dockerfile).
    Test the live link in a private window: Marathi, Hindi, English, a "not sure" question, the board.
 7. `python scripts/check_submission.py` passes. Submit the link before 17 Dec 6 pm IST.
