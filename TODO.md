@@ -47,6 +47,22 @@
 - [ ] Opinion, owner to decide: board UI is English only (for officers).
 - [ ] Known data limits shown to users: KCC crop labels are sometimes wrong (a "Bengal Gram" theme showed a sugarcane question); "Others" is the largest crop label.
 
+## UI design (UI session, from the 15 Dec inspection at 360×800 and 1280×800)
+- [ ] 0. Global look: design tokens (warm canvas, white cards, sage tint, earthy green, amber notes, crimson call), self-hosted Plus Jakarta Sans + Noto Sans Devanagari (OFL, no CDN), Devanagari line-height, slimmer stand-in banner (same text).
+- [ ] 1. Cards: year pill at the top; meta split into place and crop lines; crop/state via `labelFor` (now English in mr/hi); `lang` attribute on answer and question from `answer_lang`; "show more" for answers over ~40 words (full text stays in the page, never cut).
+- [ ] 2. Weak tier: drop opacity 0.75 (meta 3.8:1, badges 3.7:1, below WCAG AA 4.5:1); tinted background plus a "less sure" label on each card.
+- [ ] 3. Not-sure screen: repeat the farmer's question, calm "call centre can help" with the big call button, secondary "try other words". Still no crop/state chips (deliberate).
+- [ ] 4. Loading state: skeleton cards, `aria-live` announcement, localised network-error text.
+- [ ] 5. Accessibility: `aria-checked` on language buttons (radiogroup), `role="tab"` + `aria-selected`, visible focus ring, "same advice" summary ≥ 44px (now 40px), move focus on screen change.
+- [ ] 6. Results layout: first answer card higher (now starts ~380px down at 360px); compact filter chip rows.
+- [ ] 7. Board on phones: filters not sticky on narrow screens (now ~40% of a 360×800 screen while scrolling); hide empty "Top crops"/"Top query types"/"Table view" when there are no counts; month bars focusable/tappable to show their value.
+- [ ] 8. Branding: simple inline SVG logo, tidier first screen.
+
+### UI requests (backend side; the UI must not change answer text)
+- [ ] a. `answer_display`: map "अ" + "ॅ" (U+0905 U+0945) to "ॲ" (U+0972). 669 of 45,000 answers use the two-character form; it shows a dotted circle in FreeSans and also in Noto Sans Devanagari (tested), so a font cannot fix it.
+- [ ] b. `/api/search`: add `notice_code` (e.g. `no_vectors`, `api_down`, `saved`) next to `notice`, so the UI can show the notice in Marathi/Hindi (now English only).
+- [ ] c. `/api/board` volumes `source`: a public source name instead of the internal path `data/raw/kcc_full (1000 parquet parts)`.
+
 ## Before submission
 - [ ] Re-verify KCC licence and schema on data.gov.in.
 - [ ] `scripts/check_submission.py` passes; secret scan; private-window test; push and submit by 17 Dec 6 pm IST (deadline unchanged).
