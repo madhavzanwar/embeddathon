@@ -1,0 +1,50 @@
+{"id": "q01", "lang": "mr", "question": "कापसावरील गुलाबी बोंडअळी नियंत्रण कसे करावे", "expect_crop": "cotton", "expect_terms": ["बोंडअळी", "bollworm", "अळी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q02", "lang": "mr", "question": "कांद्यावर करपा रोगासाठी कोणती फवारणी करावी", "expect_crop": "onion", "expect_terms": ["करपा", "blight"], "status": "DRAFT-needs-owner-review"}
+{"id": "q03", "lang": "mr", "question": "सोयाबीन पिकावर पाने खाणारी अळी आली आहे उपाय सांगा", "expect_crop": "soybean", "expect_terms": ["अळी", "caterpillar", "pest"], "status": "DRAFT-needs-owner-review"}
+{"id": "q04", "lang": "mr", "question": "तुरीच्या पिकावर शेंगा पोखरणारी अळी कशी थांबवावी", "expect_crop": "pigeon pea", "expect_terms": ["अळी", "pod borer", "शेंग"], "status": "DRAFT-needs-owner-review"}
+{"id": "q05", "lang": "mr", "question": "हरभऱ्याला घाटे अळी लागली आहे काय करावे", "expect_crop": "gram", "expect_terms": ["घाटे", "अळी", "pod borer"], "status": "DRAFT-needs-owner-review"}
+{"id": "q06", "lang": "mr", "question": "ऊस पिकासाठी खत व्यवस्थापन कसे करावे", "expect_crop": "sugarcane", "expect_terms": ["खत", "fertili", "npk", "urea", "युरिया"], "status": "DRAFT-needs-owner-review"}
+{"id": "q07", "lang": "mr", "question": "टोमॅटो पिकावर पाने मुरडणे रोग उपाय", "expect_crop": "tomato", "expect_terms": ["मुरड", "leaf curl", "virus", "विषाणू"], "status": "DRAFT-needs-owner-review"}
+{"id": "q08", "lang": "mr", "question": "डाळिंबावरील तेलकट डाग रोग नियंत्रण", "expect_crop": "pomegranate", "expect_terms": ["तेलकट", "blight", "bacterial"], "status": "DRAFT-needs-owner-review"}
+{"id": "q09", "lang": "mr", "question": "मिरची पिकावर फुलकिडे थ्रिप्स नियंत्रण", "expect_crop": "chilli", "expect_terms": ["फुलकिडे", "thrips"], "status": "DRAFT-needs-owner-review"}
+{"id": "q10", "lang": "mr", "question": "गहू पिकाचे सुधारित वाण कोणते आहेत", "expect_crop": "wheat", "expect_terms": ["वाण", "variet", "जात"], "status": "DRAFT-needs-owner-review"}
+{"id": "q11", "lang": "mr", "question": "भुईमूग पिकावर टिक्का रोगाचे नियंत्रण", "expect_crop": "groundnut", "expect_terms": ["टिक्का", "tikka", "leaf spot"], "status": "DRAFT-needs-owner-review"}
+{"id": "q12", "lang": "mr", "question": "केळी पिकावरील करपा रोग उपाय", "expect_crop": "banana", "expect_terms": ["करपा", "sigatoka", "leaf spot"], "status": "DRAFT-needs-owner-review"}
+{"id": "q13", "lang": "mr", "question": "हळद पिकात कंदकुज रोग कसा टाळावा", "expect_crop": "turmeric", "expect_terms": ["कंद", "rhizome", "rot"], "status": "DRAFT-needs-owner-review"}
+{"id": "q14", "lang": "mr", "question": "मका पिकावरील लष्करी अळी नियंत्रण", "expect_crop": "maize", "expect_terms": ["लष्करी", "armyworm", "अळी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q15", "lang": "mr", "question": "आंब्याला मोहर येण्यासाठी काय करावे", "expect_crop": "mango", "expect_terms": ["मोहर", "flower", "flowering"], "status": "DRAFT-needs-owner-review"}
+{"id": "q16", "lang": "mr", "question": "वांगी पिकावरील शेंडा व फळ पोखरणारी अळी", "expect_crop": "brinjal", "expect_terms": ["शेंडा", "shoot", "fruit borer", "अळी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q17", "lang": "mr", "question": "भात पिकावर खोडकिडा नियंत्रण", "expect_crop": "paddy", "expect_terms": ["खोडकिडा", "stem borer", "भात"], "status": "DRAFT-needs-owner-review"}
+{"id": "q18", "lang": "hi", "question": "कपास में गुलाबी सुंडी का नियंत्रण कैसे करें", "expect_crop": "cotton", "expect_terms": ["सुंडी", "bollworm", "इल्ली"], "status": "DRAFT-needs-owner-review"}
+{"id": "q19", "lang": "hi", "question": "धान की फसल में पत्तियां पीली पड़ रही हैं क्या डालें", "expect_crop": "paddy", "expect_terms": ["पीली", "yellow", "जिंक", "zinc", "नाइट्रोजन", "urea", "यूरिया"], "status": "DRAFT-needs-owner-review"}
+{"id": "q20", "lang": "hi", "question": "गेहूं में पीला रतुआ रोग का इलाज बताइए", "expect_crop": "wheat", "expect_terms": ["रतुआ", "rust", "प्रोपिकोनाजोल", "propiconazole"], "status": "DRAFT-needs-owner-review"}
+{"id": "q21", "lang": "hi", "question": "चने की फसल में फली छेदक कीट से बचाव", "expect_crop": "gram", "expect_terms": ["फली", "pod borer", "इल्ली", "छेदक"], "status": "DRAFT-needs-owner-review"}
+{"id": "q22", "lang": "hi", "question": "सरसों में माहू कीट का नियंत्रण", "expect_crop": "mustard", "expect_terms": ["माहू", "aphid", "चेपा"], "status": "DRAFT-needs-owner-review"}
+{"id": "q23", "lang": "hi", "question": "आलू में झुलसा रोग की रोकथाम", "expect_crop": "potato", "expect_terms": ["झुलसा", "blight", "मैंकोजेब", "mancozeb"], "status": "DRAFT-needs-owner-review"}
+{"id": "q24", "lang": "hi", "question": "टमाटर के पौधों में पत्ती मुड़ने की समस्या", "expect_crop": "tomato", "expect_terms": ["मुड़", "leaf curl", "virus", "वायरस"], "status": "DRAFT-needs-owner-review"}
+{"id": "q25", "lang": "hi", "question": "प्याज की फसल में थ्रिप्स का उपचार", "expect_crop": "onion", "expect_terms": ["थ्रिप्स", "thrips"], "status": "DRAFT-needs-owner-review"}
+{"id": "q26", "lang": "hi", "question": "गन्ने में लाल सड़न रोग से कैसे बचें", "expect_crop": "sugarcane", "expect_terms": ["लाल सड़न", "red rot", "सड़न"], "status": "DRAFT-needs-owner-review"}
+{"id": "q27", "lang": "hi", "question": "मक्का में फॉल आर्मीवर्म कीट का नियंत्रण", "expect_crop": "maize", "expect_terms": ["आर्मीवर्म", "armyworm", "इल्ली"], "status": "DRAFT-needs-owner-review"}
+{"id": "q28", "lang": "hi", "question": "मूंग की उन्नत किस्में कौन सी हैं", "expect_crop": "green gram", "expect_terms": ["किस्म", "variet", "प्रजाति"], "status": "DRAFT-needs-owner-review"}
+{"id": "q29", "lang": "hi", "question": "आम में फल गिरने की समस्या का समाधान", "expect_crop": "mango", "expect_terms": ["फल", "drop", "गिर"], "status": "DRAFT-needs-owner-review"}
+{"id": "q30", "lang": "hi", "question": "भिंडी में पीला मोज़ेक रोग का इलाज", "expect_crop": "bhindi", "expect_terms": ["मोज़ेक", "मोजेक", "mosaic", "virus"], "status": "DRAFT-needs-owner-review"}
+{"id": "q31", "lang": "hi", "question": "मिर्च में पत्ती मुड़ने और फूल झड़ने की समस्या", "expect_crop": "chilli", "expect_terms": ["मुड़", "curl", "फूल", "thrips", "mites"], "status": "DRAFT-needs-owner-review"}
+{"id": "q32", "lang": "hi", "question": "लहसुन की फसल में खाद कब और कितनी डालें", "expect_crop": "garlic", "expect_terms": ["खाद", "fertili", "npk", "यूरिया", "urea"], "status": "DRAFT-needs-owner-review"}
+{"id": "q33", "lang": "hi", "question": "अरहर की फसल में उकठा रोग से बचाव", "expect_crop": "pigeon pea", "expect_terms": ["उकठा", "wilt"], "status": "DRAFT-needs-owner-review"}
+{"id": "q34", "lang": "hi", "question": "बैंगन में तना और फल छेदक कीट का नियंत्रण", "expect_crop": "brinjal", "expect_terms": ["छेदक", "borer", "इल्ली"], "status": "DRAFT-needs-owner-review"}
+{"id": "q35", "lang": "en", "question": "How to control pink bollworm in cotton", "expect_crop": "cotton", "expect_terms": ["bollworm", "बोंडअळी", "सुंडी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q36", "lang": "en", "question": "Yellow leaves in paddy what fertilizer to apply", "expect_crop": "paddy", "expect_terms": ["yellow", "zinc", "urea", "nitrogen", "पीली"], "status": "DRAFT-needs-owner-review"}
+{"id": "q37", "lang": "en", "question": "Control of yellow rust in wheat", "expect_crop": "wheat", "expect_terms": ["rust", "propiconazole", "रतुआ"], "status": "DRAFT-needs-owner-review"}
+{"id": "q38", "lang": "en", "question": "Which variety of soybean gives high yield", "expect_crop": "soybean", "expect_terms": ["variet", "किस्म", "वाण", "जात"], "status": "DRAFT-needs-owner-review"}
+{"id": "q39", "lang": "en", "question": "How to control thrips in onion", "expect_crop": "onion", "expect_terms": ["thrips", "थ्रिप्स", "फुलकिडे"], "status": "DRAFT-needs-owner-review"}
+{"id": "q40", "lang": "en", "question": "Wilt disease in pigeon pea treatment", "expect_crop": "pigeon pea", "expect_terms": ["wilt", "उकठा", "मर"], "status": "DRAFT-needs-owner-review"}
+{"id": "q41", "lang": "en", "question": "Pod borer attack in gram what to spray", "expect_crop": "gram", "expect_terms": ["borer", "pod", "इल्ली", "अळी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q42", "lang": "en", "question": "Leaf curl virus in tomato", "expect_crop": "tomato", "expect_terms": ["curl", "virus", "मुड", "विषाणू"], "status": "DRAFT-needs-owner-review"}
+{"id": "q43", "lang": "en", "question": "Red rot disease management in sugarcane", "expect_crop": "sugarcane", "expect_terms": ["red rot", "rot", "सड़न"], "status": "DRAFT-needs-owner-review"}
+{"id": "q44", "lang": "en", "question": "Fall armyworm control in maize", "expect_crop": "maize", "expect_terms": ["armyworm", "इल्ली", "अळी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q45", "lang": "en", "question": "Fruit fly control in mango or pomegranate", "expect_crop": "mango", "expect_terms": ["fruit fly", "फल मक्खी"], "status": "DRAFT-needs-owner-review"}
+{"id": "q46", "lang": "en", "question": "Late blight in potato what to spray", "expect_crop": "potato", "expect_terms": ["blight", "mancozeb", "झुलसा"], "status": "DRAFT-needs-owner-review"}
+{"id": "q47", "lang": "en", "question": "Mosaic virus in bhindi okra", "expect_crop": "bhindi", "expect_terms": ["mosaic", "virus", "मोज़ेक"], "status": "DRAFT-needs-owner-review"}
+{"id": "q48", "lang": "en", "question": "Aphid control in mustard", "expect_crop": "mustard", "expect_terms": ["aphid", "माहू", "चेपा"], "status": "DRAFT-needs-owner-review"}
+{"id": "q49", "lang": "en", "question": "Stem borer control in rice", "expect_crop": "paddy", "expect_terms": ["stem borer", "खोडकिडा", "तना"], "status": "DRAFT-needs-owner-review"}
+{"id": "q50", "lang": "en", "question": "Seed treatment for groundnut before sowing", "expect_crop": "groundnut", "expect_terms": ["seed", "treat", "बीज"], "status": "DRAFT-needs-owner-review"}
