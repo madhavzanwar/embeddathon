@@ -23,6 +23,7 @@
   --bg:var(--canvas);
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{margin:0;font:20px/1.6 var(--font);background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased}
 main{max-width:640px;margin:0 auto;padding:16px}
 h1,h2,h3{font-weight:600;letter-spacing:0;line-height:1.45}
@@ -65,7 +66,6 @@ button.link{background:none;border:0;color:var(--g);font:inherit;font-size:1.05r
 button.link.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.7);border:1px solid #DCE3CA;
   font-size:15px;font-weight:600;line-height:1.3;text-decoration:none;color:var(--g)}
 button.link.back:hover{background:#fff}
-#notsure button.link.back{margin-top:8px}
 
 /* search mode: segmented control */
 .tabs{display:flex;gap:4px;margin:0;padding:4px;background:#E9EDE0;border:1px solid #DCE2CE;border-radius:12px}
@@ -117,3 +117,24 @@ button.link.back:hover{background:#fff}
 
 /* "old answers" advisory under the results */
 #t-warn{background:#F6F0DC;border:1px solid #E8DCBA;color:#5C4616;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.55;margin:20px 0 8px}
+
+/* screen-reader-only live region */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* loading: static placeholders (no animation), stale parts of the results screen hidden */
+#results.busy .tabs,#results.busy #weak,#results.busy #facets1,#results.busy #diff,#results.busy #cards,#results.busy #notice,#results.busy #t-warn{display:none}
+.loading{display:flex;flex-direction:column;gap:14px}
+.loading-text{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--g)}
+.card.skel{display:flex;flex-direction:column;gap:10px;box-shadow:none}
+.card.skel i{display:block;height:14px;border-radius:var(--r-pill);background:#E9EDE0}
+.card.skel .l1{width:92%;height:18px}.card.skel .l2{width:78%;height:18px}.card.skel .l3{width:55%;margin-top:6px}.card.skel .l4{width:38%}
+
+/* not sure: calm, the call is the main action */
+.ns-card{background:var(--surface);border:1px solid #E2E6D8;border-radius:16px;box-shadow:var(--shadow);padding:24px 20px 20px;text-align:center}
+.ns-icon{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:var(--g-soft);color:var(--g);display:flex;align-items:center;justify-content:center}
+.ns-card h1{font-size:22px;color:var(--ink);margin:0 0 6px}
+.ns-text{font-size:16px;line-height:1.6;color:#3D4A3E;margin:0 0 18px;text-wrap:pretty}
+.ns-card a.big{margin:0;font-size:18px;padding:14px 16px;text-wrap:balance}
+.ns-q{margin:18px 0 0;padding:12px 14px;background:#F7F8F2;border:1px solid #E6EAE0;border-radius:12px;font-size:13.5px;line-height:1.5;color:var(--ink-2);text-align:left;overflow-wrap:anywhere}
+.ns-q b{font-weight:600;color:#3D4A3E}
+#notsure .facets{margin-top:14px}

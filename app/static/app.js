@@ -24,7 +24,7 @@ const EXAMPLES = {
   hi:["कपास में गुलाबी सुंडी का नियंत्रण कैसे करें","धान की पत्तियां पीली पड़ रही हैं"],
   mr:["कापसावरील बोंडअळी नियंत्रण कसे करावे","कांद्यावर करपा रोग उपाय"],
 };
-let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null};
+let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null}, seq = 0;
 const $ = id => document.getElementById(id);
 const show = id => ["ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
 // Small inline icons (drawn for this app, no icon library). Decorative: the text next to them says the same.
@@ -46,6 +46,7 @@ function paint() {
   withIcon($("back1"), "back", t.back); withIcon($("back2"), "back", t.back); $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
   $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; withIcon($("call2"), "phone", t.call);
   $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; withIcon($("call"), "phone", t.call);
+  $("notsure").querySelector(".ns-icon").innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" focusable="false">${ICON.phone}</svg>`;
   $("langs").replaceChildren(...["mr","hi","en"].map(l => {
     const b = document.createElement("button"); b.className = "chip" + (l === lang ? " on" : ""); b.textContent = T[l].lang[l];
     b.onclick = () => { lang = l; localStorage.setItem("lang", l); paint(); }; return b; }));
@@ -112,19 +113,42 @@ function renderFacets() {
     b.onclick = () => { filt = {...filt, [k]: null}; ask(false); }; return b; }));
 }
 
+// Loading: open the results screen at once with plain placeholder cards (no animation) and the "searching" text.
+function busy(on) {
+  const t = T[lang];
+  $("go").textContent = on ? t.loading : t.go; $("go").disabled = on;
+  $("results").classList.toggle("busy", on); $("results").setAttribute("aria-busy", on);
+  const l = $("loading"); l.hidden = !on;
+  if (on) {
+    const p = document.createElement("p"); p.className = "loading-text"; p.textContent = t.loading;
+    const sk = () => { const d = document.createElement("div"); d.className = "card skel"; d.setAttribute("aria-hidden", "true");
+      d.innerHTML = '<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>'; return d; };
+    l.replaceChildren(p, sk(), sk());
+    $("status").textContent = t.loading;
+  }
+}
+
 async function ask(fresh = true) {
   const q = $("q").value.trim(); if (!q) return;
   if (fresh) filt = {crop:null, state:null};            // a new question starts without filters
-  $("go").textContent = T[lang].loading; $("go").disabled = true;
+  const my = ++seq;                                     // only the newest request may paint
+  busy(true); show("results");
+  let r;
   try {
     const res = await fetch("/api/search", {method:"POST", headers:{"Content-Type":"application/json"},
                                             body:JSON.stringify({q, lang, crop: filt.crop, state: filt.state})});
-    last = await res.json();
-  } catch (e) { last = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
-  $("go").textContent = T[lang].go; $("go").disabled = false;
+    r = await res.json();
+  } catch (e) { r = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
+  if (my !== seq) return;                               // a newer search, or Back, came first
+  last = r; busy(false);
   const n = $("notice"); n.hidden = !(last.notice); n.textContent = last.notice || "";
   renderFacets();
-  if (last.not_sure) { show("notsure"); return; }
+  if (last.not_sure) {
+    const t = T[lang], nq = $("ns-q"), b = document.createElement("b"); b.textContent = `${t.asked}:`;
+    nq.replaceChildren(b, ` ${q}`);
+    $("status").textContent = t.nsTitle; show("notsure"); return;
+  }
+  $("status").textContent = "";
   $("weak").hidden = last.tier !== "weak";
   $("cards").classList.toggle("weak", last.tier === "weak");
   view = last.meaning.length ? "m" : "w"; show("results"); renderCards();
@@ -133,7 +157,7 @@ async function ask(fresh = true) {
 $("go").onclick = () => ask(true);
 $("tab-m").onclick = () => { view = "m"; renderCards(); };
 $("tab-w").onclick = () => { view = "w"; renderCards(); };
-$("back1").onclick = $("back2").onclick = () => show("ask");
+$("back1").onclick = $("back2").onclick = () => { seq++; busy(false); show("ask"); };
 paint();
 fetch("/api/status").then(r => r.json()).then(s => {
   const b = $("banner");

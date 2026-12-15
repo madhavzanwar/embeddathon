@@ -8,6 +8,7 @@
 </head>
 <body>
 <div id="banner" class="banner red" hidden></div>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
 <main>
   <section id="ask" class="screen">
     <h1 id="t-title"></h1>
@@ -30,16 +31,21 @@
     <div id="weak" class="weakbox" hidden><p id="weak-title" class="weak-h"></p><p id="weak-text" class="weak-p"></p><a id="call2" class="call small" href="tel:18001801551"></a></div>
     <div id="facets1" class="facets"></div>
     <p id="diff" class="sub"></p>
+    <div id="loading" class="loading" hidden></div>
     <div id="cards"></div>
     <p id="t-warn" class="warn"></p>
   </section>
 
   <section id="notsure" class="screen" hidden>
-    <h1 id="ns-title"></h1>
-    <p id="ns-text" class="big-text"></p>
-    <a id="call" class="big call" href="tel:18001801551"></a>
+    <div class="topbar"><button id="back2" class="link back"></button></div>
+    <div class="ns-card">
+      <div class="ns-icon" aria-hidden="true"></div>
+      <h1 id="ns-title"></h1>
+      <p id="ns-text" class="ns-text"></p>
+      <a id="call" class="big call" href="tel:18001801551"></a>
+      <p id="ns-q" class="ns-q"></p>
+    </div>
     <div id="facets2" class="facets"></div>
-    <button id="back2" class="link back"></button>
   </section>
 </main>
 <script src="/static/labels.js"></script>
