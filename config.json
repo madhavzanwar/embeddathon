@@ -29,5 +29,12 @@
     "max_members_shown": 5,
     "note": "Starting values (opinion). Re-tune max_gap_from_top1 on real Param 2 scores: cosine scales differ by model."
   },
-  "max_facets": 6
+  "max_facets": 6,
+  "themes": {
+    "pair_quantile": 0.99,
+    "min_size": 5,
+    "max_themes": 8,
+    "min_selected": 30,
+    "note": "Officer board. Grouping cut-off = the 0.99 quantile of pairwise cosines inside the selection (relative: adapts to the model's score scale). min_size = smallest theme shown. Starting values (opinion); review on Param 2 vectors."
+  }
 }

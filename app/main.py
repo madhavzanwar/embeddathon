@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .param2 import CONFIG, Embedder, StandInForbidden, _api_ended
+from .board import Board
 from .search import Searcher, load_corpus, load_vectors
 from .textutil import LANGS, normalize
 
@@ -32,6 +33,9 @@ def _load() -> None:
     if meta is not None and meta["backend"] != embedder.backend:
         raise RuntimeError(f"vectors made with {meta['backend']} but EMBED_BACKEND={embedder.backend}")
     state["searcher"] = Searcher(corpus, vectors, meta, embedder, CONFIG)
+    cc = ROOT / "data" / "call_counts.json"
+    counts = json.loads(cc.read_text(encoding="utf-8")) if cc.exists() else None
+    state["board"] = Board(corpus, vectors, counts, CONFIG)
     saved = ROOT / "app" / "saved_examples.json"
     state["saved"] = json.loads(saved.read_text(encoding="utf-8")).get("examples", []) if saved.exists() else []
 
@@ -76,6 +80,28 @@ def status():
             "vectors_loaded": s.vectors is not None, "records": len(s.corpus),
             "api_ended": _api_ended(), "helpline": CONFIG["helpline"],
             "saved_examples": [{"query": e["query"], "lang": e["lang"]} for e in state["saved"]]}
+
+
+@app.get("/api/board/options")
+def board_options(state_name: Optional[str] = None):
+    return state["board"].options(state_name)
+
+
+@app.get("/api/board")
+def board(state_name: str, district: Optional[str] = None, year: Optional[str] = None, crop: Optional[str] = None):
+    b = state["board"]
+    opts = b.options(state_name)
+    if not opts.get("districts"):
+        return JSONResponse({"error": "unknown state"}, status_code=400)
+    district = district if district in {d["value"] for d in opts["districts"]} else None   # only known labels
+    year = year if year in opts["years"] else None
+    crop = crop if crop in {x["value"] for x in opts["crops"]} else None
+    return {**b.view(state_name, district, year, crop), "standin": bool(state["searcher"].embedder.is_standin)}
+
+
+@app.get("/board")
+def board_page():
+    return FileResponse(STATIC / "board.html")
 
 
 @app.get("/")

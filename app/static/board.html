@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kisan Sawal – officer board</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/board.css">
+</head>
+<body>
+<div id="banner" class="banner red" hidden></div>
+<main class="board">
+  <h1>Officer board: what farmers asked the Kisan Call Centre</h1>
+  <p class="sub">For KVK and agriculture officers. Pick a place; see real call numbers and the main themes in past answers.</p>
+  <div class="filters">
+    <label>State <select id="f-state"></select></label>
+    <label>District <select id="f-district"></select></label>
+    <label>Year <select id="f-year"></select></label>
+    <label>Crop <select id="f-crop"></select></label>
+  </div>
+  <section id="vol" hidden>
+    <h2>Calls <span class="tag real">real counts</span></h2>
+    <p id="vol-total" class="hero"></p>
+    <div id="vol-chart" class="bars" role="img"></div>
+    <details><summary>Table view</summary><table id="vol-table"></table></details>
+    <div class="two">
+      <div><h3>Top crops (calls)</h3><div id="vol-crops"></div></div>
+      <div><h3>Top query types (calls)</h3><div id="vol-qt"></div></div>
+    </div>
+    <p id="vol-note" class="fine"></p>
+  </section>
+  <section id="th">
+    <h2>Themes in past answers <span class="tag sample">sample, not call volume</span></h2>
+    <p id="th-note" class="fine"></p>
+    <div id="th-list"></div>
+  </section>
+</main>
+<script src="/static/labels.js"></script>
+<script src="/static/board.js"></script>
+</body>
+</html>
