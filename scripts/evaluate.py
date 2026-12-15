@@ -6,8 +6,8 @@
 Results are split by language AND by how the question is written:
   devanagari  (मराठी / हिन्दी script), romanised (Marathi/Hindi typed in Latin letters), english.
 
-"Weak match" (automatic proxy, NOT a human judgement): a result counts if its crop contains
-`expect_crop` AND its question+answer contains any of `expect_terms`.
+"Weak match" (automatic proxy, NOT a human judgement): a result counts if its crop label is one of
+the EXACT labels in `expect_crops` AND its question+answer contains any of `expect_terms`.
 "Answerable" = the corpus holds at least one record that meets the same rule. A question with
 0 answerable records cannot be hit by any method, so it is reported separately instead of
 silently lowering the scores.
@@ -30,11 +30,12 @@ sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder, EmbedError  # noqa: E402
 from app.search import Searcher, choose_threshold, load_corpus, load_vectors  # noqa: E402
 from app.textutil import tokens  # noqa: E402
-
-SCRIPTS = ("devanagari", "romanised", "english")
+from scripts.evalcore import SCRIPTS, evaluate_questions, jaccard  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--vectors-dir", default=str(ROOT / "data"))
+ap.add_argument("--corpus", default=str(ROOT / "data" / "corpus.jsonl"))
+ap.add_argument("--out-dir", default=None, help="default: reports/ (Param 2) or reports/standin/")
 ap.add_argument("--questions", nargs="+", default=[str(ROOT / "eval" / "questions_draft.jsonl"),
                                                    str(ROOT / "eval" / "questions_romanised_draft.jsonl")])
 ap.add_argument("--oos", default=str(ROOT / "eval" / "oos_questions.jsonl"))
@@ -48,66 +49,21 @@ def jl(p):
     return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 
 
-def script_of_query(q: dict) -> str:
-    """Rule, not a model: Devanagari letters dominate -> devanagari; else English questions -> english; else romanised."""
-    letters = [ch for ch in q["question"] if ch.isalpha()]
-    if letters and sum(0x900 <= ord(ch) <= 0x97F for ch in letters) > len(letters) / 2:
-        return "devanagari"
-    return "english" if q["lang"] == "en" else "romanised"
-
-
-def weak(r, q):
-    text = (r["question"] + " " + r["answer"]).lower()
-    return q["expect_crop"] in (r["crop"] or "").lower() and any(t.lower() in text for t in q["expect_terms"])
-
-
 def pct(x, n):
     return "n/a" if n == 0 else f"{100 * x / n:.0f}%"
 
 
 vecs, meta = load_vectors(Path(a.vectors_dir))
 emb = Embedder(backend=meta["backend"])
-corpus = load_corpus(ROOT / "data" / "corpus.jsonl")
+corpus = load_corpus(Path(a.corpus))
 S = Searcher(corpus, vecs, meta, emb)
 standin = emb.is_standin
-outdir = ROOT / "reports" / ("standin" if standin else "")
+outdir = Path(a.out_dir) if a.out_dir else ROOT / "reports" / ("standin" if standin else "")
 outdir.mkdir(parents=True, exist_ok=True)
 
 questions = [q for p in a.questions for q in jl(p)]
-lat, fails, rows, top1_in = [], [], [], []
-cell = defaultdict(lambda: defaultdict(int))          # (lang, script) -> counters
-for q in questions:
-    L, sc = q["lang"], script_of_query(q)
-    g = cell[(L, sc)]
-    g["n"] += 1
-    answerable = sum(1 for r in corpus if weak(r, q))
-    if answerable == 0:
-        g["unanswerable"] += 1
-        fails.append((q["id"], sc, f"NO matching record in corpus (unanswerable by any method): {q['question']}"))
-        continue
-    g["answerable"] += 1
-    words = S.word_search(q["question"], L, 3)
-    t0 = time.perf_counter()
-    try:
-        m = S.meaning_search(q["question"], L)
-    except EmbedError as e:
-        fails.append((q["id"], sc, "API error: " + type(e).__name__))
-        continue
-    lat.append((time.perf_counter() - t0) * 1000)
-    top1_in.append(m["top1"])
-    hits = {}
-    for name, res in (("words", words), ("meaning", m["results"])):
-        ok = [weak(r, q) for r in res]
-        hits[name] = any(ok[:3])
-        g[name + "_h1"] += ok[:1] == [True]
-        g[name + "_h3"] += hits[name]
-        for rank, r in enumerate(res, 1):
-            rows.append([q["id"], L, sc, q["question"], name, rank, r["score"], r["question"], r["answer"][:200], r["answer_lang"], "", ""])
-    g["meaning_only"] += hits["meaning"] and not hits["words"]
-    g["words_only"] += hits["words"] and not hits["meaning"]
-    for name in ("words", "meaning"):
-        if not hits[name]:
-            fails.append((q["id"], sc, f"{name}: no weak match in top 3 ({answerable} answerable records): {q['question']}"))
+cell, fails, rows, top1_in, lat = evaluate_questions(
+    questions, corpus, lambda t, L: S.word_search(t, L, 3), lambda t, L: S.meaning_search(t, L), (EmbedError,))
 
 oos_scores = []
 for q in jl(a.oos):
@@ -126,7 +82,7 @@ for h in jl(a.heldout)[: a.heldout_n]:
         break
     ha = set(tokens(h["answer"]))
     for name, rr in (("words", words), ("meaning", res)):
-        ok = any(r["crop"] == h["crop"] and ha and len(ha & set(tokens(r["answer"]))) / len(ha | set(tokens(r["answer"]))) >= 0.25 for r in rr)
+        ok = any(r["crop"] == h["crop"] and jaccard(ha, set(tokens(r["answer"]))) >= 0.25 for r in rr)
         hd[(L, name)]["n"] += 1
         hd[(L, name)]["h3"] += ok
 
