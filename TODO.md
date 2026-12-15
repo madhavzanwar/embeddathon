@@ -39,8 +39,13 @@
 - [ ] Owner: review Marathi/Hindi crop and state names in `app/static/labels.js` (46 crops, 24 states; others show the English KCC label).
 - [ ] Idea, not built: on "not sure", show word-search matches as a clearly separate "calls with your words (not checked)" list. Needs its own check of how often those are wrong.
 
-## USP 3 — officer theme board (only after USP 1–2 are tested and Param 2 numbers are good)
-- [ ] Group calls by district + month into themes using Param 2 vectors.
+## USP 3 — officer board (15 Dec, page `/board`)
+- [x] Real call volumes from the 14.2M-row archive (`scripts/aggregate_calls.py` → `data/call_counts.json`): monthly chart on a true time axis (missing months shown as gaps, not zero), top crops, top query types. Places missing from the archive say "no call counts".
+- [x] Themes: greedy densest-first grouping of the selection's stored vectors (no extra API calls); cut-off = 0.99 quantile of pairwise cosines in the selection (relative, adapts to the model's scale). Labels = crop + distinctive words (tf × idf, staff words/typos skipped) + one typical question and answer, word for word. Marked "sample, not call volume".
+- [ ] RE-CHECK ON PARAM 2: theme quality (stand-in themes mix topics, e.g. "Brinjal: sucking, cabbage, grub"), and whether 0.99 / min 5 suit real vectors.
+- [ ] Open Doubt question: is grouping stored Param 2 vectors (a fixed rule, no training) allowed? We believe yes (not a classifier), but ask.
+- [ ] Opinion, owner to decide: board UI is English only (for officers).
+- [ ] Known data limits shown to users: KCC crop labels are sometimes wrong (a "Bengal Gram" theme showed a sugarcane question); "Others" is the largest crop label.
 
 ## Before submission
 - [ ] Re-verify KCC licence and schema on data.gov.in.
