@@ -75,9 +75,19 @@ def group(v: np.ndarray, tau: float, min_size: int, block: int = 2048) -> list[l
     return out
 
 
-def label_words(texts_in: list[str], df: Counter, n_docs: int, k: int = 3) -> list[str]:
-    """Most distinctive words of a group: share of its texts containing the word x idf over the whole corpus."""
-    tf = Counter(t for s in texts_in for t in set(content_tokens(s)) if len(t) > 2 and not any(ch.isdigit() for ch in t))
+# Words of how call-centre staff type questions, not of the problem itself.
+LABEL_STOP = set("""attack attacked infestation incidence problem problems control controlling management manage measure measures
+query queries information info regarding related asked asking ask asks farmer farmers want wants wanted know knows
+about tell spray spraying crop crops field plant plants disease diseases pest pests insect insects advice suggest
+suggestion recommended recommend use using apply application details detail
+controll contol cntrol querry qurey quary infomation informaton imformation regading reg abt""".split())   # staff typos
+
+
+def label_words(texts_in: list[str], df: Counter, n_docs: int, k: int = 3, skip: frozenset = frozenset()) -> list[str]:
+    """Most distinctive words of a group: share of its texts containing the word x idf over the whole corpus.
+    Skips question-typing words (LABEL_STOP) and `skip` (the theme's own crop name, already shown)."""
+    tf = Counter(t for s in texts_in for t in set(content_tokens(s))
+                 if len(t) > 2 and not any(ch.isdigit() for ch in t) and t not in LABEL_STOP and t not in skip)
     score = {t: (c / len(texts_in)) * math.log((n_docs + 1) / (df.get(t, 0) + 1)) for t, c in tf.items() if c >= 2}
     return [t for t, _ in sorted(score.items(), key=lambda x: (-x[1], x[0]))[:k]]
 
@@ -98,7 +108,8 @@ def themes(corpus: list[dict], vectors: np.ndarray, idx: np.ndarray, tau: float,
         months = Counter((r.get("date") or "")[5:7] for r in rows if r.get("date"))
         rep = rows[0]
         out.append({"size": len(g), "share": round(len(g) / len(idx), 3), "crop": top_crop,
-                    "crop_share": round(top_n / len(g), 2), "words": label_words([r["question"] for r in rows], df, len(corpus)),
+                    "crop_share": round(top_n / len(g), 2), "words": label_words([r["question"] for r in rows], df, len(corpus),
+                                                                 skip=frozenset(content_tokens(top_crop or ""))),
                     "example_question": rep["question"], "example_answer": rep.get("answer_display") or rep["answer"],
                     "example_id": rep["id"], "years": [years[0], years[-1]] if years else [],
                     "top_months": [m for m, _ in months.most_common(3)], "member_ids": [r["id"] for r in rows[:20]]})
