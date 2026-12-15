@@ -84,6 +84,8 @@ Alternatives compared for search: plain numpy (chosen), FAISS flat (extra depend
 - Language label per record: **rule-based** (dominant Unicode script of the answer and question; Devanagari → Hindi/Marathi split by state = Maharashtra/Goa → Marathi, else Hindi; Latin → English). [A] heuristic, will be wrong sometimes; stated in README. Not a model.
 - Credit: Ministry of Agriculture & Farmers Welfare, GoI, KCC data via data.gov.in, GODL-India; mirror credit.
 
+> **Update 15 Dec (from the data):** corpus questions are Latin-script only (English / typed Hinglish); answers are English, Hindi or Marathi. So "language" in the product = language of the answer, and Devanagari queries are a cross-script test of Param 2. Corpus built: 8,000 records (3,000 en / 2,500 hi / 2,500 mr answers) + 300 held out. See DATA.md.
+
 ## 6. Search design
 1. **Word search:** own BM25 over question+crop text (Unicode word tokens, lowercase, no stemmer). Hinglish/transliteration will hurt it — that is the visible point.
 2. **Meaning search:** `embed(query)` via adapter → cosine with stored vectors. Embedding input = question text (+ crop). Whether Param 2 needs query/document prefixes is unknown → test in Phase 2 (both ways).

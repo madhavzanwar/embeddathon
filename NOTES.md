@@ -5,3 +5,9 @@
 - Benchmark dataset (sthanika-ai) is gated: owner must request access.
 - Many GitHub repos listed in the brief could not be opened with `gh` (repo scope); only two READMEs read via raw.githubusercontent.com. No code from them was copied.
 - Param 2 API format: UNKNOWN. See app/param2.py TODO(API-FORMAT).
+- 15 Dec (build): data findings: corpus questions are Latin script only; answers Latin/Devanagari. Language label = answer language (heuristic). Marathi pool after cleaning: 4,976 usable rows, 2,500 used. See DATA.md.
+- 15 Dec: stand-in vectors in data/standin (gitignored). Stand-in eval: 0% Marathi/Hindi (no cross-script ability), as expected; not a Param 2 result.
+- Dev stack installed with pip into the sandbox; pip check for banned libs via scripts/check_submission.py.
+- UI strings (mr/hi) are developer drafts: owner must review wording.
+- config.json not_sure thresholds are null (uncalibrated) until real Param 2 eval data exists.
+- TODO(API): adapter real backend; prefix/format tests; corpus embedding; real eval; saved examples; deployment; Doubt questions (PLAN.md section 13).
