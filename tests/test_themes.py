@@ -84,3 +84,9 @@ def test_tau_from_quantile():
     assert tau_from_quantile(v[:1], 0.99) == 1.0
     big = np.random.default_rng(0).normal(size=(3000, 5))
     assert tau_from_quantile(big, 0.99) == tau_from_quantile(big, 0.99)          # deterministic sample
+
+
+def test_label_words_skip_generic_and_crop():
+    corpus_q = ["onion thrips attack control"] * 3 + ["wheat urea dose"] * 20
+    df = Counter(t for s in corpus_q for t in set(s.split()))
+    assert label_words(["onion thrips attack control"] * 3, df, len(corpus_q), skip=frozenset({"onion"})) == ["thrips"]

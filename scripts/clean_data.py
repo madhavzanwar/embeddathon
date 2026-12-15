@@ -126,7 +126,7 @@ def norm_key(s: str) -> str:
     return " ".join(_KEY_TOKEN.findall(s.lower()))
 
 
-SALUTE = re.compile(r"^\s*(?:श्री\s*मान\s*जी|श्री\s*मान|प्रिय\s*(?:महोदय|किसान(?:\s*भाई)?|कृषक(?:\s*बंधु|\s*बंधू)?)|महोदय(?:\s*जी)?|किसान\s*भाई|शेतकरी\s*(?:बंधू|मित्र)|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))\s*[,:।!-]*\s*", re.I)
+SALUTE = re.compile(r"^\s*(?:(?:प्रि(?:य|ये|या)\s*)?(?:श्री\s*मान\s*जी|श्री\s*मान|महोदय(?:\s*जी)?|(?:किसान|किशान)\s*(?:भाईयों|भाईयो|भाइयों|भाई|जी)|कृषक(?:\s*(?:बंधु|बंधू))?|शेतकरी\s*(?:बंधू|बंधु|मित्र))|प्रिय|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))(?![\w\u0900-\u0963\u0966-\u097F])\s*[,:।!-]*\s*", re.I)   # whole word only: not "किसानों", "प्रियंका", "sirsa"
 REFERRAL = re.compile(r"(?:contact|consult|visit|call)\s+(?:your\s+)?(?:nearest\s+)?(?:kvk|krishi vigyan|agri(?:culture)?\s+officer|ado|block|district|veterinary|bank)"
                       r"|संपर्क\s*(?:करें|करे|करा|साधा|करावा)|सम्पर्क\s*(?:करें|करे)|भेट\s*द्या", re.I)
 ANS_LEAD = re.compile(r"^\s*(?:information|query|question|details?)\s+(?:regarding|about|on|of)\s+", re.I)

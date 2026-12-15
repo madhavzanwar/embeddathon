@@ -8,7 +8,7 @@
 ## Cleaning (`scripts/clean_data.py`, rule-based, no model; final run 15 Dec)
 Sources, read in this order and de-duplicated together: `AnmolNimmala0/kcc-farmer-query-transcripts` (14,248,464 rows, 2017–2021) + `Omegaindebt/Kisan_Call_Centre_Transcripts` (1,000,000 rows, 2009–2024). **Input 15,248,464 rows → corpus 45,000** (15,000 each: Marathi, Hindi, English answers) **+ 450 held out** (150 per language, never in the corpus).
 
-Usable records after all rules (before sampling): Marathi 55,400, Hindi 233,926, English 280,412. Records are a uniform random sample (reservoir) of those, max 12% per crop, written in round-robin language order so any first N records stay balanced.
+Usable records after all rules (before sampling): Marathi 55,400, Hindi 233,446, English 280,091. Records are a uniform random sample (reservoir) of those, max 12% per crop, written in round-robin language order so any first N records stay balanced.
 
 | Dropped because | Rows |
 |---|---|
@@ -16,16 +16,21 @@ Usable records after all rules (before sampling): Marathi 55,400, Hindi 233,926,
 | quality: template/generic question, weather, price/mandi/market rate, too short/long, encoding damage, referral-only, junk ("test call", "call disconnected"), answer only repeats the question | 9,791,793 |
 | other scripts (Tamil, Telugu…) or romanised-Hindi answers | 1,179,016 |
 | personal data: phone numbers, long digit runs, PM-Kisan-style IDs, emails, links (whole record dropped) | 748,036 |
-| duplicate question+answer pair | 1,545,665 |
-| duplicate question (same language) | 1,100,024 |
-| duplicate question+crop | 31,276 |
-| same answer text already used 3 times (keeps variety) | 72,738 |
+| one person's own case: application status / rejection / payment, often with their name ("<NAME>, आपका आवेदन …", "KALIA status of <NAME>- …", "आवेदक का नाम ::"). Added 15 Dec after an audit found named people in answers. Also drops a few generic scheme answers that say "your registration" (about 6 of 42 matches in the old corpus): accepted, privacy first | 20,557 |
+| duplicate question+answer pair | 1,539,543 |
+| duplicate question (same language) | 1,086,442 |
+| duplicate question+crop | 31,204 |
+| same answer text already used 3 times (keeps variety) | 72,758 |
 
-Corpus years: 2015: 454, 2016: 240, 2017: 3,241, 2018: 2,408, 2019: 16,837, 2020: 9,265, 2021: 11,307, 2022: 641, 2023: 607. Most records are 2019–2021; 2022–2023 are few because only the smaller source covers them.
+Corpus years: 2015: 470, 2016: 244, 2017: 3,194, 2018: 2,399, 2019: 16,794, 2020: 9,268, 2021: 11,400, 2022: 679, 2023: 552. Most records are 2019–2021; 2022–2023 are few because only the smaller source covers them.
 
 Each record has: `question` (as typed by the call centre), `answer` (unchanged original), `answer_display` (same text with leading salutations/dashes removed, an echoed question removed, ALL-CAPS English put in sentence case keeping doses and acronyms), `embed_text` ("crop: question" with "Farmer asked about…" removed), `embed_text_q` (question only), crop, query type, state, district, date, answer language.
 
-Checks run on the final corpus (`scripts/audit_corpus.py`): 0 price answers, 0 phone/ID numbers (the only long numbers left are the KCC helpline 18001801551), 1 display text still starting with a salutation, no Devanagari questions.
+Checks run on the final corpus (`scripts/audit_corpus.py` + 15 Dec checks): 0 price answers, 0 phone/ID numbers (the only long numbers left are the KCC helpline 18001801551), 0 one-person case records, 4 display texts still starting with a greeting (written without a space, e.g. "श्रीमानआप"; left on purpose, see below), no Devanagari questions, 6 answers that start with a broken vowel sign in the source itself.
+
+Post-steps after the 15 Dec run (equivalent to re-running the current `clean_data.py`, which already has both fixes): place names trimmed of extra spaces (69 labels, e.g. "Y S R "), and `answer_display` recomputed with the corrected greeting rule. Neither field is used to select or de-duplicate records, so the sample is the same as a re-run. Greeting rule: whole words only; "किसान" counts only with भाई/जी after it ("किसान सम्मान निधि", "किसान क्रेडिट कार्ड" are scheme names), so run-together greetings are left alone.
+
+Call volumes for the officer board: `data/call_counts.json` (`scripts/aggregate_calls.py`), plain counts of all 14,248,464 archive rows by state/district/month, crop and query type. Archive only (the mirror overlaps it). 1,070 corpus records (2.4%) are in districts absent from the archive (mostly Uttar Pradesh); the board says "no call counts" for those, never zero.
 
 ## Facts found in the data (15 Dec)
 - Questions are ~99.9% Latin script (English or typed Hinglish/Marathi in Latin letters), median 33 characters; **Devanagari questions do not exist in the corpus**. A Marathi/Hindi query in Devanagari therefore matches English-typed questions: this is the real cross-script test of Param 2.

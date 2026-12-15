@@ -211,3 +211,24 @@ def test_place_names_match_call_counter():
     for raw in ["Y S R ", "  NASIK", "EAST  NIMAR", "Jammu And Kashmir"]:
         assert place(raw) == norm(raw)
     assert place("Y S R ") == "Y S R"
+
+
+import pytest as _pt2
+
+
+@_pt2.mark.parametrize("a,start", [
+    ("प्रिये किसान भाई आप अपनी धान फसल में माहु कीटो की रोकथाम", "आप अपनी"),
+    ("प्रिय शेतकरी बंधू डिटेल आपल्याकडे उपलब्ध झालेले नाही", "डिटेल"),
+    ("प्रिय श्रीमान जी अधिक बारिश की वजह से आप की फसल", "अधिक"),
+    ("प्रिय किशान भाई धनिया की जल्दी अंकुरन के लिए", "धनिया"),
+    ("Sir, it is not possible for us to provide contact number", "It is"),
+    ("किसानों को सलाह दी जाती है कि यूरिया डालें", "किसानों"),      # not a greeting: whole word only
+    ("प्रियंका ने पूछा यूरिया कितना डालें", "प्रियंका"),
+    ("Sirsa district farmers should sow early", "Sirsa"),
+    ("किसान सम्मान निधि के लिए आप अपने जिले के उप निदेशक से मिलें", "किसान सम्मान"),   # scheme name, not a greeting
+    ("किसान क्रेडिट कार्ड लोन की जानकारी के लिए नजदीकी बैंक", "किसान क्रेडिट"),
+    ("महोदया जी आप अपने लेखपाल या राजस्व विभाग में संपर्क करें", "महोदया"),
+])
+def test_salutation_variants_whole_word(a, start):
+    from scripts.clean_data import display_answer
+    assert display_answer("q", a).startswith(start)
