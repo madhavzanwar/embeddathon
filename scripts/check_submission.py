@@ -82,7 +82,8 @@ for f in tracked:
             continue
         bad(f"{f}: BHARATGEN_API_KEY has a key-like value")
 hist = subprocess.run(["git", "log", "-p", "--all"], cwd=ROOT, capture_output=True, text=True).stdout
-if re.search(r"^\+.*BHARATGEN_API_KEY\s*=\s*[A-Za-z0-9_\-]{8,}", hist, re.M):
+if any(m.group(1) not in PLACEHOLDERS
+       for m in re.finditer(r"^\+.*BHARATGEN_API_KEY\s*=\s*([A-Za-z0-9_\-]{8,})", hist, re.M)):
     bad("a key-like value appears in git history")
 
 # 7 README disclosures
