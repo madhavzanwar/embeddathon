@@ -60,20 +60,20 @@ PROBLEMS = {
     "thrips": (r"thrip", "pest", "thrips", "फुलकिडे", "थ्रिप्स", "fulkide", "thrips"),
     "whitefly": (r"white ?fl", "pest", "whitefly", "पांढरी माशी", "सफेद मक्खी", "pandhri mashi", "safed makkhi"),
     "jassid": (r"jassid|leaf ?hopper", "pest", "jassids", "तुडतुडे", "हरा तेला", "tudtude", "hara tela"),
-    "sucking": (r"sucking", "pest", "sucking pests", "रसशोषक किडी", "रस चूसक कीट", "rasshoshak kidi", "ras chusak keet"),
+    "sucking": (r"sucking", "pest", "sucking pests", "रसशोषक किडी", "रस चूसने वाले कीड़े", "rasshoshak kidi", "ras chusne wale keede"),
     "pinkbw": (r"pink ?bol", "pest", "pink bollworm", "गुलाबी बोंडअळी", "गुलाबी सुंडी", "gulabi bondali", "gulabi sundi"),
-    "fruitborer": (r"fruit ?borer|shoot and fruit", "pest", "fruit borer", "फळ पोखरणारी अळी", "फल छेदक कीट", "fal pokharnari ali", "fal chhedak keet"),
-    "podborer": (r"pod ?borer|helicoverpa", "pest", "pod borer", "घाटे अळी", "फली छेदक कीट", "ghate ali", "fali chhedak keet"),
-    "stemborer": (r"stem ?borer|stalk ?borer|shoot ?borer", "pest", "stem borer", "खोडकिडा", "तना छेदक कीट", "khodkida", "tana chhedak keet"),
+    "fruitborer": (r"fruit ?borer|shoot and fruit", "pest", "fruit borer", "फळ पोखरणारी अळी", "फल छेदक इल्ली", "fal pokharnari ali", "fal chhedak illi"),
+    "podborer": (r"pod ?borer|helicoverpa", "pest", "pod borer", "घाटे अळी", "फली छेदक इल्ली", "ghate ali", "fali chhedak illi"),
+    "stemborer": (r"stem ?borer|stalk ?borer|shoot ?borer", "pest", "stem borer", "खोडकिडा", "तना छेदक इल्ली", "khodkida", "tana chhedak illi"),
     "caterpillar": (r"caterpil|leaf eating|semilooper|spodoptera", "pest", "leaf eating caterpillar", "पाने खाणारी अळी", "पत्ती खाने वाली इल्ली", "pane khanari ali", "patti khane wali illi"),
-    "armyworm": (r"army ?worm", "pest", "fall armyworm", "लष्करी अळी", "फॉल आर्मीवर्म", "lashkari ali", "fall armyworm"),
+    "armyworm": (r"army ?worm", "pest", "fall armyworm", "लष्करी अळी", "फॉल आर्मीवर्म इल्ली", "lashkari ali", "fall armyworm illi"),
     "fruitfly": (r"fruit ?fl", "pest", "fruit fly", "फळमाशी", "फल मक्खी", "falmashi", "fal makkhi"),
     "mites": (r"mite", "pest", "mites", "कोळी", "मकड़ी", "koli", "makdi"),
     "termite": (r"termite", "pest", "termites", "वाळवी", "दीमक", "valvi", "dimak"),
     "whitegrub": (r"white ?grub", "pest", "white grub", "हुमणी", "सफेद गिडार", "humni", "safed gidar"),
     "mealybug": (r"mealy", "pest", "mealybug", "पिठ्या ढेकूण", "मिलीबग", "pithya dhekun", "milibug"),
-    "powdery": (r"powdery", "disease", "powdery mildew", "भुरी रोग", "चूर्णिल आसिता", "bhuri rog", "churni fafund"),
-    "downy": (r"downy", "disease", "downy mildew", "केवडा रोग", "मृदुरोमिल आसिता", "kevda rog", "downy mildew"),
+    "powdery": (r"powdery", "disease", "powdery mildew", "भुरी रोग", "भभूतिया रोग", "bhuri rog", "bhabhutiya rog"),
+    "downy": (r"downy", "disease", "downy mildew", "केवडा रोग", "डाउनी मिल्ड्यू रोग", "kevda rog", "downy mildew rog"),
     "leafspot": (r"leaf ?spot", "disease", "leaf spot", "पानावरील ठिपके", "पत्ती धब्बा रोग", "panavaril thipke", "patti dhabba rog"),
     "blight": (r"blight", "disease", "blight", "करपा रोग", "झुलसा रोग", "karpa rog", "jhulsa rog"),
     "wilt": (r"wilt", "disease", "wilt", "मर रोग", "उकठा रोग", "mar rog", "ukatha rog"),
@@ -91,46 +91,46 @@ PROBLEMS = {
 # templates per class and language: c = crop, p = problem
 TEMPLATES = {
     "pest": {
-        "mr": ["{c} पिकावर {p} नियंत्रण कसे करावे", "{c} मध्ये {p} साठी कोणती फवारणी करावी", "{c} {p} उपाय"],
-        "hi": ["{c} में {p} का नियंत्रण कैसे करें", "{c} की फसल में {p} का उपाय बताइए", "{c} में {p} के लिए कौन सी दवा डालें"],
+        "mr": ["{c} पिकावर {p} आला आहे उपाय सांगा", "{c} पिकावरील {p} साठी कोणती फवारणी करावी", "{c} पिकातील {p} बंदोबस्त कसा करावा"],
+        "hi": ["{c} में {p} का इलाज कैसे करें", "{c} की फसल में {p} का उपाय बताइए", "{c} में {p} के लिए कौन सी दवा डालें"],
         "en": ["how to control {p} in {c}", "{p} in {c} what to spray", "{c} {p} remedy"],
-        "mr_rom": ["{c} var {p} upay", "{c} pikavar {p} niyantran"],
-        "hi_rom": ["{c} me {p} ka ilaj", "{c} ki fasal me {p} ka niyantran"],
+        "mr_rom": ["{c} pikavar {p} upay sanga", "{c} pikavar {p} sathi konti favarni karavi"],
+        "hi_rom": ["{c} me {p} ka ilaj batao", "{c} ki fasal me {p} ki dawa batao"],
     },
     "fertilizer": {
-        "mr": ["{c} पिकासाठी खत व्यवस्थापन कसे करावे", "{c} ला कोणते खत द्यावे"],
-        "hi": ["{c} में खाद प्रबंधन कैसे करें", "{c} में कौन सी खाद कितनी डालें"],
+        "mr": ["{c} पिकाला खत किती द्यावे", "{c} पिकासाठी कोणते खत द्यावे"],
+        "hi": ["{c} में खाद कब और कितनी डालें", "{c} में कौन सी खाद कितनी डालें"],
         "en": ["fertilizer dose for {c}", "which fertilizer to apply in {c}"],
-        "mr_rom": ["{c} sathi khat konte dyave"],
-        "hi_rom": ["{c} me khad kitni dale"],
+        "mr_rom": ["{c} pikasathi khat konte dyave"],
+        "hi_rom": ["{c} me khad kab aur kitni dale"],
     },
     "yellowing": {
-        "mr": ["{c} ची पाने पिवळी पडत आहेत उपाय सांगा"],
+        "mr": ["{c} पिकाची पाने पिवळी पडत आहेत उपाय सांगा"],
         "hi": ["{c} की पत्तियां पीली पड़ रही हैं क्या करें"],
         "en": ["yellowing of leaves in {c}", "{c} leaves turning yellow what to do"],
-        "mr_rom": ["{c} chi pane pivli padat ahet upay"],
-        "hi_rom": ["{c} ki pattiyan peeli pad rahi hai"],
+        "mr_rom": ["{c} pikachi pane pivli padat ahet upay sanga"],
+        "hi_rom": ["{c} ki pattiyan peeli pad rahi hain kya kare"],
     },
     "weed": {
-        "mr": ["{c} मध्ये तण नियंत्रण कसे करावे"],
-        "hi": ["{c} में खरपतवार नियंत्रण कैसे करें"],
+        "mr": ["{c} पिकात तण काढण्यासाठी काय करावे"],
+        "hi": ["{c} में खरपतवार की रोकथाम कैसे करें"],
         "en": ["weed control in {c}"],
-        "mr_rom": ["{c} madhye tan niyantran"],
-        "hi_rom": ["{c} me kharpatwar niyantran"],
+        "mr_rom": ["{c} pikat tan upay sanga"],
+        "hi_rom": ["{c} me kharpatwar ki dawa batao"],
     },
     "variety": {
-        "mr": ["{c} चे सुधारित वाण कोणते आहेत"],
-        "hi": ["{c} की उन्नत किस्में कौन सी हैं"],
+        "mr": ["{c} पिकाचे चांगले वाण कोणते आहेत"],
+        "hi": ["{c} की अच्छी किस्में कौन सी हैं"],
         "en": ["improved varieties of {c}", "best variety of {c}"],
-        "mr_rom": ["{c} che sudharit van"],
-        "hi_rom": ["{c} ki unnat kisme"],
+        "mr_rom": ["{c} pikache changle van konte ahet"],
+        "hi_rom": ["{c} ki achhi kisme kaun si hain"],
     },
     "flowerdrop": {
-        "mr": ["{c} मध्ये फुलगळ थांबवण्यासाठी उपाय"],
-        "hi": ["{c} में फूल झड़ने की समस्या का उपाय"],
+        "mr": ["{c} पिकात फुलगळ थांबवण्यासाठी उपाय सांगा"],
+        "hi": ["{c} में फूल झड़ने से रोकने का उपाय बताइए"],
         "en": ["flower drop in {c} remedy"],
-        "mr_rom": ["{c} madhye fulgal upay"],
-        "hi_rom": ["{c} me phool jhadne ka upay"],
+        "mr_rom": ["{c} pikat fulgal thambvanyasathi upay sanga"],
+        "hi_rom": ["{c} me phool jhadne par kya kare"],
     },
 }
 TEMPLATES["disease"] = TEMPLATES["pest"]
@@ -138,14 +138,14 @@ TEMPLATES["disease"] = TEMPLATES["pest"]
 # Words that say nothing about WHICH problem (question words, "control", "remedy", "crop", case endings).
 # They are ignored when matching a typed question to a prepared one.
 GENERIC = set("""
-पिकावर पिकावरील पिकात पिकासाठी पीक पिक पिकाला मध्ये वर साठी ला ची चे चा नियंत्रण उपाय उपाययोजना कसे कसा कशी
+पिकावर पिकावरील पिकात पिकासाठी पिकाची पिकाचे पिकातील पिकाला पीक पिक पिकाला मध्ये वर साठी ला ची चे चा नियंत्रण बंदोबस्त उपाय उपाययोजना कसे कसा कशी
 करावे करावी करावा कोणती कोणते कोणता फवारणी औषध सांगा आहे आहेत आली आला लागली लागला द्यावे रोग किडी कीड अळी
-फसल में की का के नियंत्रण उपाय इलाज दवा दवाई कौन सी कैसे करें बताइए बताएं डालें लिए समस्या रोकथाम उपचार बचाव रोग
-कीट इल्ली लगी लगा है हैं
+फसल में की का के नियंत्रण उपाय इलाज दवा दवाई कौन सी कैसे करें बताइए बताएं डालें लिए समस्या रोकथाम उपचार बचाव रोग अच्छी कब कितनी रोकने से पर
+कीट कीड़े इल्ली लगी लगा है हैं वाले
 control controlling remedy remedies spray spraying treatment management manage how what which in of for to the
 crop crops problem solution disease pest pests insect attack
-var pikavar pikavaril pikat pikasathi madhye sathi upay niyantran kasa kase karave karavi favarni aushadh me ki ka
-ke fasal ilaj dawa dava kaise kare karen upchar bachav rog keet kida ali illi lagli lagi hai ahe
+var pikavar pikavaril pikat pikasathi pikachi pikache pikala madhye sathi upay niyantran kasa kase karave karavi favarni aushadh me ki ka
+ke fasal ilaj dawa dava kaise kare karen upchar bachav rog keet keede kida ali illi lagli lagi hai hain ahe sanga batao achhi kab aur kitni par kya
 """.split())
 
 
