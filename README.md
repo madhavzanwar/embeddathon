@@ -38,7 +38,10 @@ Not model calls: BM25 word search, cosine similarity, same-language preference, 
 ## Architecture
 ![How Kisan Sawal works: offline, Param 2 turns 40,422 past KCC questions into vectors once; live, Param 2 turns the farmer's question into a vector, numpy finds the closest past questions, and a cut-off decides sure / weak / not sure](docs/architecture.png)
 
-Purple boxes are the only places Param 2 Embedding is called. Diagram source: `docs/diagram/architecture.html` (render: `NODE_PATH=$(npm root -g) node docs/diagram/render.js`).
+Purple boxes are the only places Param 2 Embedding is called. Diagram sources: `docs/diagram/*.html` (render: `NODE_PATH=$(npm root -g) node docs/diagram/render.js`).
+
+### Detailed workflow
+![Detailed workflow: the 10 offline steps (clean, embed 40,422 records, prepared questions, test, calibrate, saved examples, check, deploy) and the live path of one question, including what happens when the Param 2 API is down or has ended](docs/workflow.png)
 
 Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. About 676 likely questions were turned into vectors by Param 2 before the API ended: if a typed question matches one of them exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen; any other question gets word search plus a list of prepared questions to tap.
 
@@ -66,4 +69,4 @@ EMBED_BACKEND=hash_standin VECTORS_DIR=data/standin uvicorn app.main:app
 The stand-in shows a red banner and is refused when `SUBMISSION_MODE=1`.
 
 ## Credits
-KCC data: Government of India (GODL-India). Architecture diagram: drawn in code with rough.js (Preet Shihn, MIT) and the Virgil font (Ellinor Rapp, SIL OFL 1.1), licence texts in `docs/diagram/`. Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Fonts (self-hosted, subset, no CDN): Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and Noto Sans Devanagari (The Noto Project Authors), both SIL Open Font License 1.1; licence texts in `app/static/fonts/`. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.
+KCC data: Government of India (GODL-India). Diagrams: drawn in code with rough.js (Preet Shihn, MIT, licence in `docs/diagram/vendor/`) and the Plus Jakarta Sans font above. Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Fonts (self-hosted, subset, no CDN): Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and Noto Sans Devanagari (The Noto Project Authors), both SIL Open Font License 1.1; licence texts in `app/static/fonts/`. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.

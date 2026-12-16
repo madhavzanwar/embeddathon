@@ -1,74 +1,27 @@
 <!DOCTYPE html>
 <!-- Source of docs/architecture.png. Render: node docs/diagram/render.js
-     Hand-drawn look: rough.js (MIT, vendor/) + Virgil font by Ellinor Rapp (SIL OFL 1.1, fonts/).
-     Drawn by us; no AI tool was used to make this diagram. -->
+     Hand-drawn shapes: rough.js (MIT, vendor/). Text: Plus Jakarta Sans (SIL OFL 1.1, app/static/fonts/).
+     Written as code with an AI coding assistant (allowed by the rules); not part of the product. -->
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:Virgil;src:url(fonts/Virgil-Regular.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";src:url(../../app/static/fonts/plus-jakarta-sans.woff2) format("woff2");font-weight:400 800}
 body{margin:0;background:#fffdf8}
-svg text{font-family:Virgil,sans-serif;fill:#1e1e1e}
+svg text{font-family:"Plus Jakarta Sans",sans-serif;fill:#1e1e1e}
 </style></head>
 <body>
 <svg id="d" xmlns="http://www.w3.org/2000/svg" width="1700" height="1210" viewBox="0 0 1700 1210"></svg>
 <script src="vendor/rough.js"></script>
+<script src="sketch.js"></script>
 <script>
-const svg = document.getElementById('d');
-const rc = rough.svg(svg);
-const NS = 'http://www.w3.org/2000/svg';
-let seed = 7;
-const C = { // pastel fills, napkin-style
-  blue:'#dbeafe', green:'#dcfce7', yellow:'#fef3c7', purple:'#ede9fe', pink:'#fce7f3',
-  grey:'#f1f5f9', red:'#fee2e2', ink:'#1e1e1e', p2:'#7c3aed', soft:'#64748b'
-};
-function add(el){ svg.appendChild(el); return el; }
-function text(x, y, s, size=22, opts={}){
-  const t = document.createElementNS(NS, 'text');
-  t.setAttribute('x', x); t.setAttribute('y', y);
-  t.setAttribute('font-size', size);
-  t.setAttribute('text-anchor', opts.anchor || 'middle');
-  if (opts.color) t.style.fill = opts.color;
-  t.textContent = s; return add(t);
-}
-function lines(x, y, arr, size=21, gap=1.3, opts={}){
-  arr.forEach((s, i) => text(x, y + i*size*gap, s, i===0 && opts.boldFirst ? size+3 : size,
-    {...opts, color: i===0 && opts.firstColor ? opts.firstColor : opts.color}));
-}
-function box(x, y, w, h, fill, opts={}){
-  return add(rc.rectangle(x, y, w, h, {
-    fill, fillStyle: opts.fillStyle || 'solid', stroke: opts.stroke || C.ink,
-    strokeWidth: opts.sw || 1.8, roughness: opts.roughness ?? 1.1, bowing: 1, seed: seed++
-  }));
-}
-function card(x, y, w, h, fill, arr, opts={}){
-  box(x, y, w, h, fill, opts);
-  const size = opts.size || 21, gap = 1.32;
-  const block = (arr.length - 1) * size * gap;
-  lines(x + w/2, y + h/2 - block/2 + size*0.35, arr, size, gap, {boldFirst: true, ...opts});
-}
-function badge(x, y, n, fill){
-  add(rc.circle(x, y, 40, {fill, fillStyle:'solid', strokeWidth:1.8, roughness:1, seed: seed++}));
-  text(x, y + 8, n, 24);
-}
-function arrow(x1, y1, x2, y2, opts={}){
-  const o = {stroke: opts.color || C.ink, strokeWidth: opts.sw || 2, roughness: 0.9, seed: seed++};
-  if (opts.dash) o.strokeLineDash = [8, 8];
-  add(opts.curve ? rc.curve(opts.curve, o) : rc.line(x1, y1, x2, y2, o));
-  const [px, py] = opts.curve ? opts.curve[opts.curve.length-2] : [x1, y1];
-  const a = Math.atan2(y2 - py, x2 - px), L = 16, s = 0.45;
-  add(rc.line(x2, y2, x2 - L*Math.cos(a - s), y2 - L*Math.sin(a - s), {...o, seed: seed++}));
-  add(rc.line(x2, y2, x2 - L*Math.cos(a + s), y2 - L*Math.sin(a + s), {...o, seed: seed++}));
-}
-function label(x, y, s, size=18, color=C.soft){ text(x, y, s, size, {color}); }
-
 // ---------- title ----------
-text(850, 58, 'Kisan Sawal: how it works', 44);
+text(850, 58, 'Kisan Sawal: how it works', 40, {weight:800});
 text(850, 96, 'Farmer asks in Marathi, Hindi or English. We show real past Kisan Call Centre answers, or say "not sure".', 21, {color: C.soft});
 
 // ---------- panels ----------
 box(30, 125, 700, 900, '#f8fafc', {fillStyle:'solid', sw:1.4, roughness:1.6, stroke:'#94a3b8'});
 box(780, 125, 890, 900, '#f8fafc', {fillStyle:'solid', sw:1.4, roughness:1.6, stroke:'#94a3b8'});
-badge(75, 170, '1', C.yellow); text(100, 179, 'BEFORE: done once, offline', 30, {anchor:'start'});
-badge(825, 170, '2', C.yellow); text(850, 179, 'LIVE: every time a farmer asks', 30, {anchor:'start'});
+badge(75, 170, '1', C.yellow); text(105, 180, 'BEFORE: done once, offline', 28, {anchor:'start', weight:800});
+badge(825, 170, '2', C.yellow); text(855, 180, 'LIVE: every time a farmer asks', 28, {anchor:'start', weight:800});
 
 // ---------- BEFORE column ----------
 const LX = 90, LW = 420, LC = LX + LW/2;
@@ -124,7 +77,7 @@ card(1385, 390, 265, 150, C.grey, ['Officer board', '/board: most asked', 'probl
 
 // ---------- bottom rule strip ----------
 box(30, 1045, 1640, 140, C.purple, {stroke: C.p2, sw: 2.4, roughness: 1.3});
-text(850, 1090, 'Param 2 Embedding is the only AI model in the product.', 28, {color: C.p2});
+text(850, 1090, 'Param 2 Embedding is the only AI model in the product.', 26, {color: C.p2, weight:800});
 text(850, 1128, 'Purple boxes are where it is called. Every call goes through one file (app/param2.py) and is logged.', 21);
 text(850, 1162, 'No chatbot, no translation, no voice typing, no other model. The user picks the language. Full call list: README.', 21, {color: C.soft});
 </script>

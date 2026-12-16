@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- Source of docs/workflow.png. Render: NODE_PATH=$(npm root -g) node docs/diagram/render.js workflow
+     Hand-drawn shapes: rough.js (MIT, vendor/). Text: Plus Jakarta Sans (SIL OFL 1.1, app/static/fonts/).
+     Written as code with an AI coding assistant (allowed by the rules); not part of the product. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(../../app/static/fonts/plus-jakarta-sans.woff2) format("woff2");font-weight:400 800}
+body{margin:0;background:#fffdf8}
+svg text{font-family:"Plus Jakarta Sans",sans-serif;fill:#1e1e1e}
+</style></head>
+<body>
+<svg id="d" xmlns="http://www.w3.org/2000/svg" width="1800" height="2150" viewBox="0 0 1800 2150"></svg>
+<script src="vendor/rough.js"></script>
+<script src="sketch.js"></script>
+<script>
+// ---------- title + legend ----------
+text(900, 56, 'Kisan Sawal: detailed workflow', 40, {weight: 800});
+text(900, 94, 'Part 1 is run once by the team before the API closes. Part 2 runs for every question a farmer asks.', 20, {color: C.soft});
+box(560, 112, 26, 20, C.purple, {stroke: C.p2, sw: 2.5}); text(594, 128, 'Param 2 call', 17, {anchor: 'start', weight: 600});
+box(740, 112, 26, 20, C.grey); text(774, 128, 'no AI (rules, maths)', 17, {anchor: 'start', weight: 600});
+add(rc.polygon([[960, 110], [975, 122], [960, 134], [945, 122]], {fill: C.orange, fillStyle: 'solid', strokeWidth: 1.5, seed: seed++}));
+text(984, 128, 'decision', 17, {anchor: 'start', weight: 600});
+arrow(1070, 122, 1120, 122, {dash: true, color: C.fb}); text(1130, 128, 'fallback path', 17, {anchor: 'start', weight: 600, color: C.fb});
+
+// ================= PART 1: OFFLINE PIPELINE =================
+panel(30, 155, 1740, 520);
+badge(75, 200, '1', C.yellow); text(105, 210, 'OFFLINE PIPELINE: run once, before the API closes', 26, {anchor: 'start', weight: 800});
+
+const W = 300, H = 140, GAP = 47, X = i => 60 + i * (W + GAP);
+const R1 = 245, R2 = 500;
+// row 1: left -> right
+card(X(0), R1, W, H, C.grey, ['1. KCC call records', 'Kisan Call Centre questions', '+ expert answers', 'public, data.gov.in']);
+card(X(1), R1, W, H, C.blue, ['2. Clean (clean_data.py)', 'drop repeats and phone nos.', 'fix Marathi vowel signs', 'rules only, no AI']);
+card(X(2), R1, W, H, C.blue, ['3. corpus.jsonl', '45,000 records', '15,000 per language', '+ held-out test questions']);
+p2card(X(3), R1, W, H, ['4. Embed corpus', 'embed_corpus.py, 128 per call', 'resumable, credit cap 80', 'cost 74.09 credits']);
+card(X(4), R1, W, H, C.green, ['5. Saved vectors', '40,422 x 2,048 numbers', 'float16, 5 files < 40 MB', 'stored in the repo']);
+for (let i = 0; i < 4; i++) arrow(X(i) + W + 2, R1 + H/2, X(i + 1) - 2, R1 + H/2);
+arrow(X(4) + W/2, R1 + H + 2, X(4) + W/2, R2 - 2);
+// row 2: right -> left
+p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '676 likely questions', 'embedded in advance']);
+p2card(X(3), R2, W, H, ['7. Test + calibrate', 'evaluate.py, calibrate.py', '84 test + 16 off-topic', '+ 450 held-out questions']);
+card(X(2), R2, W, H, C.yellow, ['8. Cut-offs (config.json)', 'sure: score >= 0.969', 'weak: score >= 0.73', 'below: not sure']);
+p2card(X(1), R2, W, H, ['9. Saved examples', 'capture_examples.py', '8 full results kept', 'for after the API ends']);
+card(X(0), R2, W, H, C.grey, ['10. Check + deploy', 'check_submission.py', 'no stand-in, no key', 'Docker, Hugging Face']);
+for (let i = 4; i > 0; i--) arrow(X(i) - 2, R2 + H/2, X(i - 1) + W + 2, R2 + H/2);
+
+// ================= PART 2: LIVE REQUEST =================
+panel(30, 705, 1740, 1420);
+badge(75, 750, '2', C.yellow); text(105, 760, 'LIVE: one farmer question, step by step', 26, {anchor: 'start', weight: 800});
+
+const MX = 560, MW = 440, MC = MX + MW/2;   // main column
+card(MX, 795, MW, 105, C.yellow, ['A. Farmer asks', 'picks Marathi / Hindi / English', 'types a question (filters optional)']);
+arrow(MC, 902, MC, 935);
+card(MX, 938, MW, 95, C.grey, ['B. Server receives it', 'POST /api/search: tidy spaces,', 'max 300 characters, empty = not sure']);
+arrow(MC, 1035, MC, 1068);
+p2card(MX, 1071, MW, 120, ['C. Param 2 (query)', 'only via app/param2.py; key stays', 'on the server; up to 4 tries if busy;', 'every call written to a log']);
+arrow(MC, 1193, MC, 1226);
+diamond(MC, 1290, 300, 125, ['Did the', 'call work?']);
+label(MC + 22, 1380, 'yes', 18, C.ink, 700);
+arrow(MC, 1353, MC, 1408);
+card(MX, 1411, MW, 105, C.green, ['D. Compare (numpy)', 'cosine score vs all 40,422 vectors', 'take the 20 closest (crop/state filter)']);
+arrow(MC, 1518, MC, 1551);
+card(MX, 1554, MW, 120, C.blue, ['E. Rank and group', 'answers giving the same advice', 'are grouped; own language +0.05;', 'keep the top 3']);
+arrow(MC, 1676, MC, 1709);
+diamond(MC, 1775, 330, 130, ['Best score', '(raw cosine)?']);
+
+// outcomes
+const OY = 1880, OW = 330, OH = 120;
+card(150, OY, OW, OH, C.green, ['Sure (>= 0.969)', 'show up to 3', 'past answers']);
+card(MC - OW/2, OY, OW, OH, C.yellow, ['Weak (0.73 to 0.969)', 'answers shown greyed', 'with a warning']);
+card(1050, OY, OW, OH, C.red, ['Not sure (< 0.73)', 'no answers guessed:', 'call KCC 1800-180-1551']);
+arrow(MC - 165, 1775, 315, OY - 2, {curve: [[MC - 165, 1775], [330, 1800], [315, OY - 2]]});
+arrow(MC, 1841, MC, OY - 2);
+arrow(MC + 165, 1775, 1215, OY - 2, {curve: [[MC + 165, 1775], [1200, 1800], [1215, OY - 2]]});
+
+// word search (left side)
+card(70, 938, 360, 140, C.grey, ['Word search (BM25)', 'runs for every question,', 'no AI; its list is shown', 'next to the meaning results']);
+arrow(MX - 2, 985, 432, 1000);
+arrow(0, 0, 298, 2050, {dash: true, curve: [[250, 1080], [110, 1500], [90, 1950], [298, 2050]]});
+label(170, 1480, 'word list:', 17, C.soft, 700); label(170, 1502, 'shown side', 17); label(170, 1524, 'by side', 17);
+
+// fallback branch (right side)
+const FC = 1330;
+arrow(MC + 150, 1290, FC - 165, 1290, {dash: true, color: C.fb});
+text(MC + 160, 1276, 'no: API down,', 17, {anchor:'start', color:C.fb, weight:700}); text(MC + 160, 1318, 'busy or ended', 17, {anchor:'start', color:C.fb, weight:700});
+diamond(FC, 1290, 330, 140, ['Is it one of the 676', 'prepared questions?', '(same text)'], {fill: C.pink, size: 17});
+arrow(FC, 1220, FC, 1180, {dash: true, color: C.fb});
+card(FC - 190, 1060, 380, 118, C.pink, ['Yes: use its saved vector', 'the search runs as normal;', 'screen says "prepared question"'], {size: 18});
+arrow(0, 0, MX + MW + 2, 1440, {dash: true, color: C.fb, curve: [[FC - 192, 1120], [1095, 1200], [1075, 1390], [MX + MW + 2, 1440]]});
+arrow(FC, 1361, FC, 1428, {dash: true, color: C.fb});
+label(FC + 22, 1400, 'no', 18, C.fb, 700);
+diamond(FC, 1495, 330, 130, ['Is it one of the 8', 'saved examples?'], {fill: C.pink, size: 17});
+arrow(FC + 166, 1495, 1560, 1495, {dash: true, color: C.fb}); label(1528, 1482, 'yes', 18, C.fb, 700);
+card(1540, 1580, 210, 130, C.pink, ['Show the saved', 'result, with a', 'dated notice'], {size: 18});
+arrow(1560, 1497, 1640, 1578, {dash: true, color: C.fb});
+arrow(FC, 1561, FC, 1625, {dash: true, color: C.fb}); label(FC + 22, 1600, 'no', 18, C.fb, 700);
+card(FC - 195, 1628, 375, 135, C.pink, ['Words only', 'word results + a list of prepared', 'questions to tap; notice in the', "farmer's language"], {size: 18});
+
+// final: browser
+card(300, 2030, 1000, 80, C.yellow, ['F. Phone screen', "meaning cards (date, place, dose) + word list + any notice, in the farmer's language"], {size: 18});
+arrow(315, OY + OH + 2, 330, 2028);
+arrow(MC, OY + OH + 2, MC, 2028);
+arrow(1215, OY + OH + 2, 1215, 2028);
+arrow(0, 0, 1302, 2060, {dash: true, color: C.fb, curve: [[FC, 1765], [1460, 1950], [1380, 2050], [1302, 2060]]});
+arrow(0, 0, 1302, 2085, {dash: true, color: C.fb, curve: [[1645, 1712], [1660, 1980], [1450, 2085], [1302, 2085]]});
+</script>
+</body></html>
