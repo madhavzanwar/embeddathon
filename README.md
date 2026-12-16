@@ -11,16 +11,22 @@ A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to t
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
-## Every model call this product makes (TODO: fill counts at the end from `scripts/gen_readme_calls.py`)
+## Every model call this product makes
 Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-ranker, language-detection model or other embedding model is used. All calls go through one file, `app/param2.py`, and each attempt is logged (never the key; only counts, lengths, latency, status).
 
 | # | Call | When | Input | Output | Count |
 |---|---|---|---|---|---|
-| 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC "crop: question" strings (or a balanced first slice if the API is slow) | vectors saved to `data/vectors_*.npy` (shards under 40 MB each) | TODO |
-| 2 | Param 2 embed (query) | each search | the user's typed question | 1 vector (compared locally with numpy) | TODO |
-| 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | TODO |
-| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | 6,986 likely questions: 130 hand-written (mr/hi/en), 6,312 made by rule from crop × problem templates (`scripts/make_prepared.py`, only pairs KCC has ≥ 5 records on), the eval questions, 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | TODO |
+| 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC records as "crop: question" + answer (first 600 characters) | vectors saved to `data/vectors_*.npy` (shards under 40 MB each) | final index: 45,000 texts (292.19 credits, `data/vectors_meta.json`); all document calls in the log: 729 calls, 91,918 texts, see note |
+| 2 | Param 2 embed (query) | each search | the user's typed question | 1 vector (compared locally with numpy) | 1 call per meaning search; rows 2–4 share one log total, see note |
+| 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | in the query total, see note |
+| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | 6,986 likely questions: 130 hand-written (mr/hi/en), 6,312 made by rule from crop × problem templates (`scripts/make_prepared.py`, only pairs KCC has ≥ 5 records on), the eval questions, 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | 6,986 texts saved (`data/query_cache_meta.json`) |
 | – | Anything else | never | – | – | 0 |
+
+Notes on the counts (facts from the log; the split is not recorded):
+- The log records each call's kind (document or query), not which script made it, so search, evaluation and prepared-question calls (rows 2–4) are counted together as `query` in the table below.
+- The 91,918 document texts are more than the 45,000 in the index because they also include an earlier index of 40,422 records (question only, replaced) and the field comparison (3 fields × 2,000 records, `reports/field_choice.md`), plus small test runs (about 500 texts).
+- `ApiUnavailable` rows are failed attempts (timeouts or server errors) that were retried; they returned no vectors.
+- Total spent by the log: 402.21 credits (documents 387.58, queries 14.63). The portal also counts about 0.12 from earlier test calls made before logging.
 
 Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
 
@@ -32,7 +38,7 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 | query | ApiUnavailable | 85 | 1355 |
 | query | ok | 2803 | 10509 |
 
-Total Param 2 calls in this log: 3618 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7066.
+Total Param 2 calls in this log: 3618 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7111.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
