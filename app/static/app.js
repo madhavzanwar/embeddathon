@@ -2,24 +2,24 @@
 const T = {
   mr: {title:"किसान सवाल", sub:"कृषी कॉल सेंटरने इतर शेतकऱ्यांना दिलेली खरी जुनी उत्तरे पहा.", label:"तुमची अडचण लिहा", go:"उत्तरे शोधा",
        ex:"उदाहरणे:", note:"ही जुनी उत्तरे आहेत. फवारणीपूर्वी कृषी विज्ञान केंद्राकडून किंवा 1800-180-1551 वर फोन करून खात्री करा.",
-       back:"← मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
-       nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"☎ 1800-180-1551 वर फोन करा",
+       back:"मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
+       nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"1800-180-1551 वर फोन करा",
        diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा", sugg:"थेट अर्थ-शोध आता बंद आहे. हे तयार प्रश्न अजूनही अर्थावरून शोधता येतात:",
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा", sugg:"थेट अर्थ-शोध आता बंद आहे. हे तयार प्रश्न अजूनही अर्थावरून शोधता येतात:",
        codes:{Prepared:d=>`थेट अर्थ-शोध आता उपलब्ध नाही. हा प्रश्न आधीच तयार ठेवला होता: Param 2 ने तो ${d} रोजी संख्यांमध्ये बदलला, म्हणून हे खरे अर्थ-शोध निकाल आहेत.`, ApiEnded:()=>"थेट अर्थ-शोध संपला आहे (17 डिसेंबर 2026). तयार प्रश्न अजून चालतात; इतर प्रश्नांसाठी शब्द-शोध."}},
   hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
        ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
-       back:"← वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
-       nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"☎ 1800-180-1551 पर फोन करें",
+       back:"वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
+       nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"1800-180-1551 पर फोन करें",
        diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा", sugg:"सीधी मतलब-खोज अभी बंद है. ये तैयार सवाल अब भी मतलब से खोजे जा सकते हैं:",
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा", sugg:"सीधी मतलब-खोज अभी बंद है. ये तैयार सवाल अब भी मतलब से खोजे जा सकते हैं:",
        codes:{Prepared:d=>`सीधी मतलब-खोज अभी उपलब्ध नहीं है. यह सवाल पहले से तैयार था: Param 2 ने इसे ${d} को संख्याओं में बदला, इसलिए ये असली मतलब-खोज नतीजे हैं.`, ApiEnded:()=>"सीधी मतलब-खोज बंद हो चुकी है (17 दिसंबर 2026). तैयार सवाल अब भी चलते हैं; बाकी सवालों के लिए शब्द-खोज."}},
   en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
        ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
-       back:"← Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
-       nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"☎ Call 1800-180-1551",
+       back:"Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
+       nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"Call 1800-180-1551",
        diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language", sugg:"Live meaning search is closed now. These prepared questions still get a meaning search:",
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language", sugg:"Live meaning search is closed now. These prepared questions still get a meaning search:",
        codes:{}},
 };
 const EXAMPLES = {
@@ -27,21 +27,45 @@ const EXAMPLES = {
   hi:["कपास में गुलाबी सुंडी का नियंत्रण कैसे करें","धान की पत्तियां पीली पड़ रही हैं"],
   mr:["कापसावरील बोंडअळी नियंत्रण कसे करावे","कांद्यावर करपा रोग उपाय"],
 };
-let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null};
+let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null}, seq = 0;
 const $ = id => document.getElementById(id);
 const show = id => ["ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
+// Accessibility: after a screen change, focus goes where the new content starts, so keyboard and
+// screen-reader users are not left on a hidden button. Page scrolls to the top first.
+function focusTo(el) {
+  if (!el) return;
+  if (!el.hasAttribute("tabindex") && !/^(BUTTON|A|TEXTAREA|SUMMARY)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
+  window.scrollTo(0, 0); el.focus({preventScroll: true});
+}
+// Small inline icons (drawn for this app, no icon library). Decorative: the text next to them says the same.
+const ICON = {
+  back: '<path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  phone: '<path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>',
+  alert: '<path d="M12 3.5 2.5 20h19L12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+};
+// Keep the helpline number on one line in running text (same text, only a no-wrap span around the number).
+function withPhone(el, text) {
+  const parts = text.split("1800-180-1551"); el.replaceChildren(parts[0]);
+  for (const rest of parts.slice(1)) { const n = document.createElement("span"); n.className = "nowrap"; n.textContent = "1800-180-1551"; el.append(n, rest); }
+}
+function withIcon(el, icon, text) {
+  el.innerHTML = `<svg class="ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">${ICON[icon]}</svg>`;
+  const s = document.createElement("span"); s.textContent = text; el.append(s); return el;
+}
 
 function paint() {
   const t = T[lang];
   document.documentElement.lang = lang;
   $("t-title").textContent = t.title; $("t-sub").textContent = t.sub; $("t-label").textContent = t.label;
-  $("go").textContent = t.go; $("t-ex").textContent = t.ex; $("t-note").textContent = t.note; $("t-warn").textContent = t.note;
-  $("back1").textContent = $("back2").textContent = t.back; $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
-  $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; $("call2").textContent = t.call;
-  $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; $("call").textContent = t.call;
+  $("go").textContent = t.go; $("t-ex").textContent = t.ex; withPhone($("t-note"), t.note); withPhone($("t-warn"), t.note);
+  withIcon($("back1"), "back", t.back); withIcon($("back2"), "back", t.back); $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
+  $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; withIcon($("call2"), "phone", t.call);
+  $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; withIcon($("call"), "phone", t.call);
+  $("notsure").querySelector(".ns-icon").innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" focusable="false">${ICON.phone}</svg>`;
   $("langs").replaceChildren(...["mr","hi","en"].map(l => {
     const b = document.createElement("button"); b.className = "chip" + (l === lang ? " on" : ""); b.textContent = T[l].lang[l];
-    b.onclick = () => { lang = l; localStorage.setItem("lang", l); paint(); }; return b; }));
+    b.lang = l; b.setAttribute("aria-pressed", l === lang); b.dataset.l = l;
+    b.onclick = () => { lang = l; localStorage.setItem("lang", l); paint(); $("langs").querySelector(`[data-l="${l}"]`).focus(); }; return b; }));
   $("examples").replaceChildren(...EXAMPLES[lang].map(x => {
     const b = document.createElement("button"); b.textContent = x; b.onclick = () => { $("q").value = x; ask(); }; return b; }));
 }
@@ -49,19 +73,25 @@ function paint() {
 function card(r, t) {
   const d = document.createElement("div"); d.className = "card";
   const a = document.createElement("p"); a.className = "ans"; a.textContent = r.answer_display || r.answer;
-  const q = document.createElement("p"); q.className = "asked"; q.textContent = `${t.asked}: ${r.question}`;
+  if (r.answer_lang) a.lang = r.answer_lang;
+  const q = document.createElement("p"); q.className = "asked";
+  const ql = document.createElement("b"); ql.textContent = `${t.asked}:`; q.append(ql, ` ${r.question}`);
   const m = document.createElement("p"); m.className = "meta";
   const b = document.createElement("span"); b.className = "badge" + (r.same_lang ? "" : " other");
   b.textContent = `${t.ansLang}: ${T[lang].lang[r.answer_lang] || r.answer_lang}`;
-  m.append(b, `${r.crop} · ${r.district}, ${r.state} · ${t.date}: ${r.date}`);
+  const mt = document.createElement("span"); mt.className = "where";
+  const md = document.createElement("span"); md.className = "when"; md.textContent = `${t.date}: ${r.date}`;
+  const place = document.createElement("span"); place.lang = "en"; place.textContent = `${r.crop} · ${r.district}, ${r.state}`;
+  mt.append(place, " · ", md); m.append(b, mt);
   d.append(a, q, m);
-  if (r.has_dose) { const w = document.createElement("p"); w.className = "dose"; w.textContent = t.dose; d.append(w); }
+  if (r.has_dose) { const w = document.createElement("p"); w.className = "dose"; withIcon(w, "alert", t.dose); d.append(w); }
   if (r.group_size > 1) {
     const y = r.group_years.length ? ` (${r.group_years[0] === r.group_years[1] ? r.group_years[0] : r.group_years.join("–")})` : "";
     const g = document.createElement("details"); g.className = "group";
     const s = document.createElement("summary"); s.textContent = t.same(r.group_size, y); g.append(s);
     r.members.forEach(x => { const p = document.createElement("p"); p.className = "member";
-      p.textContent = `${x.answer_display || x.answer} — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`; g.append(p); });
+      const w = document.createElement("span"); w.className = "where"; w.lang = "en"; w.textContent = ` — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`;
+      p.append(x.answer_display || x.answer, w); g.append(p); });
     d.append(g);
   }
   return d;
@@ -69,7 +99,9 @@ function card(r, t) {
 
 function renderCards() {
   const t = T[lang], list = view === "m" ? last.meaning : last.words;
-  $("tab-m").classList.toggle("on", view === "m"); $("tab-w").classList.toggle("on", view === "w");
+  for (const [id, v] of [["tab-m", "m"], ["tab-w", "w"]]) {
+    const on = view === v; $(id).classList.toggle("on", on); $(id).setAttribute("aria-selected", on); $(id).tabIndex = on ? 0 : -1; }
+  $("cards").setAttribute("aria-labelledby", view === "m" ? "tab-m" : "tab-w");
   const box = $("cards"); box.replaceChildren();
   if (!list.length) { const p = document.createElement("p"); p.textContent = t.nores; box.append(p); }
   list.forEach(r => box.append(card(r, t)));
@@ -81,22 +113,27 @@ function chipRow(kind, label) {
   const items = (last.facets && last.facets[kind]) || [], cur = filt[kind];
   if (!items.length && !cur) return null;
   const row = document.createElement("div"); row.className = "chips facet";
-  const h = document.createElement("span"); h.className = "facet-h"; h.textContent = label; row.append(h);
+  const h = document.createElement("span"); h.className = "facet-h"; h.textContent = label; h.id = `fh-${kind}`;
+  row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", h.id);
+  const list = document.createElement("div"); list.className = "facet-list"; row.append(h, list);
   const mk = (v, text) => { const b = document.createElement("button"); b.className = "chip" + (v === cur ? " on" : "");
-    b.textContent = text; b.onclick = () => { filt = {...filt, [kind]: v}; ask(false); }; return b; };
-  row.append(mk(null, T[lang].all));
+    b.textContent = text; b.setAttribute("aria-pressed", v === cur); b.onclick = () => { filt = {...filt, [kind]: v}; ask(false); }; return b; };
+  list.append(mk(null, T[lang].all));
   const vals = items.map(x => x.value); if (cur && !vals.includes(cur)) vals.unshift(cur);
-  vals.forEach(v => row.append(mk(v, labelFor(kind, v, lang))));
+  vals.forEach(v => list.append(mk(v, labelFor(kind, v, lang))));
   return row;
 }
 
 function renderFacets() {
   const t = T[lang];
   $("facets1").replaceChildren(...[chipRow("crop", t.pickCrop), chipRow("state", t.pickState)].filter(Boolean));
+  requestAnimationFrame(() => $("facets1").querySelectorAll(".facet-list").forEach(l => {   // keep the chosen chip in view (rows scroll on phones)
+    const on = l.querySelector(".chip.on"); if (on && on.offsetLeft + on.offsetWidth > l.clientWidth) l.scrollLeft = on.offsetLeft - 8; }));
   // "Not sure" screen: a filter can only REMOVE candidates, so it can never turn "not sure" into an answer.
   // Offer only a way to clear a filter the farmer already chose, never new crop suggestions.
   $("facets2").replaceChildren(...["crop", "state"].filter(k => filt[k]).map(k => {
-    const b = document.createElement("button"); b.className = "chip on"; b.textContent = `${labelFor(k, filt[k], lang)} ✕`;
+    const b = document.createElement("button"); b.className = "chip on"; b.textContent = `${labelFor(k, filt[k], lang)} `;
+    const x = document.createElement("span"); x.setAttribute("aria-hidden", "true"); x.textContent = "✕"; b.append(x);
     b.onclick = () => { filt = {...filt, [k]: null}; ask(false); }; return b; }));
 }
 
@@ -111,30 +148,58 @@ function renderSuggestions() {
   }
 }
 
+// Loading: open the results screen at once with plain placeholder cards (no animation) and the "searching" text.
+function busy(on) {
+  const t = T[lang];
+  $("go").textContent = on ? t.loading : t.go; $("go").disabled = on;
+  $("results").classList.toggle("busy", on); $("results").setAttribute("aria-busy", on);
+  const l = $("loading"); l.hidden = !on;
+  if (on) {
+    const p = document.createElement("p"); p.className = "loading-text"; p.textContent = t.loading;
+    const sk = () => { const d = document.createElement("div"); d.className = "card skel"; d.setAttribute("aria-hidden", "true");
+      d.innerHTML = '<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>'; return d; };
+    l.replaceChildren(p, sk(), sk()); focusTo(p);
+    $("status").textContent = t.loading;
+  }
+}
+
 async function ask(fresh = true) {
   const q = $("q").value.trim(); if (!q) return;
   if (fresh) filt = {crop:null, state:null};            // a new question starts without filters
-  $("go").textContent = T[lang].loading; $("go").disabled = true;
+  const my = ++seq;                                     // only the newest request may paint
+  show("results"); busy(true);
+  let r;
   try {
     const res = await fetch("/api/search", {method:"POST", headers:{"Content-Type":"application/json"},
                                             body:JSON.stringify({q, lang, crop: filt.crop, state: filt.state})});
-    last = await res.json();
-  } catch (e) { last = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
-  $("go").textContent = T[lang].go; $("go").disabled = false;
+    r = await res.json();
+  } catch (e) { r = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
+  if (my !== seq) return;                               // a newer search, or Back, came first
+  last = r; busy(false);
   const n = $("notice"), tr = (T[lang].codes || {})[last.notice_code];      // translated notice where we have one
   n.hidden = !(last.notice); n.textContent = tr ? tr(last.notice_date) : (last.notice || "");
   renderSuggestions();
   renderFacets();
-  if (last.not_sure) { show("notsure"); return; }
+  if (last.not_sure) {
+    const t = T[lang], nq = $("ns-q"), b = document.createElement("b"); b.textContent = `${t.asked}:`;
+    const qs = document.createElement("span"); qs.lang = lang; qs.textContent = ` ${q}`; nq.replaceChildren(b, qs);
+    $("status").textContent = t.nsTitle; show("notsure"); focusTo($("ns-title")); return;
+  }
+  $("status").textContent = "";
   $("weak").hidden = last.tier !== "weak";
   $("cards").classList.toggle("weak", last.tier === "weak");
   view = last.meaning.length ? "m" : "w"; show("results"); renderCards();
+  focusTo(last.tier === "weak" ? $("weak") : $("cards").firstElementChild);
 }
 
 $("go").onclick = () => ask(true);
 $("tab-m").onclick = () => { view = "m"; renderCards(); };
 $("tab-w").onclick = () => { view = "w"; renderCards(); };
-$("back1").onclick = $("back2").onclick = () => show("ask");
+$("tab-m").onkeydown = $("tab-w").onkeydown = e => {          // arrow keys move between the two tabs
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  e.preventDefault(); view = view === "m" ? "w" : "m"; if (e.key === "Home") view = "m"; if (e.key === "End") view = "w";
+  renderCards(); $(view === "m" ? "tab-m" : "tab-w").focus(); };
+$("back1").onclick = $("back2").onclick = () => { seq++; busy(false); show("ask"); focusTo($("t-title")); };
 paint();
 fetch("/api/status").then(r => r.json()).then(s => {
   const b = $("banner");

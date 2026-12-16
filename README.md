@@ -57,4 +57,4 @@ EMBED_BACKEND=hash_standin VECTORS_DIR=data/standin uvicorn app.main:app
 The stand-in shows a red banner and is refused when `SUBMISSION_MODE=1`.
 
 ## Credits
-KCC data: Government of India (GODL-India). Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.
+KCC data: Government of India (GODL-India). Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Fonts (self-hosted, subset, no CDN): Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and Noto Sans Devanagari (The Noto Project Authors), both SIL Open Font License 1.1; licence texts in `app/static/fonts/`. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.

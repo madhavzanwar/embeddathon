@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kisan Sawal – officer board</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="stylesheet" href="/static/board.css">
 </head>
 <body>
 <div id="banner" class="banner red" hidden></div>
 <main class="board">
-  <h1>Officer board: what farmers asked the Kisan Call Centre</h1>
+  <div class="brand"><svg class="logo" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true" focusable="false"><rect x="3" y="5" width="42" height="32" rx="11" fill="#2A5B34"/>
+  <path d="M12 34 L10 36 L22 35 Z" fill="#2A5B34"/>
+  <path d="M24 31 V19" stroke="#EBF0DC" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path d="M24 23.5 C17.5 23.5 14 19.5 14 14.5 C20.5 14.5 24 18 24 23.5 Z" fill="#EBF0DC"/>
+  <path d="M24 20 C24 14.5 27.5 11 34 11 C34 16.5 30.5 20 24 20 Z" fill="#FFFFFF"/></svg><h1>Officer board: what farmers asked the Kisan Call Centre</h1></div>
   <p class="sub">For KVK and agriculture officers. Pick a place; see real call numbers and the main themes in past answers.</p>
   <div class="filters">
     <label>State <select id="f-state"></select></label>
@@ -21,10 +26,11 @@
   <section id="vol" hidden>
     <h2>Calls <span class="tag real">real counts</span></h2>
     <p id="vol-total" class="hero"></p>
-    <div id="vol-chart" class="bars" role="img"></div>
+    <div id="vol-chart" class="bars" role="img" tabindex="0" aria-describedby="vol-read"></div>
     <div id="vol-axis" class="axis"></div>
-    <details><summary>Table view</summary><table id="vol-table"></table></details>
-    <div class="two">
+    <p id="vol-read" class="readout" aria-live="polite"></p>
+    <details id="vol-tablebox"><summary>Table view</summary><table id="vol-table"></table></details>
+    <div id="vol-two" class="two">
       <div><h3>Top crops (calls)</h3><div id="vol-crops"></div></div>
       <div><h3>Top query types (calls)</h3><div id="vol-qt"></div></div>
     </div>

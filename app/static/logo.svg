@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Kisan Sawal mark: a speech bubble (a farmer's question) with a sprout. Drawn for this project. -->
+  <rect x="3" y="5" width="42" height="32" rx="11" fill="#2A5B34"/>
+  <path d="M12 34 L10 44 L22 35 Z" fill="#2A5B34"/>
+  <path d="M24 31 V19" stroke="#EBF0DC" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path d="M24 23.5 C17.5 23.5 14 19.5 14 14.5 C20.5 14.5 24 18 24 23.5 Z" fill="#EBF0DC"/>
+  <path d="M24 20 C24 14.5 27.5 11 34 11 C34 16.5 30.5 20 24 20 Z" fill="#FFFFFF"/>
+</svg>
