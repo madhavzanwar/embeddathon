@@ -1,0 +1,21 @@
+{
+ "backend": "param2",
+ "ok": true,
+ "dim": 2048,
+ "norm": 1.0,
+ "query_latency_ms_p50": 550.7,
+ "batches": {
+  "1": 1.87,
+  "8": 6.09,
+  "32": 15.69,
+  "64": 23.62,
+  "128": 25.34,
+  "256": 26.28
+ },
+ "max_ok_chars": 4000,
+ "determinism_cos": 1.0,
+ "query_vs_document_cos": 1.0,
+ "best_batch": 256,
+ "best_texts_per_s": 26.28,
+ "max_ok_batch": 256
+}
