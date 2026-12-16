@@ -25,16 +25,25 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
 
 <!-- MODEL-CALLS:START -->
-_Not measured yet: waiting for the Param 2 API._
+| Purpose (kind) | Outcome | HTTP calls | Texts embedded |
+|---|---|---|---|
+| document | ok | 329 | 40918 |
+| query | ok | 1134 | 1810 |
+
+Total Param 2 calls in this log: 1463 (counted 2026-12-16). Stand-in rows (not a model, excluded): 6756.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
 
 ## Architecture
+![How Kisan Sawal works: offline, Param 2 turns 40,422 past KCC questions into vectors once; live, Param 2 turns the farmer's question into a vector, numpy finds the closest past questions, and a cut-off decides sure / weak / not sure](docs/architecture.png)
+
+Purple boxes are the only places Param 2 Embedding is called. Diagram source: `docs/diagram/architecture.html` (render: `NODE_PATH=$(npm root -g) node docs/diagram/render.js`).
+
 Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. About 676 likely questions were turned into vectors by Param 2 before the API ended: if a typed question matches one of them exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen; any other question gets word search plus a list of prepared questions to tap.
 
 ## Data
-KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language) (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
+KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language); the first 40,422 (balanced across the three languages) were embedded with Param 2 within the API credit budget, so search covers those 40,422 (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
 
 ## Evaluation
 TODO: `reports/EVALUATION.md` (per-language numbers, word vs meaning, cut-off choice, failures). Draft harness: `scripts/evaluate.py`; draft questions in `eval/` need the owner's review.
@@ -57,4 +66,4 @@ EMBED_BACKEND=hash_standin VECTORS_DIR=data/standin uvicorn app.main:app
 The stand-in shows a red banner and is refused when `SUBMISSION_MODE=1`.
 
 ## Credits
-KCC data: Government of India (GODL-India). Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Fonts (self-hosted, subset, no CDN): Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and Noto Sans Devanagari (The Noto Project Authors), both SIL Open Font License 1.1; licence texts in `app/static/fonts/`. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.
+KCC data: Government of India (GODL-India). Architecture diagram: drawn in code with rough.js (Preet Shihn, MIT) and the Virgil font (Ellinor Rapp, SIL OFL 1.1), licence texts in `docs/diagram/`. Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Fonts (self-hosted, subset, no CDN): Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and Noto Sans Devanagari (The Noto Project Authors), both SIL Open Font License 1.1; licence texts in `app/static/fonts/`. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.
