@@ -23,6 +23,7 @@ def test_dockerfile_copies_server_data_files():
     for f in needed:
         assert f in copied, f"missing in Dockerfile: {f}"
     assert "data/vectors_*" in copied                       # shards + vectors_meta.json
+    assert "data/query_cache_*" in copied                   # prepared questions for after the API ends
 
 
 def test_runs_as_uid_1000_with_writable_logs():

@@ -19,6 +19,7 @@ Steps:
   plan       how many records fit in --budget-hours at 70% of the measured speed (first N records, balanced)
   embed      scripts/embed_corpus.py --field <winner> --limit <N> --batch <measured>   (resumable)
   smoke      load the index, 3 searches (mr/hi/en): non-empty results, sane scores, latency
+  prepare    scripts/cache_queries.py -> data/query_cache_* (about 700 likely questions, for after the API ends)
   evaluate   scripts/evaluate.py -> reports/EVALUATION_DRAFT.md
   calibrate  scripts/calibrate.py -> config.json not_sure cut-offs
   examples   scripts/capture_examples.py -> app/saved_examples.json
@@ -40,7 +41,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
-STEPS = ["preflight", "probe", "lengths", "compare", "plan", "embed", "smoke", "evaluate", "calibrate", "examples", "readme", "check"]
+STEPS = ["preflight", "probe", "lengths", "compare", "plan", "embed", "smoke", "prepare", "evaluate", "calibrate", "examples", "readme", "check"]
 
 
 class Stop(Exception):
@@ -214,6 +215,14 @@ class Run:
             return {"skipped": "stand-in results are never saved as examples"}
         self.sh(PY, "scripts/capture_examples.py")
         return {"saved": len(json.loads((ROOT / "app" / "saved_examples.json").read_text())["examples"])}
+
+    def prepare(self):
+        """Prepared questions for after the API ends (app/query_cache.py): about 700 query calls."""
+        self.sh(PY, "scripts/cache_queries.py", "--vec-dir", self.vec, *(["--standin"] if self.reh else []), "--batch", self.batch())
+        m = json.loads((self.vec / "query_cache_meta.json").read_text())
+        if m["backend"] != ("hash_standin" if self.reh else "param2"):
+            raise Stop(f"unexpected prepared-question vectors: {m}")
+        return {"count": m["count"], "by_source": m["by_source"]}
 
     def readme(self):
         if self.reh:

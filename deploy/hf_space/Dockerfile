@@ -12,7 +12,7 @@ WORKDIR /app
 COPY --from=src /src/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=src /src/app ./app
-COPY --from=src /src/data/corpus.jsonl /src/data/call_counts.json /src/data/vectors_* ./data/
+COPY --from=src /src/data/corpus.jsonl /src/data/call_counts.json /src/data/vectors_* /src/data/query_cache_* ./data/
 COPY --from=src /src/config.json ./
 RUN mkdir -p logs && chown user:user logs
 USER user

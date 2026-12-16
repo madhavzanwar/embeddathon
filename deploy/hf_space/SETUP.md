@@ -18,7 +18,7 @@ creates the Space once; nothing is pushed to any other repository from this proj
    the board's call counts work. That is the expected state until real vectors are pushed.
 
 ## After API day
-1. Push the commit with the real vectors (`data/vectors_*.npy`) to GitHub.
+1. Push the commit with the real vectors (`data/vectors_*.npy`) and prepared questions (`data/query_cache_*`) to GitHub.
 2. Space → Settings → **Factory rebuild** (the build re-downloads the branch).
 3. Check in a private window: no red or yellow banner; a Marathi, a Hindi and an English question; one "not sure"
    question; `/board`. `/api/status` should show `"backend": "param2"`, `"vectors_loaded": true`.
@@ -28,4 +28,5 @@ creates the Space once; nothing is pushed to any other repository from this proj
   which takes a minute or two. Open the link yourself shortly before judging.
 - The container runs as user 1000. Our Dockerfile already makes `logs/` writable for it (without that, every
   search failed with error 500 in the local test).
-- After 17 Dec 6 pm IST the API ends: typed questions can no longer be embedded. See TODO (saved questions).
+- After 17 Dec 6 pm IST the API ends: new typed questions can no longer be embedded. Prepared questions
+  (`data/query_cache_*`, about 676) still get a real meaning search; others get word search + suggestions.

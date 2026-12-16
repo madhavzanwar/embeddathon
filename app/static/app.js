@@ -5,19 +5,22 @@ const T = {
        back:"← मागे", m:"अर्थावरून शोध", w:"फक्त शब्द", asked:"विचारलेला प्रश्न", date:"तारीख", nsTitle:"आम्हाला खात्री नाही",
        nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"☎ 1800-180-1551 वर फोन करा",
        diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"⚠ मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा", sugg:"थेट अर्थ-शोध आता बंद आहे. हे तयार प्रश्न अजूनही अर्थावरून शोधता येतात:",
+       codes:{Prepared:d=>`थेट अर्थ-शोध आता उपलब्ध नाही. हा प्रश्न आधीच तयार ठेवला होता: Param 2 ने तो ${d} रोजी संख्यांमध्ये बदलला, म्हणून हे खरे अर्थ-शोध निकाल आहेत.`, ApiEnded:()=>"थेट अर्थ-शोध संपला आहे (17 डिसेंबर 2026). तयार प्रश्न अजून चालतात; इतर प्रश्नांसाठी शब्द-शोध."}},
   hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
        ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
        back:"← वापस", m:"मतलब से खोज", w:"सिर्फ शब्द", asked:"पूछा गया सवाल", date:"तारीख", nsTitle:"हमें पक्का नहीं पता",
        nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"☎ 1800-180-1551 पर फोन करें",
        diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"⚠ मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा", sugg:"सीधी मतलब-खोज अभी बंद है. ये तैयार सवाल अब भी मतलब से खोजे जा सकते हैं:",
+       codes:{Prepared:d=>`सीधी मतलब-खोज अभी उपलब्ध नहीं है. यह सवाल पहले से तैयार था: Param 2 ने इसे ${d} को संख्याओं में बदला, इसलिए ये असली मतलब-खोज नतीजे हैं.`, ApiEnded:()=>"सीधी मतलब-खोज बंद हो चुकी है (17 दिसंबर 2026). तैयार सवाल अब भी चलते हैं; बाकी सवालों के लिए शब्द-खोज."}},
   en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
        ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
        back:"← Back", m:"Meaning search", w:"Words only", asked:"Question asked", date:"Date", nsTitle:"We are not sure",
        nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"☎ Call 1800-180-1551",
        diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
-       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language"},
+       lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"⚠ Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language", sugg:"Live meaning search is closed now. These prepared questions still get a meaning search:",
+       codes:{}},
 };
 const EXAMPLES = {
   en:["How to control pink bollworm in cotton","Yellow leaves in paddy, what to apply"],
@@ -97,6 +100,17 @@ function renderFacets() {
     b.onclick = () => { filt = {...filt, [k]: null}; ask(false); }; return b; }));
 }
 
+// Live search unavailable and the question was not prepared: offer prepared questions (server picks them).
+function renderSuggestions() {
+  const list = last.suggestions || [];
+  for (const id of ["sugg1", "sugg2"]) {
+    const box = $(id); box.hidden = !list.length;
+    const p = document.createElement("p"); p.className = "sub"; p.textContent = T[lang].sugg;
+    box.replaceChildren(...(list.length ? [p] : []), ...list.map(x => {
+      const b = document.createElement("button"); b.textContent = x; b.onclick = () => { $("q").value = x; ask(); }; return b; }));
+  }
+}
+
 async function ask(fresh = true) {
   const q = $("q").value.trim(); if (!q) return;
   if (fresh) filt = {crop:null, state:null};            // a new question starts without filters
@@ -107,7 +121,9 @@ async function ask(fresh = true) {
     last = await res.json();
   } catch (e) { last = {words:[], meaning:[], not_sure:true, degraded:true, notice:"Network error"}; }
   $("go").textContent = T[lang].go; $("go").disabled = false;
-  const n = $("notice"); n.hidden = !(last.notice); n.textContent = last.notice || "";
+  const n = $("notice"), tr = (T[lang].codes || {})[last.notice_code];      // translated notice where we have one
+  n.hidden = !(last.notice); n.textContent = tr ? tr(last.notice_date) : (last.notice || "");
+  renderSuggestions();
   renderFacets();
   if (last.not_sure) { show("notsure"); return; }
   $("weak").hidden = last.tier !== "weak";

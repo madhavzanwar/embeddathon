@@ -16,6 +16,11 @@ Checklist: `API_DAY.md`. One resumable command: `python scripts/api_day.py` (reh
 - [ ] Calibrate the "not sure" cut-off from real scores (`scripts/calibrate.py`).
 - [ ] Capture saved example results (`scripts/capture_examples.py`), labelled with date.
 
+## After the API ends (17 Dec 6 pm IST)
+- [x] Prepared questions (16 Dec): `scripts/cache_queries.py` embeds about 676 likely questions (130 hand-written in `data/prepared_questions.jsonl`, the eval questions, 450 held-out) with Param 2; after the API ends an exact match (spaces/capitals/end punctuation ignored) still gets a real meaning search, others get word search + prepared-question buttons. Runbook step `prepare` runs right after `smoke`.
+- [ ] Owner: review the 130 prepared questions (`data/prepared_questions.jsonl`, DRAFT) and the Marathi/Hindi notice wording in `app/static/app.js` (`sugg`, `codes`). Add questions judges are likely to type.
+- [ ] Doubt question: may the demo use Param 2 vectors made before the API ended? (We believe yes: same model, no other model; say it openly in README.)
+
 ## USP 1 — per-script honesty report (build first)
 - [x] Evaluation split by script: Devanagari / romanised / English, per language.
 - [x] Fair word baseline (`app/textutil.py`): drop filler words ("कसे करावे", "कैसे करें", "how to") from BM25 queries — seen in the Marathi screenshot, where an unrelated answer won on filler words.

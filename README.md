@@ -19,6 +19,7 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 | 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC "crop: question" strings (or a balanced first slice if the API is slow) | vectors saved to `data/vectors_*.npy` (shards under 40 MB each) | TODO |
 | 2 | Param 2 embed (query) | each search | the user's typed question | 1 vector (compared locally with numpy) | TODO |
 | 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | TODO |
+| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | about 676 likely questions: 130 hand-written (mr/hi/en), the eval questions, 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | TODO |
 | – | Anything else | never | – | – | 0 |
 
 Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
@@ -27,10 +28,10 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 _Not measured yet: waiting for the Param 2 API._
 <!-- MODEL-CALLS:END -->
 
-Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
+Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
 
 ## Architecture
-Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works and saved, labelled example results can be replayed (TODO: capture in Phase 6).
+Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. About 676 likely questions were turned into vectors by Param 2 before the API ended: if a typed question matches one of them exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen; any other question gets word search plus a list of prepared questions to tap.
 
 ## Data
 KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language) (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.

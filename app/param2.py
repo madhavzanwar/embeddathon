@@ -55,7 +55,7 @@ class RateLimited(EmbedError):
 
 
 class ApiEnded(EmbedError):
-    user_message = "Live meaning search has ended. You can still see saved example results."
+    user_message = "Live meaning search has ended (17 Dec 2026). Prepared questions still work; other questions get word search."
 
 
 class StandInForbidden(EmbedError):

@@ -57,6 +57,10 @@ Backend files you **read but do not edit**: `app/main.py` (routes), `app/search.
   facets: { crop: [{value, n}], state: [{value, n}] },   // chips, from the nearest candidates
   filter: { crop, state },    // what the server actually applied (unknown values are dropped)
   degraded: bool, notice: string|null,   // API down -> word results only + notice
+  notice_code?: "Prepared"|"ApiEnded"|"ApiUnavailable"|"RateLimited"|"NotConfigured",  // app.js translates known codes (T[lang].codes)
+  notice_date?: "YYYY-MM-DD", // with "Prepared": the day Param 2 made that question's vector
+  query_source?: "live"|"prepared",   // "prepared": live call impossible, vector made before the API ended (real meaning search)
+  suggestions?: [string],     // live call impossible and question not prepared: up to 8 prepared questions to tap (#sugg1 / #sugg2)
   saved?: true }              // a saved example served when the live API is down
 Result = { id, question, answer, answer_display, crop, district, state, date, answer_lang,
            score, same_lang: bool, has_dose: bool,
@@ -66,8 +70,12 @@ Result = { id, question, answer, answer_display, crop, district, state, date, an
 - `tier`: `weak` means show the cards greyed plus the `#weak` box with the call button; `uncalibrated` means show them normally (cut-offs are not set until the Param 2 API arrives).
 - Do **not** offer crop/state chips on the "not sure" screen (a filter only removes candidates, so it can never turn "not sure" into an answer). The only chip allowed there is "clear my filter ✕". This is deliberate.
 
+- Added 16 Dec (backend side, by the other session): after the API ends, prepared questions still get meaning search with a
+  translated notice; others show `suggestions` as buttons (`#sugg1` on results, `#sugg2` on "not sure"). Restyle freely,
+  but keep the notice visible: it is how we stay honest about where the vector came from.
+
 ### `GET /api/status`
-`{backend, standin, vectors_loaded, records, api_ended, helpline, saved_examples: [{query, lang}]}`
+`{backend, standin, vectors_loaded, records, api_ended, helpline, saved_examples: [{query, lang}], prepared_questions: int}`
 
 ### `GET /api/board/options?state_name=…`, `GET /api/board?state_name=…&district=&year=&crop=`
 - Options: `{states: [{value, n}], districts?: [...], years?: [...], crops?: [...]}`

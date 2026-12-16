@@ -165,6 +165,7 @@ class Searcher:
                  embedder: Optional[Embedder], config: Optional[dict] = None):
         self.cfg = config or CONFIG
         self.corpus, self.vectors, self.meta, self.embedder = corpus, vectors, meta, embedder
+        self.query_cache = None          # app.query_cache.QueryCache, set by the server when files exist
         if vectors is not None and len(vectors) != len(corpus):
             raise ValueError("vectors and corpus differ in length")
         if embedder is not None and meta is not None and embedder.backend != meta["backend"]:
@@ -216,8 +217,17 @@ class Searcher:
         cfg = self.cfg
         if self.vectors is None:
             raise NotConfigured("no vectors loaded")
+        source = "given" if qvec is not None else "live"
         if qvec is None:
-            qvec = self.embedder.embed([q], kind="query")[0]
+            try:
+                qvec = self.embedder.embed([q], kind="query")[0]
+            except EmbedError as e:
+                # Live call impossible (API ended / down / no key): a question prepared before the API ended
+                # still has its Param 2 vector. Never for stand-in refusals.
+                cached = None if isinstance(e, StandInForbidden) or self.query_cache is None else self.query_cache.get(q)
+                if cached is None:
+                    raise
+                qvec, source = cached, "prepared"
         qvec = qvec / max(float(np.linalg.norm(qvec)), 1e-9)
         cos = self.vectors @ qvec
         k = cfg["top_k_candidates"]
@@ -264,7 +274,7 @@ class Searcher:
             shown_cos = [float(cos[i]) for i in shown]
         top1 = float(cos[top[0]]) if top else 0.0           # "not sure" uses the raw best match, whatever the grouping
         margin = float(shown_cos[0] - shown_cos[-1]) if len(shown_cos) > 1 else None
-        return {"results": results, "top1": top1, "margin": margin, "qvec": qvec, "facets": facets}
+        return {"results": results, "top1": top1, "margin": margin, "qvec": qvec, "facets": facets, "query_source": source}
 
     def _facets(self, idx: list[int]) -> dict:
         """Crop and state chips: labels among the nearest candidates, most frequent first ('Others' left out)."""
@@ -309,10 +319,18 @@ class Searcher:
         try:
             m = self.meaning_search(q, lang, crop=crop, state=state)
         except EmbedError as e:
-            out.update(degraded=True, notice=e.user_message)
+            out.update(degraded=True, notice=e.user_message, notice_code=type(e).__name__)
             out["not_sure"] = not out["words"]
+            if self.query_cache is not None and not isinstance(e, StandInForbidden):
+                out["suggestions"] = self.query_cache.suggestions(lang, q)    # questions that still work
             return out
         out["meaning"], out["facets"] = m["results"], m["facets"]
+        out["query_source"] = m["query_source"]
+        if m["query_source"] == "prepared":
+            day = (self.query_cache.meta.get("created") or "")[:10]
+            out["notice"] = ("Live meaning search is not available now. This question was prepared in advance: "
+                             f"Param 2 turned it into numbers on {day}, so these are real meaning-search results.")
+            out.update(notice_code="Prepared", notice_date=day)
         out.update(top1=round(m["top1"], 4), margin=None if m["margin"] is None else round(m["margin"], 4))
         out.update(self.decide_not_sure(m["top1"], m["margin"]))
         return out

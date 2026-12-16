@@ -28,6 +28,12 @@ else:
         notes.append(f"index: {len(c)} records embedded ({m.get('embedded_text')}) of {m.get('corpus_records_total', len(c))}")
     except Exception as e:  # noqa
         bad(f"vectors do not match data/corpus.jsonl: {e}")
+qc = ROOT / "data" / "query_cache_meta.json"
+if not qc.exists():
+    bad("prepared questions missing (data/query_cache_*): run scripts/cache_queries.py BEFORE the API ends, "
+        "or the demo cannot do meaning search after 17 Dec 6 pm IST")
+elif json.loads(qc.read_text()).get("backend") != "param2":
+    bad("prepared questions are not Param 2 vectors")
 if (ROOT / "data" / "standin").exists():
     notes.append("data/standin exists locally (gitignored); make sure it is not deployed")
 
@@ -69,8 +75,9 @@ for f in tracked:
     if p.suffix in {".npy", ".parquet"} or not p.is_file():
         continue
     t = p.read_text(errors="ignore")
-    for m in re.finditer(r"BHARATGEN_API_KEY\s*=\s*(\S+)", t):
-        bad(f"{f}: BHARATGEN_API_KEY has a value")
+    # same line only; a key-like value (8+ key characters, quotes allowed). Placeholders like `...` don't count.
+    for m in re.finditer(r"BHARATGEN_API_KEY[ \t]*=[ \t]*[\"']?([A-Za-z0-9_\-.]{8,})", t):
+        bad(f"{f}: BHARATGEN_API_KEY has a key-like value")
 hist = subprocess.run(["git", "log", "-p", "--all"], cwd=ROOT, capture_output=True, text=True).stdout
 if re.search(r"^\+.*BHARATGEN_API_KEY\s*=\s*[A-Za-z0-9_\-]{8,}", hist, re.M):
     bad("a key-like value appears in git history")

@@ -15,7 +15,7 @@ Deadline: submit before **17 Dec 2026, 6 pm IST**. API access ends at the same t
    If the docs need a prefix per `kind` ("query" vs "document"), add it there.
 4. `python -m pytest -q` must stay green (the adapter tests use a fake transport).
 5. If there is a daily quota: the run needs about 45,000 corpus texts + 4,000 (field comparison) + about 650
-   (evaluation and calibration, run twice) + 100 (probe) ≈ **51,000 texts**. If the quota is lower, use
+   (evaluation and calibration, run twice) + 700 (prepared questions) + 100 (probe) ≈ **52,000 texts**. If the quota is lower, use
    `--skip-compare` and a smaller `--budget-hours`, or ask the organisers.
 
 ## 2. The run
@@ -31,6 +31,7 @@ python scripts/api_day.py --budget-hours 2
 | plan | records that fit in the budget at 70% of the measured speed | raise `--budget-hours` or accept fewer records (first N stay balanced) |
 | embed | embeds; saves progress every 5 batches and on any error | run the same command again: it resumes |
 | smoke | 3 searches (mr/hi/en) work | read the printed results |
+| prepare | about 676 likely questions → Param 2 query vectors (`data/query_cache_*`), so the demo still does meaning search after the API ends | must run before 17 Dec 6 pm; `--from prepare` |
 | evaluate | `reports/EVALUATION_DRAFT.md` (per language and script) | |
 | calibrate | writes the "sure"/"weak" cut-offs into `config.json` | |
 | examples | saves 8 labelled real results for when the API is gone | |
@@ -45,7 +46,7 @@ python scripts/api_day.py --budget-hours 2
    from opinions. Never quote stand-in numbers.
 2. Look at the app (`uvicorn app.main:app`) with real vectors: the red stand-in banner must be gone.
 3. Size: vectors are saved as shards `data/vectors_000.npy`, ... under 40 MB each, so GitHub (100 MB limit) accepts them.
-4. Commit (author `madhavzanwar`, real dates): vectors, meta, config, saved examples, reports, README. Push.
+4. Commit (author `madhavzanwar`, real dates): vectors, meta, prepared questions (`data/query_cache_*`), config, saved examples, reports, README. Push.
 5. Host choice, from measurements on 15 Dec (45,000 records, stand-in run, Docker test on this machine):
    server peak RAM about 490 MB with 256-number vectors, 600 MB with 1,024, 800 MB with 2,048. Image 394 MB.
    So a 512 MB free tier (e.g. Render) is too small; Hugging Face Spaces free CPU (16 GB) fits.
