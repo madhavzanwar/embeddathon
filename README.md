@@ -49,7 +49,13 @@ Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine ove
 KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language); the first 40,422 (balanced across the three languages) were embedded with Param 2 within the API credit budget, so search covers those 40,422 (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
 
 ## Evaluation
-TODO: `reports/EVALUATION.md` (per-language numbers, word vs meaning, cut-off choice, failures). Draft harness: `scripts/evaluate.py`; draft questions in `eval/` need the owner's review.
+Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samples, automatic "right answer" rule; human judgement pending.
+
+- **English:** meaning search finds a right answer in the top 3 for 94% of test questions; word search 88%.
+- **Hindi (Devanagari):** both 65%. **Marathi (Devanagari):** word search 82%, meaning search 41%, so the app shows both lists side by side.
+- **Romanised Marathi/Hindi:** poor for both (24% or less).
+- **Off-topic vs farming questions:** median best score 0.63 vs 0.85; below 0.73 the app says "not sure" and shows the KCC helpline.
+- **Speed:** about 0.45 s per search, including the Param 2 call.
 
 ## Limits and safety
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.
