@@ -5,8 +5,8 @@ through `Embedder.embed()` and is appended to logs/model_calls.jsonl, which the
 README call table is generated from.
 
 Two backends:
-  * "param2"        - the real API. Request/response format is NOT known yet
-                      (API docs arrive 16 Dec). See TODO(API-FORMAT) below.
+  * "param2"        - the real API (format from the organisers' workshop notebook,
+                      16 Dec 2026; config.json "param2", NOTES.md).
   * "hash_standin"  - DEVELOPMENT STAND-IN. Signed hashing of words into a fixed
                       vector. NOT an AI model, NOT Param 2. It only lets the
                       pipeline run before the API exists. It must never be used
@@ -58,6 +58,10 @@ class ApiEnded(EmbedError):
     user_message = "Live meaning search has ended (17 Dec 2026). Prepared questions still work; other questions get word search."
 
 
+class BudgetExhausted(EmbedError):
+    user_message = "Live meaning search has used up its credits. Prepared questions still work; other questions get word search."
+
+
 class StandInForbidden(EmbedError):
     user_message = "Stand-in embeddings are not allowed in submission mode."
 
@@ -98,16 +102,47 @@ def standin_vector(text: str, dim: int = STANDIN_DIM) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- real backend
-def _call_param2_api(texts: list[str], kind: str, api_key: str, timeout_s: float) -> np.ndarray:
-    """Real Param 2 Embedding call.
+def _call_param2_api(texts: list[str], kind: str, api_key: str, timeout_s: float):
+    """Real Param 2 Embedding call (OpenAI-style endpoint, see config.json "param2" and NOTES.md).
 
-    TODO(API-FORMAT): endpoint URL, auth header, request body, response shape,
-    batch size, max text length, whether `kind` (query vs document) needs a
-    prefix or flag, and the vector size are all UNKNOWN until the API docs are
-    emailed on 16 Dec. Do not guess. Implement here, nowhere else, and map HTTP
-    errors to RateLimited / ApiUnavailable / ApiEnded.
+    `kind` (query / document) is not sent: the organisers' notebook embeds both the same way, with no prefix.
+    Returns (vectors, info) where info has the API's own token count and cost for the call log.
+    Errors: 429 -> RateLimited; 5xx, timeouts, network -> ApiUnavailable (both retried by Embedder);
+    budget exceeded -> BudgetExhausted; 401/403 -> NotConfigured; other 4xx -> EmbedError (not retried).
     """
-    raise NotConfigured("Param 2 API format not implemented yet (TODO(API-FORMAT)).")
+    import httpx
+
+    cfg = CONFIG["param2"]
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
+               "User-Agent": cfg["user_agent"]}       # Cloudflare refuses the default Python client name
+    timeout = max(timeout_s, 5 + 0.25 * len(texts))     # a large batch takes longer (measured: 60 texts in 3.8 s)
+    try:
+        r = httpx.post(cfg["url"], headers=headers, json={"model": cfg["model"], "input": texts}, timeout=timeout)
+    except httpx.TimeoutException as e:
+        raise ApiUnavailable(f"timeout after {timeout:.0f} s") from e
+    except httpx.HTTPError as e:
+        raise ApiUnavailable(f"network error: {type(e).__name__}") from e
+    msg = r.text[:300]
+    if r.status_code == 429:
+        raise RateLimited(f"HTTP 429: {msg}")
+    if "budget" in msg.lower() and r.status_code >= 400:
+        raise BudgetExhausted(f"HTTP {r.status_code}: {msg}")
+    if r.status_code in (401, 403):
+        raise NotConfigured(f"HTTP {r.status_code}: key refused or request blocked: {msg[:120]}")
+    if r.status_code >= 500:
+        raise ApiUnavailable(f"HTTP {r.status_code}: {msg}")
+    if r.status_code != 200:
+        raise EmbedError(f"HTTP {r.status_code}: {msg}")
+    body = r.json()
+    items = sorted(body.get("data") or [], key=lambda d: d["index"])
+    if len(items) != len(texts):
+        raise ApiUnavailable(f"API returned {len(items)} vectors for {len(texts)} texts")
+    vec = np.asarray([d["embedding"] for d in items], dtype=np.float32)
+    usage = body.get("usage") or {}
+    info = {"tokens": usage.get("prompt_tokens", usage.get("total_tokens")), "cost": usage.get("cost"),
+            "model": body.get("model"),
+            "ratelimit_remaining": r.headers.get("X-Ratelimit-Team_member-Remaining-Requests")}
+    return vec, info
 
 
 # ---------------------------------------------------------------- embedder
@@ -128,6 +163,7 @@ class Embedder:
         self.transport = transport or _call_param2_api
         self.sleep = sleep
         self.retry = CONFIG["retry"]
+        self.last_info: dict = {}
 
     @property
     def is_standin(self) -> bool:
@@ -161,14 +197,17 @@ class Embedder:
         for attempt in range(1, self.retry["max_attempts"] + 1):
             t0 = time.perf_counter()
             try:
-                out = self.transport(texts, kind, self.api_key, self.retry["timeout_s"])
+                got = self.transport(texts, kind, self.api_key, self.retry["timeout_s"])
+                out, info = got if isinstance(got, tuple) else (got, {})
+                self.last_info = info                          # token count and cost of this call (scripts sum it)
                 ms = round((time.perf_counter() - t0) * 1000, 2)
                 log_call({**base, "ts": _now(), "attempt": attempt, "status": "ok",
-                          "model_call": True, "latency_ms": ms, "dim": int(out.shape[1])})
+                          "model_call": True, "latency_ms": ms, "dim": int(out.shape[1]),
+                          **{k: v for k, v in info.items() if v is not None}})
                 return np.asarray(out, dtype=np.float32)
-            except (NotConfigured, ApiEnded) as e:           # never retry these
+            except (NotConfigured, ApiEnded, BudgetExhausted) as e:   # never retry these
                 log_call({**base, "ts": _now(), "attempt": attempt, "status": type(e).__name__,
-                          "model_call": False})
+                          "model_call": True, "error": str(e)[:200]})
                 raise
             except (RateLimited, ApiUnavailable, TimeoutError, ConnectionError) as e:
                 last = e
@@ -179,6 +218,26 @@ class Embedder:
                     break
                 delay = min(self.retry["max_delay_s"], self.retry["base_delay_s"] * 2 ** (attempt - 1))
                 self.sleep(delay * (0.5 + random.random() / 2))
+            except EmbedError as e:                            # e.g. HTTP 400: a bug on our side, never retried
+                log_call({**base, "ts": _now(), "attempt": attempt, "status": type(e).__name__,
+                          "model_call": True, "error": str(e)[:200]})
+                raise
         if isinstance(last, RateLimited):
             raise last
         raise ApiUnavailable(str(last))
+
+
+def spent(log_path: Optional[Path] = None) -> dict:
+    """Sum of the API's own reported cost and tokens over the call log (our calls only; the portal is the truth)."""
+    p = Path(log_path or LOG_PATH)
+    tot = {"calls": 0, "texts": 0, "tokens": 0, "cost": 0.0}
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            if r.get("backend") == BACKEND_PARAM2 and r.get("status") == "ok":
+                tot["calls"] += 1
+                tot["texts"] += r.get("n_texts", 0)
+                tot["tokens"] += r.get("tokens") or 0
+                tot["cost"] += r.get("cost") or 0.0
+    tot["cost"] = round(tot["cost"], 4)
+    return tot

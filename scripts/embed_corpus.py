@@ -38,6 +38,8 @@ def main(argv=None) -> int:
     ap.add_argument("--save-every", type=int, default=5, help="batches per chunk file")
     ap.add_argument("--out", default=None)
     ap.add_argument("--corpus", default=str(ROOT / "data" / "corpus.jsonl"))
+    ap.add_argument("--max-cost", type=float, default=None,
+                    help="stop before the API's reported cost for this embedding (all runs, resumes included) passes this")
     a = ap.parse_args(argv)
 
     emb = Embedder(backend=a.backend)
@@ -63,6 +65,7 @@ def main(argv=None) -> int:
             return 2
     else:
         st_p.write_text(json.dumps(want, indent=1))
+    cost = float(json.loads(st_p.read_text()).get("cost_so_far", 0.0))     # paid in earlier runs of this embedding
 
     chunks = sorted(part.glob("chunk_*.npy"))
     arrays = [np.load(c) for c in chunks]
@@ -78,6 +81,8 @@ def main(argv=None) -> int:
             np.save(part / f"chunk_{len(arrays):05d}.npy", arr)
             arrays.append(arr)
             buf = []
+            st = json.loads(st_p.read_text())
+            st_p.write_text(json.dumps({**st, "cost_so_far": round(cost, 6)}, indent=1))
 
     stopped = None
     try:
@@ -86,7 +91,11 @@ def main(argv=None) -> int:
             if a.max_minutes is not None and time.time() - t0 > a.max_minutes * 60:
                 stopped = f"stopped after {a.max_minutes} min (time limit); run again to continue"
                 break
+            if a.max_cost is not None and cost >= a.max_cost:
+                stopped = f"stopped at cost {cost:.2f} (cap {a.max_cost}); progress kept. Raise --max-cost to continue"
+                break
             v = emb.embed(texts[i:i + a.batch], kind="document")
+            cost += float(emb.last_info.get("cost") or 0.0)
             if v.shape[0] != len(texts[i:i + a.batch]):
                 raise RuntimeError(f"API returned {v.shape[0]} vectors for {len(texts[i:i + a.batch])} texts")
             buf.append(v)
@@ -95,7 +104,8 @@ def main(argv=None) -> int:
             if len(buf) >= a.save_every:
                 flush()
                 rate = n_new / max(time.time() - t0, 1e-6)
-                print(f"{i}/{len(texts)}  {rate:.1f} texts/s  ETA {(len(texts) - i) / max(rate, 1e-6) / 60:.1f} min", flush=True)
+                print(f"{i}/{len(texts)}  {rate:.1f} texts/s  ETA {(len(texts) - i) / max(rate, 1e-6) / 60:.1f} min"
+                      f"  cost {cost:.2f}", flush=True)
     finally:
         flush()                                   # keep everything already paid for, even on error / Ctrl-C
 
@@ -112,7 +122,7 @@ def main(argv=None) -> int:
         "backend": emb.backend, "model": "STAND-IN word hashing (not AI)" if emb.is_standin else "Param 2 Embedding",
         "dim": int(vec16.shape[1]), "count": int(vec16.shape[0]), "dtype": "float16",
         "embedded_field": a.field, "embedded_text": FIELD_DESC[a.field], "corpus_fingerprint": fp,
-        "corpus_records_total": len(all_rows),
+        "corpus_records_total": len(all_rows), "api_cost": round(cost, 4),
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     for c in part.glob("*"):
         c.unlink()

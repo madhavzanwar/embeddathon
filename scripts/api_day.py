@@ -115,7 +115,9 @@ class Run:
         free_gb = shutil.disk_usage(ROOT).free / 1e9
         if free_gb < 2:
             raise Stop(f"only {free_gb:.1f} GB free disk")
-        return {"git_dirty": bool(dirty), "free_gb": round(free_gb, 1)}
+        from app.param2 import spent  # noqa
+        return {"git_dirty": bool(dirty), "free_gb": round(free_gb, 1), "spent_per_our_log": spent(),
+                "note": "the portal's SPENT/REMAINING is the truth; our log only counts calls made by this project"}
 
     def probe(self):
         self.sh(PY, "scripts/probe_api.py", *(["--allow-standin"] if self.reh else []))
@@ -139,24 +141,41 @@ class Run:
         return {"longest_chars": longest, "limit_tested": lim}
 
     def batch(self):
-        return int(min(self.info("probe", "max_ok_batch") or 32, 64))
+        return int(min(self.info("probe", "max_ok_batch") or 32, 128))   # fewer requests (rate limit 600 per window)
 
     def compare(self):
-        if self.a.skip_compare:
-            return {"winner": "embed_text", "why": "skipped (--skip-compare): default"}
-        self.sh(PY, "scripts/compare_fields.py", *(["--standin"] if self.reh else []), "--batch", self.batch())
+        n = self.a.compare_records if self.a.compare_records is not None else (2000 if self.reh else 0)
+        if self.a.skip_compare or n == 0:
+            return {"winner": "embed_text", "why": "skipped: default 'crop: question' (the comparison costs about "
+                    "0.0027 credits per record; pass --compare-records N to run it)"}
+        self.sh(PY, "scripts/compare_fields.py", *(["--standin"] if self.reh else []), "--batch", self.batch(), "--n", n)
         f = json.loads((ROOT / "reports" / ("standin" if self.reh else "") / "field_choice.json").read_text())
         return {"winner": f["winner"], "why": f["why"],
                 "hits": {k: v["hits_at_3"] for k, v in f["fields"].items()}}
 
     def plan(self):
-        total = sum(1 for _ in open(ROOT / "data" / "corpus.jsonl", encoding="utf-8"))
+        """Records to embed: the most that fit BOTH the time budget and the cost budget (API credits)."""
+        field = self.info("compare", "winner", "embed_text")
+        lens = [len(json.loads(l)[field]) for l in open(ROOT / "data" / "corpus.jsonl", encoding="utf-8")]
+        total = len(lens)
         rate = float(self.info("probe", "best_texts_per_s") or 1) * 0.7
-        fit = int(rate * self.a.budget_hours * 3600)
-        n = min(total, fit - fit % 3)
+        fit_time = int(rate * self.a.budget_hours * 3600)
+        p2 = json.loads((ROOT / "config.json").read_text())["param2"]
+        per_char = p2["tokens_per_char_measured"] * p2["cost_per_token"] * 1.05      # 5% safety margin
+        fit_cost, run = 0, 0.0
+        for n_chars in lens:                                   # corpus order: the first N records are embedded
+            run += n_chars * per_char
+            if run > self.a.corpus_budget:
+                break
+            fit_cost += 1
+        n = min(total, fit_time, fit_cost)
+        n -= n % 3
         if n < 3000:
-            raise Stop(f"only {n} records fit in {self.a.budget_hours} h at {rate:.1f} texts/s: raise --budget-hours or ask the organisers about limits")
-        return {"limit": n, "of": total, "safe_texts_per_s": round(rate, 2), "est_minutes": round(n / rate / 60, 1),
+            raise Stop(f"only {n} records fit (time {fit_time}, cost {fit_cost}): raise --budget-hours / --corpus-budget")
+        est = sum(lens[:n]) * per_char
+        return {"limit": n, "of": total, "limited_by": "cost" if fit_cost <= fit_time else "time",
+                "est_cost": round(est, 2), "corpus_budget": self.a.corpus_budget, "max_cost": round(self.a.corpus_budget, 2),
+                "safe_texts_per_s": round(rate, 2), "est_minutes": round(n / rate / 60, 1),
                 "note": "first N records = balanced mr/hi/en (round-robin order)"}
 
     def embed(self):
@@ -165,10 +184,12 @@ class Run:
             print(f"  About to embed {n} records ({field}) with Param 2, about {self.info('plan', 'est_minutes')} min. "
                   f"Ctrl-C now to stop; continuing in 10 s.", flush=True)
             time.sleep(10)
-        r = self.sh(PY, "scripts/embed_corpus.py", "--field", field, "--limit", n, "--batch", self.batch(),
+        cap = [] if self.reh else ["--max-cost", self.info("plan", "max_cost")]
+        r = self.sh(PY, "scripts/embed_corpus.py", "--field", field, "--limit", n, "--batch", self.batch(), *cap,
                     "--out", self.vec, *(["--backend", "hash_standin"] if self.reh else ["--backend", "param2"]), ok=(0, 3))
         if r.returncode == 3:
-            raise Stop("embedding stopped on its time limit; progress kept: run the same command again")
+            raise Stop("embedding stopped (time limit or cost cap); progress kept: run the same command again, "
+                       "or raise --corpus-budget and run with --from plan")
         meta = json.loads((self.vec / "vectors_meta.json").read_text())
         if meta["backend"] != ("hash_standin" if self.reh else "param2") or meta["count"] != n:
             raise Stop(f"unexpected vectors: {meta}")
@@ -273,6 +294,10 @@ def main(argv=None) -> int:
     ap.add_argument("--from", dest="from_step", choices=STEPS)
     ap.add_argument("--budget-hours", type=float, default=2.0)
     ap.add_argument("--skip-compare", action="store_true")
+    ap.add_argument("--corpus-budget", type=float, default=75.0,
+                    help="API credits the corpus embedding may use (portal BUDGET is 100 in total; see API_DAY.md)")
+    ap.add_argument("--compare-records", type=int, default=None,
+                    help="records for the field comparison (real run default 0 = skipped, to save credits)")
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)
     r = Run(a)

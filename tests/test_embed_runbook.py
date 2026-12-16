@@ -138,7 +138,8 @@ def test_field_rule(hits, winner):
 
 
 def runner(**kw):
-    a = Namespace(rehearsal=True, from_step=None, budget_hours=2.0, skip_compare=False, yes=True, status=False)
+    a = Namespace(rehearsal=True, from_step=None, budget_hours=2.0, skip_compare=False, yes=True, status=False,
+                  corpus_budget=1000.0, compare_records=None)
     for k, v in kw.items():
         setattr(a, k, v)
     r = A.Run(a)
@@ -162,11 +163,40 @@ def test_plan_refuses_tiny_corpus():
         r.plan()
 
 
+def test_plan_respects_the_cost_budget():
+    """API credits: the corpus may only use --corpus-budget (16 Dec: about 85 credits for all 45,000 records)."""
+    r = runner(corpus_budget=40.0)
+    r.state["probe"] = {"best_texts_per_s": 1000.0}
+    p = r.plan()
+    assert p["limited_by"] == "cost" and p["est_cost"] <= 40.0 and p["limit"] % 3 == 0 and 15000 < p["limit"] < 30000
+    assert p["max_cost"] == 40.0
+    full = runner(corpus_budget=1000.0)
+    full.state["probe"] = {"best_texts_per_s": 1000.0}
+    assert 75 < full.plan()["est_cost"] < 100                 # whole corpus, with the 5% margin
+
+
+def test_embedding_stops_at_the_cost_cap_and_remembers_it_across_runs(corpus, tmp_path, monkeypatch):
+    p, _ = corpus
+    real = P.Embedder.embed
+    def paid(self, texts, kind):
+        out = real(self, texts, kind)
+        self.last_info = {"cost": 1.0}                       # 1 credit per batch of 4
+        return out
+    monkeypatch.setattr(P.Embedder, "embed", paid)
+    assert run(p, tmp_path / "v", "--max-cost", "3") == 3          # 3 batches, then stop
+    st = json.loads((tmp_path / "v" / "partial" / "state.json").read_text())
+    assert st["cost_so_far"] == 3.0
+    assert run(p, tmp_path / "v", "--max-cost", "3") == 3          # a resume does not get a fresh allowance
+    assert run(p, tmp_path / "v", "--max-cost", "100") == 0
+    meta = json.loads((tmp_path / "v" / "vectors_meta.json").read_text())
+    assert meta["api_cost"] == 13.0 and meta["count"] == 50       # ceil(50/4) = 13 batches paid in total
+
+
 def test_batch_capped_and_defaulted():
     r = runner()
     assert r.batch() == 32
     r.state["probe"] = {"max_ok_batch": 256}
-    assert r.batch() == 64
+    assert r.batch() == 128
     r.state["probe"] = {"max_ok_batch": 8}
     assert r.batch() == 8
 

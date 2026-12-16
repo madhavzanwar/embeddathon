@@ -1,5 +1,11 @@
 # API day checklist (when the Param 2 key and docs arrive)
 
+> **16 Dec update (facts, see NOTES.md):** the API format is known and implemented in `app/param2.py`. The key is
+> held by this cloud environment's proxy (never in a file): run commands with `BHARATGEN_API_KEY=proxy-injected`.
+> **The limit is credits, not time:** BUDGET 100 = 1,000,000 tokens at 0.0001 per token; the whole corpus would
+> cost about 85. The runbook plans by `--corpus-budget` (default 75) and the embedding stops at that cap.
+> The field comparison is skipped by default (about 0.0027 credits per record); `--compare-records N` runs it.
+
 One command does the heavy part: `python scripts/api_day.py`. It is resumable: after any stop, fix the cause and
 run the same command again. It was rehearsed end to end on the stand-in on 15–16 Dec (`--rehearsal`).
 

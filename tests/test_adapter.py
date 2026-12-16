@@ -41,9 +41,78 @@ def test_real_backend_without_key():
         Embedder(backend="param2", api_key="").embed(["x"])
 
 
-def test_real_backend_format_is_todo():
-    with pytest.raises(NotConfigured):
-        Embedder(backend="param2", api_key="k").embed(["x"])
+# ---- real backend, against a fake server (tests never reach the network: tests/conftest.py)
+class FakeResp:
+    def __init__(self, status, body=None, text=None, headers=None):
+        self.status_code, self._body = status, body
+        self.text = text if text is not None else json.dumps(body)
+        self.headers = headers or {}
+
+    def json(self):
+        return self._body
+
+
+def fake_post(monkeypatch, resp, seen=None):
+    import httpx
+
+    def post(url, headers=None, json=None, timeout=None):
+        if seen is not None:
+            seen.update(url=url, headers=headers, json=json, timeout=timeout)
+        if isinstance(resp, Exception):
+            raise resp
+        return resp(json) if callable(resp) else resp
+    monkeypatch.setattr(httpx, "post", post)
+
+
+def ok_body(req):
+    n = len(req["input"])
+    data = [{"object": "embedding", "index": i, "embedding": [float(i + 1)] * 4} for i in reversed(range(n))]
+    return FakeResp(200, {"model": "param2-embedding", "object": "list", "data": data,
+                          "usage": {"prompt_tokens": 7 * n, "total_tokens": 7 * n, "cost": 0.0007 * n}},
+                    headers={"X-Ratelimit-Team_member-Remaining-Requests": "500"})
+
+
+def test_real_backend_request_format_and_order(monkeypatch, _log):
+    seen = {}
+    fake_post(monkeypatch, ok_body, seen)
+    v = Embedder(backend="param2", api_key="k").embed(["a", "b", "c"], kind="document")
+    assert seen["url"] == param2.CONFIG["param2"]["url"]
+    assert seen["json"] == {"model": "param2-embedding", "input": ["a", "b", "c"]}      # no prefix, kind not sent
+    assert seen["headers"]["Authorization"] == "Bearer k" and seen["headers"]["User-Agent"].startswith("kisan-sawal")
+    assert v[:, 0].tolist() == [1.0, 2.0, 3.0]                                           # sorted by index
+    rec = lines(_log)[-1]
+    assert rec["status"] == "ok" and rec["tokens"] == 21 and rec["cost"] == pytest.approx(0.0021)
+    assert rec["ratelimit_remaining"] == "500" and "input" not in rec and "texts" not in rec   # never the text
+    assert param2.spent(_log)["tokens"] == 21
+
+
+@pytest.mark.parametrize("resp,err,attempts", [
+    (FakeResp(429, text="rate limited"), RateLimited, 4),
+    (FakeResp(503, text="down"), ApiUnavailable, 4),
+    (FakeResp(400, text='{"error":{"message":"Budget has been exceeded! Current cost: 100.1"}}'), param2.BudgetExhausted, 1),
+    (FakeResp(401, text="Authentication Error"), NotConfigured, 1),
+    (FakeResp(403, text="error code: 1010"), NotConfigured, 1),
+    (FakeResp(400, text="bad input"), param2.EmbedError, 1),
+])
+def test_real_backend_error_mapping(monkeypatch, _log, resp, err, attempts):
+    fake_post(monkeypatch, resp)
+    with pytest.raises(err):
+        Embedder(backend="param2", api_key="k", sleep=lambda s: None).embed(["x"])
+    recs = lines(_log)
+    assert len(recs) == attempts and all(r["model_call"] for r in recs)                # every attempt logged
+
+
+def test_real_backend_timeout_is_unavailable(monkeypatch, _log):
+    import httpx
+    fake_post(monkeypatch, httpx.ReadTimeout("slow"))
+    with pytest.raises(ApiUnavailable):
+        Embedder(backend="param2", api_key="k", sleep=lambda s: None).embed(["x"])
+
+
+def test_wrong_vector_count_is_refused(monkeypatch, _log):
+    fake_post(monkeypatch, FakeResp(200, {"data": [{"index": 0, "embedding": [1.0]}], "usage": {}}))
+    with pytest.raises(ApiUnavailable):
+        Embedder(backend="param2", api_key="k", sleep=lambda s: None).embed(["x", "y"])
 
 
 def test_retry_then_success(_log):
