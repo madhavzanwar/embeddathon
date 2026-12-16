@@ -1,23 +1,27 @@
 # Evaluation: Kisan Sawal
 
 All numbers are from **real Param 2 Embedding vectors**, measured on 16 Dec 2026. Nothing here comes from the development stand-in.
-Raw output: `reports/EVALUATION_DRAFT.md` (written by `scripts/evaluate.py`), `reports/api_probe.md`, and `config.json` → `not_sure`.
+Raw output:
+- `reports/EVALUATION_DRAFT.md` (written by `scripts/evaluate.py`)
+- `reports/field_choice.md` (which text to embed)
+- `reports/api_probe.md`
+- `config.json` → `not_sure`
 
 **Status:**
-- Sections 1–7 are measured with an **automatic rule** that only approximates "right answer" (section 2).
-- Section 8, judged by people, is **pending**: the team is marking `reports/manual_review.csv`.
-- Read every percentage below as a rough signal from small samples, not a proven accuracy.
+- Sections 1–8 are measured with an **automatic rule** that only approximates "right answer" (section 2).
+- Section 9, judged by people, is **pending**: the team is marking `reports/manual_review.csv`.
+- Read every percentage as a rough signal from small samples, not a proven accuracy.
 
 ## 1. What was tested
 
 | Set | Size | Where it comes from | Used for |
 |---|---|---|---|
-| Test questions, Devanagari and English | 50 (17 mr, 17 hi, 16 en) | Drafted for this project (by the team with an AI coding assistant), written the way farmers ask; **owner review pending** | Hit rates, cut-offs |
-| Same questions, romanised (Latin letters) | 34 (17 mr, 17 hi) | Same drafts, typed the way people text, e.g. "kanda pikavar karpa rog" | Hit rates, cut-offs |
+| Test questions, Devanagari and English | 50 (17 mr, 17 hi, 16 en) | Drafted for this project (by the team with an AI coding assistant), written the way farmers ask; **owner review pending** | Hit rates, cut-offs, field choice |
+| Same questions, romanised (Latin letters) | 34 (17 mr, 17 hi) | Same drafts, typed the way people text, e.g. "kanda pikavar karpa rog" | Hit rates, cut-offs, field choice |
 | Off-topic questions | 16 (5 mr, 5 hi, 6 en) | Drafted: cricket, passports and so on | "Not sure" cut-off |
 | Held-out KCC records | 450 (150 per answer language) | Real KCC records **kept out of the search index**; questions are as typed by call-centre staff, mostly English | Hit rates, cut-offs |
 
-**Search index:** the first 40,422 of 45,000 cleaned KCC records, balanced across the three answer languages. The API credit budget covered only these. Each record is embedded as "crop: question".
+**Search index:** all 45,000 cleaned KCC records (15,000 per answer language). Each record is embedded as **"crop: question" followed by the answer**, cut to its first 600 characters (section 3 explains why).
 
 ## 2. How "right" is decided (automatic rule, not a person)
 
@@ -30,48 +34,85 @@ Raw output: `reports/EVALUATION_DRAFT.md` (written by `scripts/evaluate.py`), `r
 - It **misses** right answers that use other words or name the crop differently.
 - It **accepts** wrong answers that mention the right pest for a different problem.
 - The 25% overlap rule for held-out records is strict, because answers to the same problem are worded very differently.
-- So the absolute numbers are uncertain. The comparison between word search and meaning search uses the same rule for both, so it is more trustworthy.
+- So the absolute numbers are uncertain. Comparisons between methods use the same rule on both sides, so they are more trustworthy.
 
-## 3. Results on the test questions
+## 3. Which text represents a record
+
+KCC questions are mostly typed in English by call-centre staff, while the answers are in the farmer's language. We tested three ways to represent a record. The rule was written down **before** the run: a challenger replaces the default ("crop: question") only if it finds at least 3 more of the 84 test questions.
+
+**Sample test** (2,000 records, `scripts/compare_fields.py`, ~21 API credits):
+
+| Text embedded | Test questions found (hit@3, of 84) | Marathi, Devanagari | Hindi, Devanagari | Hindi, romanised | Marathi, romanised | English |
+|---|---|---|---|---|---|---|
+| crop: question (first version) | 56 | 10/17 | 15/17 | 9/17 | 6/17 | 16/16 |
+| question only | 53 | 9/17 | 15/17 | 9/17 | 4/17 | 16/16 |
+| **crop: question + answer** | **65** | **16/17** | 16/17 | 11/17 | 7/17 | 15/16 |
+
+By the rule, "+ answer" won (it led by 9).
+
+**Check on the full index**, done after the decision: raw cosine top 3, over the 40,422 records that both versions embed, using the saved query vectors (no API calls):
+
+| Text embedded | Test questions (of 84) | Held-out KCC questions (of 450) |
+|---|---|---|
+| crop: question | 36 | 82 |
+| crop: question + answer | **47** | 65 |
+| average of both scores (checked afterwards, not used) | 43 | 84 |
+
+**Facts:**
+- "+ answer" finds 11 more farmer-style test questions.
+- It finds 17 **fewer** held-out questions. Those are English questions typed by KCC staff, which match best on question text.
+
+**Decision:** we use "+ answer", because the app's users type in Marathi and Hindi. We checked the averaging option only after seeing results, so we do not claim it is better.
+
+## 4. Results on the test questions (full app pipeline, 45,000 records)
 
 | Language | Written in | N | Word search hit@1 | Word hit@3 | Meaning (Param 2) hit@1 | Meaning hit@3 | Only meaning found it | Only words found it |
 |---|---|---|---|---|---|---|---|---|
-| Marathi | Devanagari | 17 | 59% | 82% | 35% | 41% | 1 | 8 |
-| Marathi | romanised | 17 | 6% | 6% | 12% | 24% | 3 | 0 |
-| Hindi | Devanagari | 17 | 53% | 65% | 41% | 65% | 4 | 4 |
-| Hindi | romanised | 17 | 18% | 24% | 12% | 24% | 1 | 1 |
-| English | English | 16 | 75% | 88% | 75% | 94% | 1 | 0 |
+| Marathi | Devanagari | 17 | 59% | 82% | 29% | 53% | 1 | 6 |
+| Marathi | romanised | 17 | 6% | 6% | 6% | 18% | 2 | 0 |
+| Hindi | Devanagari | 17 | 65% | 76% | 59% | 71% | 2 | 3 |
+| Hindi | romanised | 17 | 6% | 24% | 12% | 41% | 4 | 1 |
+| English | English | 16 | 75% | 88% | 81% | 88% | 1 | 1 |
 
-**What the table shows (facts):**
-- **English:** meaning search is as good as word search or slightly better.
-- **Hindi in Devanagari:** they tie at hit@3, and each finds 4 questions the other misses.
-- **Marathi in Devanagari:** word search is much better (82% vs 41% hit@3).
-- **Romanised text:** both methods are poor. Meaning search is somewhat better for Marathi (24% vs 6%).
+**Compared with the first version** (crop: question, 40,422 records), meaning search hit@3 changed like this:
 
-**Likely reasons (inference, not tested):**
-- Most KCC questions in the index are typed in English by call-centre staff, so a Marathi question has to match English text across languages.
-- Word search gets help from Marathi words inside the answers.
+| Language and script | First version | Now |
+|---|---|---|
+| Marathi, Devanagari | 41% | 53% |
+| Hindi, Devanagari | 65% | 71% |
+| Hindi, romanised | 24% | 41% |
+| Marathi, romanised | 24% | 18% |
+| English | 94% | 88% |
 
-**Product decision based on this:** the app always shows the word-search list next to the meaning results, so a farmer gets whichever method works better for their question.
+That is +4 of 84 questions overall. The gain in the full app is smaller than in the raw comparison in section 3, because the app also groups same advice and prefers the farmer's language.
 
-## 4. Results on held-out KCC records
+**What the tables show (facts):**
+- **Marathi in Devanagari:** word search is still better (82% vs 53% hit@3).
+- **Hindi:** the two methods are close.
+- **English:** both reach 88%.
+- **Romanised text:** both are weak. Meaning search does better than word search there.
+- On most rows, each method finds questions the other misses.
 
-| Answer language | N | Word search hit@3 | Meaning hit@3 |
-|---|---|---|---|
-| Marathi | 150 | 32% | 17% |
-| Hindi | 150 | 18% | 27% |
-| English | 150 | 19% | 19% |
+**Product decision based on this:** the app always shows the word-search list next to the meaning results.
 
-These rates are low for both methods. A large part of that is the strict 25% overlap rule (section 2), so treat them as a lower bound and use them only to compare the two methods.
+## 5. Results on held-out KCC records
 
-## 5. Telling farming questions from off-topic ones
+| Answer language | N | Word search hit@3 | Meaning hit@3 (now) | Meaning hit@3 (first version) |
+|---|---|---|---|---|
+| Marathi | 150 | 31% | 16% | 17% |
+| Hindi | 150 | 20% | 27% | 27% |
+| English | 150 | 19% | 15% | 19% |
+
+These rates are low for both methods, partly because of the strict 25% overlap rule (section 2). Treat them as a lower bound and use them only to compare.
+
+## 6. Telling farming questions from off-topic ones
 
 | | Typical best-match score (median) |
 |---|---|
-| Farming test questions | 0.846 |
-| Off-topic questions | 0.626 |
+| Farming test questions | 0.822 |
+| Off-topic questions | 0.596 |
 
-Param 2 separates the two groups clearly. The highest off-topic score was 0.732, and only 1% of farming test questions scored below 0.73.
+The highest off-topic score was 0.734. In the evaluation run, 2 of the 84 farming test questions scored below 0.7089.
 
 ### Cut-offs in the app (interim, 16 Dec)
 
@@ -79,61 +120,67 @@ The "not sure" decision uses **two thresholds on the best cosine score**. It is 
 
 | Tier | Rule | What the farmer sees | Share of questions (test / prepared / held-out / off-topic) |
 |---|---|---|---|
-| Sure | score ≥ 0.969 | Up to 3 past answers | 1% / 2% / 0% / 0% |
-| Weak | 0.7298 ≤ score < 0.969 | Answers greyed, with a warning | 98% / 96% / 100% / 7% |
-| Not sure | score < 0.7298 | No answers; KCC helpline 1800-180-1551 | 1% / 2% / 0% / 93% |
+| Sure | score ≥ 0.9387 | Up to 3 past answers | 0% / 0% / 0% / 0% |
+| Weak | 0.7089 ≤ score < 0.9387 | Answers greyed, with a warning | 96% / 97% / 97% / 7% |
+| Not sure | score < 0.7089 | No answers; KCC helpline 1800-180-1551 | 4% / 3% / 3% / 93% |
 
-The off-topic column comes from the 15 off-topic questions that have a saved vector; the 7% is 1 of those 15.
+The shares come from the saved vectors of each set: 81 unique test questions, 130 prepared, 450 held-out, and 15 of the 16 off-topic questions.
 
 **How the cut-offs were chosen:**
-- **Sure (0.969):** `scripts/calibrate.py` picked the lowest score at which at most 10% of answers are wrong by the automatic rule. Almost nothing reaches it, because the rule marks many results wrong (section 2).
-- **Weak (0.7298):** the automatic step had set 0.925, which put about 88% of the 550 calibration questions under "not sure", including all 8 saved demo examples (6 of them farming questions). The owner chose an interim fix instead: the lowest score that keeps almost every farming test question while letting at most 10% of off-topic questions through (1 of 16 did).
-- **Consequence (fact):** today almost every farming question is answered in the "weak" tier, with a warning. We think that is the honest label, given the hit rates in section 3.
-- **Plan:** replace both cut-offs with ones computed from human judgements (section 8, `scripts/calibrate_human.py`).
+- **Sure (0.9387):** `scripts/calibrate.py` picked the lowest score at which at most 10% of answers are wrong by the automatic rule. No test question reaches it.
+- **Weak (0.7089):** the automatic step had set 0.860, which put 78% of the 550 calibration questions under "not sure". The owner chose an interim fix instead: the lowest score that keeps almost every farming test question while letting at most 10% of off-topic questions through (1 of 16 did).
+- **Consequence (fact):** today every farming question that is answered is in the "weak" tier, with a warning. We think that is the honest label, given section 4.
+- **Plan:** replace both cut-offs with ones computed from human judgements (section 9, `scripts/calibrate_human.py`).
 
-## 6. Speed, cost and model behaviour
+## 7. Speed, cost and model behaviour
 
 | Item | Measured |
 |---|---|
-| One meaning search, including the Param 2 call | median 445 ms, 95th percentile 520 ms (this server, 84 test questions) |
+| One meaning search, including the Param 2 call | median 445 ms, 95th percentile 520 ms (first run); median 766 ms, 95th percentile 2,245 ms (second run, later the same day). The difference is mostly the API's response time on the day. |
 | Param 2 call alone, one query | median 551 ms, worst 969 ms over 10 calls |
 | Vector size | 2,048 numbers, returned already normalised |
 | Same text sent twice | cosine 1.000 (stable) |
 | Query vs document mode, same text | cosine 1.000 (no difference found) |
 | Same meaning, English vs Indian language | 0.853 and 0.830, vs 0.413 and 0.432 for unrelated text |
-| Longest text tested | 4,000 characters, OK (longest corpus question: 321) |
-| API credits for embedding the corpus | 74.09 for 40,422 records |
-| API credits used in total by 16 Dec | 77.49 by our call log (probe, corpus, tests, prepared questions, saved examples) |
+| Longest text tested | 4,000 characters, OK |
+| API credits for the current index | 292.19 for 45,000 records (question + answer) |
+| API credits used in total by 16 Dec | 393.0 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples. The portal's budget was raised to unlimited during the day. |
 | Cost to us in rupees | ₹0: the organisers provide the API; hosting is on a free tier |
 
-## 7. Failures worth knowing about
+## 8. Failures worth knowing about
 
-- **Marathi pink bollworm** ("कापसावरील गुलाबी बोंडअळी नियंत्रण कसे करावे"): meaning search ranks two "red leaves on cotton" records first and the pink bollworm record third. Word search ranks pink bollworm first.
-- **English "yellow leaves in paddy, what fertilizer"**: the first meaning result is about papaya fertiliser; the second is right.
-- **Romanised Marathi and Hindi**, for example "harbhara la ghate ali lagli ahe kay karave": most questions find nothing right with either method.
+- **Marathi in Devanagari:** onion blight ("कांद्यावर करपा रोगासाठी कोणती फवारणी करावी"), pigeon pea pod borer, chickpea pod borer, sugarcane fertiliser, pomegranate oily spot, banana leaf blight, turmeric rhizome rot and brinjal shoot and fruit borer find no right result in the meaning top 3.
+- **Hindi in Devanagari:** wheat yellow rust, chickpea pod borer, mustard aphid, onion thrips and maize fall armyworm find no right result in the meaning top 3.
+- **Romanised Marathi and Hindi:** most questions find nothing right, for example "harbhara la ghate ali lagli ahe kay karave".
+- **English:** "Pod borer attack in gram what to spray" and "Fruit fly control in mango or pomegranate" miss.
+- **Fixed by the new field:** the Marathi pink bollworm question used to rank "red leaves on cotton" first. It now gets three pink bollworm records.
 - The full list of misses is in `reports/EVALUATION_DRAFT.md` section 5.
 
-## 8. Judged by people (pending)
+## 9. Judged by people (pending)
 
-Status: `reports/manual_review.csv` has 495 rows: the top 3 word-search and top 3 meaning results for each of the 84 test questions. The team marks every row 0 (wrong), 1 (partly right) or 2 (right). Then:
+Status: `reports/manual_review.csv` (regenerated for the current index) has the top 3 word-search and top 3 meaning results for each of the 84 test questions. The team marks every row 0 (wrong), 1 (partly right) or 2 (right). Then:
 
 ```bash
 python3 scripts/calibrate_human.py --write
 ```
 
-That command writes `reports/HUMAN_EVAL.md` (hit rates as judged by people) and sets the cut-offs from those judgements. It uses the saved vectors and makes no API calls. This section will be replaced with those results.
+That command writes `reports/HUMAN_EVAL.md` (hit rates as judged by people) and sets the cut-offs from those judgements. It uses saved vectors and makes no API calls. This section will be replaced with those results.
 
-## 9. Limits of this evaluation
+## 10. Limits of this evaluation
 
 - **Small samples.** There are 17 questions per language and script, so one question moves a rate by about 6 points.
 - **Test questions were drafted by us**, not collected from farmers, and are not yet reviewed by a native speaker. Real farmer questions are messier: spelling mistakes, mixed languages, local crop names.
-- **The automatic "right answer" rule is a proxy** (section 2). Human judgements (section 8) will replace it.
-- **Coverage:** only 40,422 of the 45,000 cleaned records are searchable, and only questions that KCC has answered before can be found at all.
+- **The same 84 questions were used to choose the text field and the cut-offs, and to report results.** There was no separate untouched test set, so the numbers are likely a little optimistic.
+- **The automatic "right answer" rule is a proxy** (section 2). Human judgements (section 9) will replace it.
+- **Only problems KCC has answered before can be found.**
 - **Romanised input works poorly.** Farmers who type Marathi or Hindi in English letters will mostly get "weak" or poor results.
 - **No farmer has used the app yet.** These are offline tests, not a field study.
 
-## 10. Reproduce
+## 11. Reproduce
 
+```bash
+python3 scripts/compare_fields.py --batch 128
+```
 ```bash
 python3 scripts/evaluate.py --vectors-dir data
 ```
@@ -144,4 +191,4 @@ python3 scripts/calibrate.py
 python3 scripts/calibrate_human.py
 ```
 
-`evaluate.py` and `calibrate.py` embed the test questions through Param 2 (logged in `logs/model_calls.jsonl`). `calibrate_human.py` uses only saved vectors.
+The first three embed text through Param 2, and every call is logged in `logs/model_calls.jsonl`. `calibrate_human.py` uses only saved vectors.

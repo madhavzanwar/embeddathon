@@ -27,41 +27,43 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 <!-- MODEL-CALLS:START -->
 | Purpose (kind) | Outcome | HTTP calls | Texts embedded |
 |---|---|---|---|
-| document | ok | 329 | 40918 |
-| query | ok | 1134 | 1810 |
+| document | ApiUnavailable | 1 | 128 |
+| document | ok | 729 | 91918 |
+| query | ApiUnavailable | 75 | 75 |
+| query | ok | 2747 | 3522 |
 
-Total Param 2 calls in this log: 1463 (counted 2026-12-16). Stand-in rows (not a model, excluded): 6756.
+Total Param 2 calls in this log: 3552 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7006.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
 
 ## Architecture
-![How Kisan Sawal works: offline, Param 2 turns 40,422 past KCC questions into vectors once; live, Param 2 turns the farmer's question into a vector, numpy finds the closest past questions, and a cut-off decides sure / weak / not sure](docs/architecture.png)
+![How Kisan Sawal works: offline, Param 2 turns 45,000 past KCC questions and answers into vectors once; live, Param 2 turns the farmer's question into a vector, numpy finds the closest past questions, and a cut-off decides sure / weak / not sure](docs/architecture.png)
 
 Purple boxes are the only places Param 2 Embedding is called. Diagram sources: `docs/diagram/*.html` (render: `NODE_PATH=$(npm root -g) node docs/diagram/render.js`).
 
 ### Detailed workflow
-![Detailed workflow: the 10 offline steps (clean, embed 40,422 records, prepared questions, test, calibrate, saved examples, check, deploy) and the live path of one question, including what happens when the Param 2 API is down or has ended](docs/workflow.png)
+![Detailed workflow: the 10 offline steps (clean, embed 45,000 records, prepared questions, test, calibrate, saved examples, check, deploy) and the live path of one question, including what happens when the Param 2 API is down or has ended](docs/workflow.png)
 
 Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. About 676 likely questions were turned into vectors by Param 2 before the API ended: if a typed question matches one of them exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen; any other question gets word search plus a list of prepared questions to tap.
 
 ## Data
-KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language); the first 40,422 (balanced across the three languages) were embedded with Param 2 within the API credit budget, so search covers those 40,422 (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
+KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language); all 45,000 are embedded with Param 2 as "crop: question" plus the answer (first 600 characters), chosen by a test fixed in advance (see `EVALUATION.md` section 3) (rule-based; phone numbers and records with contact details removed). Details and limits: `DATA.md`.
 
 ## Evaluation
 Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samples, automatic "right answer" rule; human judgement pending.
 
-- **English:** meaning search finds a right answer in the top 3 for 94% of test questions; word search 88%.
-- **Hindi (Devanagari):** both 65%. **Marathi (Devanagari):** word search 82%, meaning search 41%, so the app shows both lists side by side.
-- **Romanised Marathi/Hindi:** poor for both (24% or less).
-- **Off-topic vs farming questions:** median best score 0.63 vs 0.85; below 0.73 the app says "not sure" and shows the KCC helpline.
-- **Speed:** about 0.45 s per search, including the Param 2 call.
+- **Which text to embed:** "crop: question + answer" beat "crop: question" by 9 of 84 test questions on a 2,000-record sample (rule fixed in advance), mainly for Marathi; on held-out questions typed by KCC staff it did worse. Details and both sides in `EVALUATION.md`.
+- **Meaning search, right answer in top 3:** English 88%, Hindi (Devanagari) 71%, Marathi (Devanagari) 53%; word search gets 88%, 76% and 82%. The app shows both lists side by side.
+- **Romanised Marathi/Hindi:** weak for both methods (41% or less).
+- **Off-topic vs farming questions:** median best score 0.60 vs 0.82; below 0.709 the app says "not sure" and shows the KCC helpline. Every other answer is shown with a warning for now (cut-offs to be set from human judgements).
+- **Speed:** 0.45 to 0.77 s per search (median), including the Param 2 call; it depends on the API's response time.
 
 ## Limits and safety
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.
 
 ## Cost
-₹0 planned: free hosting tier, API provided by the organisers (TODO: state final hosting).
+₹0 to the team. The Param 2 API is provided by the organisers: about 393 API credits used by 16 Dec (292 for the current 45,000-record index), counted from our call log and matching the portal. Hosting: Hugging Face Spaces free tier (TODO: confirm once the Space is live). Each live search makes 1 Param 2 call of about 15–30 tokens.
 
 ## Run (development)
 ```bash

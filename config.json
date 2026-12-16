@@ -15,19 +15,19 @@
   "top_k_candidates": 20,
   "same_language_bonus": 0.05,
   "not_sure": {
-    "min_top1_cosine": 0.968793511390686,
-    "weak_min_top1_cosine": 0.7298,
+    "min_top1_cosine": 0.9387049207687378,
+    "weak_min_top1_cosine": 0.7089,
     "min_margin_top1_top3": null,
     "calibrated_on": "{'draft': 84, 'oos': 16, 'heldout': 450} queries, Param 2 vectors (Param 2 Embedding)",
     "max_wrong_sure": 0.1,
     "max_wrong_weak": 0.5,
     "n": 550,
-    "sure_share": 0.007,
-    "sure_wrong_rate": 0.0,
-    "weak_share": 0.109,
+    "sure_share": 0.0,
+    "sure_wrong_rate": null,
+    "weak_share": 0.222,
     "weak_wrong_rate": 0.5,
-    "note": "INTERIM (16 Dec, owner's choice): 'sure' cut-off from scripts/calibrate.py (automatic weak-match proxy, max 10% wrong). 'weak' cut-off = 0.7298 from reports/EVALUATION_DRAFT.md section 4: keeps 99% of in-scope test questions and lets 1 of 15 off-topic questions through. Below it: 'not sure'. To be replaced by a calibration on human judgements (reports/manual_review.csv).",
-    "auto_weak_min_top1_cosine_was": 0.9248206615447998
+    "auto_weak_min_top1_cosine_was": 0.8600809574127197,
+    "note": "INTERIM (16 Dec, owner's choice; vectors = crop: question + answer, 45,000 records): 'sure' cut-off from scripts/calibrate.py (automatic weak-match proxy, max 10% wrong; no test question reaches it). 'weak' cut-off = 0.7089 from reports/EVALUATION_DRAFT.md section 4: keeps 98% of in-scope test questions and lets 1 of 16 off-topic questions through. Below it: 'not sure'. To be replaced by a calibration on human judgements (scripts/calibrate_human.py)."
   },
   "helpline": "1800-180-1551",
   "retry": {
