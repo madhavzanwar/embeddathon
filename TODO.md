@@ -63,7 +63,7 @@ Checklist: `API_DAY.md`. One resumable command: `python scripts/api_day.py` (reh
 - [x] 9. Home / ask screen polish (owner spec, 16 Dec): title, subtitle and language pills in a sage top band; question box and search button in a white card; calm example cards; disclaimer as a cream bar. Only existing elements (no new helpline link, board link or mic: none exist; mic is forbidden). Check 360/390/1024 in mr/hi/en, search box and button above the fold. Done: search button bottom at 430–470px (above the fold even at 360×640); textarea border #869180 (spec #CFD7C3 is 1.4:1, needs 3:1); language pills 40px (spec 36px) for tap size; helpline number never splits across lines.
 
 ### UI requests (backend side; the UI must not change answer text)
-Full details for the backend side (where in the code, proposed shape, checks): `HANDOVER_BACKEND.md`. It also flags that the `Dockerfile` does not copy `data/call_counts.json`.
+Full details for the backend side (where in the code, proposed shape, checks): `HANDOVER_BACKEND.md`. (The Dockerfile issue it mentions is fixed in `7c0fecc`.)
 - [ ] a. `answer_display`: map "अ" + "ॅ" (U+0905 U+0945) to "ॲ" (U+0972). 669 of 45,000 answers use the two-character form; it shows a dotted circle in FreeSans and also in Noto Sans Devanagari (tested), so a font cannot fix it.
 - [ ] b. `/api/search`: add `notice_code` (e.g. `no_vectors`, `api_down`, `saved`) next to `notice`, so the UI can show the notice in Marathi/Hindi (now English only).
 - [ ] c. `/api/board` volumes `source`: a public source name instead of the internal path `data/raw/kcc_full (1000 parquet parts)`.

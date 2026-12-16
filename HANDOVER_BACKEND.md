@@ -54,9 +54,9 @@ A `code` class attribute on each `EmbedError` subclass is probably the simplest 
 
 ---
 
-## Found while checking (not a UI request; please look)
+## Found while checking (resolved)
 
-**`Dockerfile` does not copy `data/call_counts.json`.** It copies `data/corpus.jsonl`, `data/vectors.npy` and `data/vectors_meta.json` only. `app/main.py` loads `call_counts.json` if it exists, so a deployed board would have **no real call numbers**. If that is not intended, add it to the `COPY data/...` line. (Fact from reading the Dockerfile; not tested in a container.)
+The `Dockerfile` did not copy `data/call_counts.json`, so a deployed board would have had no real call numbers. **Already fixed on the backend side in `7c0fecc`** (the Dockerfile copies it and `tests/test_dockerfile.py` checks every data file the server reads). Nothing to do.
 
 ---
 
