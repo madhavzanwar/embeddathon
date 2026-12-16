@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 problems, notes = [], []
+PLACEHOLDERS = {"proxy-injected"}   # the cloud proxy replaces this header value with the real key; not a secret
 
 
 def bad(m):
@@ -77,6 +78,8 @@ for f in tracked:
     t = p.read_text(errors="ignore")
     # same line only; a key-like value (8+ key characters, quotes allowed). Placeholders like `...` don't count.
     for m in re.finditer(r"BHARATGEN_API_KEY[ \t]*=[ \t]*[\"']?([A-Za-z0-9_\-.]{8,})", t):
+        if m.group(1) in PLACEHOLDERS:
+            continue
         bad(f"{f}: BHARATGEN_API_KEY has a key-like value")
 hist = subprocess.run(["git", "log", "-p", "--all"], cwd=ROOT, capture_output=True, text=True).stdout
 if re.search(r"^\+.*BHARATGEN_API_KEY\s*=\s*[A-Za-z0-9_\-]{8,}", hist, re.M):
