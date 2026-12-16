@@ -65,16 +65,22 @@ Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app 
 ## Cost
 ₹0 to the team. The Param 2 API is provided by the organisers: about 393 API credits used by 16 Dec (292 for the current 45,000-record index), counted from our call log and matching the portal. Hosting: Hugging Face Spaces free tier (TODO: confirm once the Space is live). Each live search makes 1 Param 2 call of about 15–30 tokens.
 
-## Run (development)
+## Run it yourself
+Everything the app needs (cleaned records, Param 2 vectors, prepared questions) is in this repository.
 ```bash
-pip install -r requirements-dev.txt
-cp .env.example .env            # fill BHARATGEN_API_KEY (never commit)
-python scripts/clean_data.py data/raw/kcc_full data/raw/kcc_mirror.parquet --out data --per-lang 15000 --heldout 150
-# dev only, NOT Param 2:
-EMBED_BACKEND=hash_standin python scripts/embed_corpus.py
-EMBED_BACKEND=hash_standin VECTORS_DIR=data/standin uvicorn app.main:app
+git clone -b claude/lucid-gauss-4mwa90 https://github.com/madhavzanwar/embeddathon.git
+cd embeddathon
+pip install -r requirements.txt
+export BHARATGEN_API_KEY=your-key-here      # Windows PowerShell: $env:BHARATGEN_API_KEY="your-key-here"
+SUBMISSION_MODE=1 uvicorn app.main:app --port 8000
 ```
-The stand-in shows a red banner and is refused when `SUBMISSION_MODE=1`.
+Open http://localhost:8000 (search) and http://localhost:8000/board (officer board). The key is read only from the
+environment variable; never put it in a file in this repository. Without a key, or after 17 Dec 2026 6 pm IST, the
+app still runs: word search, prepared questions and saved examples. Online demo: see `deploy/hf_space/SETUP.md`.
+
+Development only (stand-in, NOT Param 2; shows a red banner, refused when `SUBMISSION_MODE=1`):
+`EMBED_BACKEND=hash_standin python scripts/embed_corpus.py`, then
+`EMBED_BACKEND=hash_standin VECTORS_DIR=data/standin uvicorn app.main:app`.
 
 ## Credits
 KCC data: Government of India (GODL-India). Diagrams: drawn in code with rough.js (Preet Shihn, MIT, licence in `docs/diagram/vendor/`) and the app's Plus Jakarta Sans font (credited in this paragraph). Open-source libraries: FastAPI, uvicorn, numpy, httpx, pandas, pyarrow. Fonts (self-hosted, subset, no CDN): Plus Jakarta Sans (The Plus Jakarta Sans Project Authors) and Noto Sans Devanagari (The Noto Project Authors), both SIL Open Font License 1.1; licence texts in `app/static/fonts/`. Coding assisted by an AI coding tool (allowed by the rules). No code copied from other projects.
