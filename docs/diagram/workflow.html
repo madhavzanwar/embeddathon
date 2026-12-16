@@ -41,7 +41,7 @@ card(X(4), R1, W, H, C.green, ['5. Saved vectors', '45,000 x 2,048 numbers', 'fl
 for (let i = 0; i < 4; i++) arrow(X(i) + W + 2, R1 + H/2, X(i + 1) - 2, R1 + H/2);
 arrow(X(4) + W/2, R1 + H + 2, X(4) + W/2, R2 - 2);
 // row 2: right -> left
-p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '676 likely questions', 'embedded in advance']);
+p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '6,986 likely questions', 'embedded in advance']);
 p2card(X(3), R2, W, H, ['7. Test + calibrate', 'evaluate.py, calibrate.py', '84 test + 16 off-topic', '+ 450 held-out questions']);
 card(X(2), R2, W, H, C.yellow, ['8. Cut-offs (config.json)', `sure: score >= ${f2(CUT.sure)}`, `weak: score >= ${f2(CUT.weak)}`, 'below: not sure']);
 p2card(X(1), R2, W, H, ['9. Saved examples', 'capture_examples.py', '8 full results kept', 'for after the API ends']);
@@ -87,9 +87,9 @@ label(170, 1480, 'word list:', 17, C.soft, 700); label(170, 1502, 'shown side', 
 const FC = 1330;
 arrow(MC + 150, 1290, FC - 165, 1290, {dash: true, color: C.fb});
 text(MC + 160, 1276, 'no: API down,', 17, {anchor:'start', color:C.fb, weight:700}); text(MC + 160, 1318, 'busy or ended', 17, {anchor:'start', color:C.fb, weight:700});
-diamond(FC, 1290, 330, 140, ['Is it one of the 676', 'prepared questions?', '(same text)'], {fill: C.pink, size: 17});
+diamond(FC, 1290, 330, 140, ['Same as, or close to,', 'a prepared question?', '(same crop + problem)'], {fill: C.pink, size: 17});
 arrow(FC, 1220, FC, 1180, {dash: true, color: C.fb});
-card(FC - 190, 1060, 380, 118, C.pink, ['Yes: use its saved vector', 'the search runs as normal;', 'screen says "prepared question"'], {size: 18});
+card(FC - 190, 1060, 380, 118, C.pink, ['Yes: use its saved vector', 'the search runs as normal;', 'screen names the question used'], {size: 18});
 arrow(0, 0, MX + MW + 2, 1440, {dash: true, color: C.fb, curve: [[FC - 192, 1120], [1095, 1200], [1075, 1390], [MX + MW + 2, 1440]]});
 arrow(FC, 1361, FC, 1428, {dash: true, color: C.fb});
 label(FC + 22, 1400, 'no', 18, C.fb, 700);

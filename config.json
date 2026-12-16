@@ -55,5 +55,7 @@
     "max_themes": 8,
     "min_selected": 30,
     "note": "Officer board. Grouping cut-off = the 0.99 quantile of pairwise cosines inside the selection (relative: adapts to the model's score scale). min_size = smallest theme shown. Starting values (opinion); review on Param 2 vectors."
-  }
+  },
+  "similar_prepared_min_score": 0.6,
+  "similar_prepared_note": "After the API ends: a typed question that is not prepared word for word borrows the vector of the closest prepared question if the crop agrees and problem words match (score 0..1, rules only, app/query_cache.py). The screen names the question used."
 }

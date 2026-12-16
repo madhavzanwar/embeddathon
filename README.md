@@ -19,7 +19,7 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 | 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC "crop: question" strings (or a balanced first slice if the API is slow) | vectors saved to `data/vectors_*.npy` (shards under 40 MB each) | TODO |
 | 2 | Param 2 embed (query) | each search | the user's typed question | 1 vector (compared locally with numpy) | TODO |
 | 3 | Param 2 embed (evaluation) | `scripts/evaluate.py` | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | TODO |
-| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | about 676 likely questions: 130 hand-written (mr/hi/en), the eval questions, 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | TODO |
+| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | 6,986 likely questions: 130 hand-written (mr/hi/en), 6,312 made by rule from crop × problem templates (`scripts/make_prepared.py`, only pairs KCC has ≥ 5 records on), the eval questions, 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | TODO |
 | – | Anything else | never | – | – | 0 |
 
 Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
@@ -29,10 +29,10 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 |---|---|---|---|
 | document | ApiUnavailable | 1 | 128 |
 | document | ok | 729 | 91918 |
-| query | ApiUnavailable | 75 | 75 |
-| query | ok | 2747 | 3522 |
+| query | ApiUnavailable | 85 | 1355 |
+| query | ok | 2803 | 10509 |
 
-Total Param 2 calls in this log: 3552 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7006.
+Total Param 2 calls in this log: 3618 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7066.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
@@ -45,7 +45,7 @@ Purple boxes are the only places Param 2 Embedding is called. Diagram sources: `
 ### Detailed workflow
 ![Detailed workflow: the 10 offline steps (clean, embed 45,000 records, prepared questions, test, calibrate, saved examples, check, deploy) and the live path of one question, including what happens when the Param 2 API is down or has ended](docs/workflow.png)
 
-Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. About 676 likely questions were turned into vectors by Param 2 before the API ended: if a typed question matches one of them exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen; any other question gets word search plus a list of prepared questions to tap.
+Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. 6,986 likely questions were turned into vectors by Param 2 before the API ended. If a typed question matches one exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen. If not, it borrows the vector of the closest prepared question when the crop agrees and the problem words match (word rules in `app/query_cache.py` and `app/agri_words.py`, no model), and the screen names the question used. Anything else gets word search plus a list of prepared questions to tap.
 
 ## Data
 KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language); all 45,000 are embedded with Param 2 as "crop: question" plus the answer (first 600 characters), chosen by a test fixed in advance (see `EVALUATION.md` section 3) (rule-based; records with mobile numbers, ID numbers, emails or links removed; a 16 Dec re-check still found about 47 records with landline numbers of government offices such as Krishi Vigyan Kendras and 2 with office email addresses, all public office contacts; see `DATA.md`). Details and limits: `DATA.md`.

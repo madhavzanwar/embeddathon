@@ -230,16 +230,26 @@ class Searcher:
         if self.vectors is None:
             raise NotConfigured("no vectors loaded")
         source = "given" if qvec is not None else "live"
+        similar_to = None
         if qvec is None:
             try:
                 qvec = self.embedder.embed([q], kind="query")[0]
             except EmbedError as e:
                 # Live call impossible (API ended / down / no key): a question prepared before the API ended
                 # still has its Param 2 vector. Never for stand-in refusals.
-                cached = None if isinstance(e, StandInForbidden) or self.query_cache is None else self.query_cache.get(q)
-                if cached is None:
+                if isinstance(e, StandInForbidden) or self.query_cache is None:
                     raise
-                qvec, source = cached, "prepared"
+                cached = self.query_cache.get(q)
+                if cached is not None:
+                    qvec, source = cached, "prepared"
+                else:
+                    # Not prepared word for word: borrow the vector of the closest prepared question, by word
+                    # rules only (same crop, same problem words; app/query_cache.py). The screen names it.
+                    near = self.query_cache.closest(q, lang, cfg.get("similar_prepared_min_score", 0.6))
+                    if near is None:
+                        raise
+                    row, qvec, _score = near
+                    source, similar_to = "similar", row["question"]
         qvec = qvec / max(float(np.linalg.norm(qvec)), 1e-9)
         cos = self.vectors @ qvec
         k = cfg["top_k_candidates"]
@@ -286,7 +296,8 @@ class Searcher:
             shown_cos = [float(cos[i]) for i in shown]
         top1 = float(cos[top[0]]) if top else 0.0           # "not sure" uses the raw best match, whatever the grouping
         margin = float(shown_cos[0] - shown_cos[-1]) if len(shown_cos) > 1 else None
-        return {"results": results, "top1": top1, "margin": margin, "qvec": qvec, "facets": facets, "query_source": source}
+        return {"results": results, "top1": top1, "margin": margin, "qvec": qvec, "facets": facets, "query_source": source,
+                "similar_to": similar_to}
 
     def _facets(self, idx: list[int]) -> dict:
         """Crop and state chips: labels among the nearest candidates, most frequent first ('Others' left out)."""
@@ -343,6 +354,12 @@ class Searcher:
             out["notice"] = ("Live meaning search is not available now. This question was prepared in advance: "
                              f"Param 2 turned it into numbers on {day}, so these are real meaning-search results.")
             out.update(notice_code="Prepared", notice_date=day)
+        elif m["query_source"] == "similar":
+            day = (self.query_cache.meta.get("created") or "")[:10]
+            out["similar_to"] = m["similar_to"]
+            out["notice"] = ("Live meaning search is not available now. Showing meaning-search results for the closest "
+                             f"prepared question: \"{m['similar_to']}\" (Param 2 turned it into numbers on {day}).")
+            out.update(notice_code="Similar", notice_date=day, notice_question=m["similar_to"])
         out.update(top1=round(m["top1"], 4), margin=None if m["margin"] is None else round(m["margin"], 4))
         out.update(self.decide_not_sure(m["top1"], m["margin"]))
         return out

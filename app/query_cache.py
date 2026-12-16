@@ -23,10 +23,54 @@ from typing import Optional
 
 import numpy as np
 
+from .agri_words import CROP_NAMES, GENERIC
 from .textutil import content_tokens, normalize
 
 META, QUESTIONS, VECTORS = "query_cache_meta.json", "query_cache_questions.jsonl", "query_cache_vectors.npy"
 _EDGE = re.compile(r"^[\s\"'“”‘’.,!?।॥:;-]+|[\s\"'“”‘’.,!?।॥:;-]+$")
+
+
+SOURCE_ORDER = {"prepared": 0, "eval": 1, "generated": 2, "heldout": 3}
+
+
+def _same_word(a: str, b: str) -> bool:
+    """Same word with a different ending? Rules only (no stemming model):
+    - English / romanised (Latin letters): equal, a plural ("tomato"/"tomatoes"), or a common beginning of
+      >= 5 letters covering >= 75% of the shorter word ("controlling"/"control"; "apply" is NOT "apple").
+    - Devanagari: equal, the shorter (>= 3 characters) is the start of the longer ("उसा"/"उसाला"), or a common
+      beginning of >= 4 characters covering >= 60% of the shorter word ("कांद्यावर"/"कांदा")."""
+    if a == b:
+        return True
+    short, long_ = sorted((a, b), key=len)
+    n = len(short)
+    k = 0
+    while k < n and a[k] == b[k]:
+        k += 1
+    if short.isascii() and long_.isascii():
+        return long_ in (short + "s", short + "es") or (k >= 5 and k >= 0.75 * n)
+    if n >= 3 and k == n:
+        return True
+    return k >= 4 and k >= 0.6 * n
+
+
+def crops_in(words: list[str]) -> frozenset:
+    """Crop labels named in a list of words (all words of a crop name must appear; endings may differ)."""
+    found = set()
+    for label, names in CROP_NAMES.items():
+        for name in names:
+            if all(any(_same_word(n, w) for w in words) for n in name):
+                found.add(label)
+                break
+    return frozenset(found)
+
+
+def split_words(q: str) -> tuple[frozenset, set]:
+    """(crops named, remaining non-generic words) of a question."""
+    words = content_tokens(q)
+    crops = crops_in(words)
+    crop_words = {n for label in crops for name in CROP_NAMES[label] for n in name}
+    rest = {w for w in words if w not in GENERIC and not any(_same_word(w, c) for c in crop_words)}
+    return crops, rest
 
 
 def key(q: str) -> str:
@@ -42,6 +86,7 @@ class QueryCache:
         self.rows, self.meta = rows, meta
         self.vectors = vectors.astype(np.float32)
         self.index = {r["key"]: i for i, r in enumerate(rows)}
+        self._split = [split_words(r["question"]) for r in rows]
 
     @classmethod
     def load(cls, d: Path, corpus_meta: Optional[dict]) -> Optional["QueryCache"]:
@@ -59,10 +104,42 @@ class QueryCache:
         i = self.index.get(key(q))
         return None if i is None else self.vectors[i]
 
+    def closest(self, q: str, lang: str, min_score: float = 0.5) -> Optional[tuple[dict, np.ndarray, float]]:
+        """The prepared question (same language, never an off-topic one) that best matches the typed one, by rules
+        only (no model):
+          1. the crop must agree: both name the same crop(s) from app/agri_words.py, or neither names one;
+          2. generic words ("control", "remedy", "नियंत्रण", "उपाय", "rog", ...) and crop words are set aside;
+          3. at least one remaining word (the problem: pest, disease, "variety", ...) must match; words match when
+             equal or when they share a long beginning ("कांद्यावर" ~ "कांदा");
+          4. score = mean of (share of typed problem words matched, share of prepared problem words matched).
+        Returns (row, vector, score) when score >= min_score, else None. The caller must show which question was used."""
+        t_crops, t_rest = split_words(q)
+        if not t_rest:
+            return None
+        best, best_i = (0.0, 0, -9), None
+        for i, r in enumerate(self.rows):
+            if r.get("lang") != lang or r.get("source") == "oos":
+                continue
+            c_crops, c_rest = self._split[i]
+            if c_crops != t_crops or not c_rest:
+                continue
+            m_t = sum(1 for t in t_rest if any(_same_word(t, c) for c in c_rest))
+            if not m_t:
+                continue
+            m_c = sum(1 for c in c_rest if any(_same_word(t, c) for t in t_rest))
+            score = (m_t / len(t_rest) + m_c / len(c_rest)) / 2
+            rank = (score, m_t, -SOURCE_ORDER.get(r.get("source"), 9))
+            if rank > best:
+                best, best_i = rank, i
+        if best_i is None or best[0] < min_score:
+            return None
+        return self.rows[best_i], self.vectors[best_i], best[0]
+
     def suggestions(self, lang: str, q: str = "", n: int = 8) -> list[str]:
         """Prepared questions to offer when a typed one is not prepared: same language, hand-written sources
         first, ranked by shared words with what was typed (plain word overlap, no model)."""
         words = set(content_tokens(q))                         # filler words ("काय", "आहे", "how") don't count
-        pool = [r for r in self.rows if r.get("lang") == lang and r.get("source") in ("prepared", "eval")]
-        scored = sorted(pool, key=lambda r: (-len(words & set(content_tokens(r["question"]))), r.get("source") != "prepared"))
+        pool = [r for r in self.rows if r.get("lang") == lang and r.get("source") in ("prepared", "eval", "generated")]
+        scored = sorted(pool, key=lambda r: (-sum(1 for w in words if any(_same_word(w, c) for c in content_tokens(r["question"]))),
+                                             SOURCE_ORDER.get(r.get("source"), 9)))
         return [r["question"] for r in scored[:n]]

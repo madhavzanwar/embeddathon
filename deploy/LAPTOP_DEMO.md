@@ -60,6 +60,6 @@ share it with judges.
 ## Good to know
 - Every search through the link makes one Param 2 call with your key, so anyone with the link uses your API budget.
   Share it only with judges.
-- After 17 Dec 2026 6 pm IST the API ends. The app keeps working: word search, 676 prepared questions and saved
+- After 17 Dec 2026 6 pm IST the API ends. The app keeps working: word search, 6,986 prepared questions (typed questions close to one of them borrow its vector, and the screen says which) and saved
   examples. It says so on screen.
 - To stop, press Ctrl+C in both terminals.

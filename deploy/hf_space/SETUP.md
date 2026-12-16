@@ -31,4 +31,4 @@ creates the Space once; nothing is pushed to any other repository from this proj
 - The container runs as user 1000. Our Dockerfile already makes `logs/` writable for it (without that, every
   search failed with error 500 in the local test).
 - After 17 Dec 6 pm IST the API ends: new typed questions can no longer be embedded. Prepared questions
-  (`data/query_cache_*`, about 676) still get a real meaning search; others get word search + suggestions.
+  (`data/query_cache_*`, about 7,000) still get a real meaning search; others get word search + suggestions.

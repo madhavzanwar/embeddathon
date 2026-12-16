@@ -76,7 +76,7 @@ def test_unprepared_question_gets_words_and_suggestions(setup, monkeypatch):
     CQ.main(["--standin", "--vec-dir", str(d)])
     S.query_cache = QueryCache.load(d, meta)
     monkeypatch.setattr(P.Embedder, "embed", ended)
-    r = S.search("a question nobody prepared about onion thrips", "en")
+    r = S.search("a question nobody prepared about thrips", "en")          # names no crop: nothing to borrow
     assert r["degraded"] and r["meaning"] == [] and r["words"]
     assert r["suggestions"] and "thrips in onion" in r["suggestions"][:3]   # word overlap first
 
@@ -136,3 +136,60 @@ def test_notice_codes_and_translations(setup, monkeypatch):
         line = js[js.index(f"  {lang}: {{"):]
         line = line[line.index("codes:{"): line.index("}}")]
         assert codes <= set(re.findall(r"(\w+):(?:d|\(\))=>", line)), lang
+
+
+# ---- closest prepared question (after the API ends; rules only)
+from app.query_cache import _same_word, split_words  # noqa: E402
+
+
+def small_cache(questions):
+    rows = [{"key": key(q), "question": q, "lang": lang, "source": src} for q, lang, src in questions]
+    return QueryCache(rows, np.eye(len(rows), 4, dtype=np.float32), {"created": "2026-12-16T00:00:00"})
+
+
+QS = [("कांदा पिकावर करपा रोग नियंत्रण कसे करावे", "mr", "generated"),
+      ("टोमॅटो पिकावर करपा रोग नियंत्रण कसे करावे", "mr", "generated"),
+      ("how to control thrips in onion", "en", "generated"),
+      ("PM Kisan installment status", "en", "prepared"),
+      ("आज क्रिकेट सामन्याचा स्कोअर काय आहे", "mr", "oos")]
+
+
+def test_word_rules():
+    assert _same_word("कांद्यावर", "कांदा") and _same_word("उसा", "उसाला") and _same_word("tomato", "tomatoes")
+    assert _same_word("controlling", "control")
+    assert not _same_word("apply", "apple")                       # English needs a long common start
+    assert split_words("कापसावरील गुलाबी बोंडअळी")[0] == frozenset({"Cotton (Kapas)"})
+    assert split_words("how to apply for pm kisan")[0] == frozenset()
+
+
+def test_closest_needs_the_same_crop_and_a_problem_word():
+    c = small_cache(QS)
+    assert c.closest("टोमॅटोवर करपा रोग आला आहे", "mr")[0]["question"].startswith("टोमॅटो")   # not the onion one
+    assert c.closest("my onion crop has thrips", "en")[0]["question"] == "how to control thrips in onion"
+    assert c.closest("onion storage tips", "en") is None              # same crop, no problem word in common
+    assert c.closest("कांदा उपाय सांगा", "mr") is None                 # only generic words besides the crop
+    assert c.closest("how to control thrips in onion", "hi") is None  # other language
+
+
+def test_closest_never_uses_off_topic_questions():
+    c = small_cache(QS)
+    assert c.closest("क्रिकेट सामन्याचा स्कोअर", "mr") is None
+
+
+def test_similar_question_is_used_and_named(setup, monkeypatch):
+    S, d, meta = setup
+    q = "how to control thrips in onion"
+    v = S.embedder.embed([q], kind="query")
+    S.query_cache = QueryCache([{"key": key(q), "question": q, "lang": "en", "source": "generated"}], v,
+                               {"created": "2026-12-16T10:00:00"})
+    monkeypatch.setattr(P.Embedder, "embed", ended)
+    r = S.search("my onion has thrips, what to do", "en")
+    assert r["query_source"] == "similar" and r["notice_code"] == "Similar" and r["notice_question"] == q
+    assert r["meaning"] and r["meaning"][0]["id"] == "c" and q in r["notice"]
+    r2 = S.search("my tomato has thrips", "en")                       # other crop: no borrowing
+    assert r2["degraded"] and r2["notice_code"] == "ApiEnded" and not r2["meaning"]
+
+
+def test_similar_notice_is_translated():
+    js = (ROOT / "app" / "static" / "app.js").read_text(encoding="utf-8")
+    assert js.count("Similar:(d,q)=>") == 2 and "tr(last.notice_date, last.notice_question)" in js

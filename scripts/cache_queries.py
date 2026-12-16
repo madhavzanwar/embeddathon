@@ -4,6 +4,7 @@ every call logged like any other) and save the vectors next to the corpus vector
 Sources, in this order (duplicates after app.query_cache.key are dropped):
   prepared  data/prepared_questions.jsonl   hand-written likely farmer questions (mr / hi / en, some romanised)
   eval      eval/questions_draft.jsonl, eval/questions_romanised_draft.jsonl
+  generated data/prepared_generated.jsonl      crop x problem templates (scripts/make_prepared.py)
   oos       eval/oos_questions.jsonl          off-topic questions (they must still get "not sure"; never suggested)
   heldout   data/heldout.jsonl               450 real KCC questions kept out of the corpus
 
@@ -27,6 +28,7 @@ from app.param2 import Embedder  # noqa: E402
 from app.query_cache import META, QUESTIONS, VECTORS, key  # noqa: E402
 
 SOURCES = [("prepared", "data/prepared_questions.jsonl"), ("eval", "eval/questions_draft.jsonl"),
+           ("generated", "data/prepared_generated.jsonl"),
            ("eval", "eval/questions_romanised_draft.jsonl"), ("oos", "eval/oos_questions.jsonl"),
            ("heldout", "data/heldout.jsonl")]
 
