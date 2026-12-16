@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 problems, notes = [], []
-PLACEHOLDERS = {"proxy-injected"}   # the cloud proxy replaces this header value with the real key; not a secret
+PLACEHOLDERS = {"proxy-injected", "your-key-here"}   # proxy placeholder (the cloud proxy replaces it) and the README example; not secrets
 
 
 def bad(m):
