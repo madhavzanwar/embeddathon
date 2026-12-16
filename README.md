@@ -11,11 +11,6 @@ A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to t
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
-## Multilingual Crop-Name Recognition
-As a farmer types a question (in English, Marathi, Hindi, or romanised Marathi/Hindi), the interface checks the input against the repository's fixed, rule-based crop glossary (sourced from `app/agri_words.py` and `app/static/labels.js`, draft developer labels). When a crop is matched—even inside a longer question such as `"yellow leaves in potato"`—a live panel below the question box shows the recognised crop in English, Marathi, and Hindi (for example, typing `potato`, `आलू`, or `batata` displays `English: Potato`, `मराठी: बटाटा`, `हिन्दी: आलू`).
-
-This is a deterministic glossary lookup, not machine translation and not an AI model call: the farmer's original question is kept unchanged when submitted to search, and no expert verification of draft regional labels is claimed.
-
 ## Every model call this product makes (TODO: fill counts at the end from `scripts/gen_readme_calls.py`)
 Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-ranker, language-detection model or other embedding model is used. All calls go through one file, `app/param2.py`, and each attempt is logged (never the key; only counts, lengths, latency, status).
 
@@ -66,19 +61,6 @@ Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samp
 
 ## Limits and safety
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.
-
-## Future Roadmap
-
-### Future Roadmap: Voice-Assisted Agricultural Search
-**Not implemented in the current competition submission.** As a post-competition accessibility enhancement, a future version of Kisan Sawal could allow farmers to interact using spoken language instead of having to type every agricultural question. Potential future capabilities include:
-
-1. **Spoken agricultural questions** — letting farmers describe crop issues aloud.
-2. **Regional language speech support** — allowing farmers to speak in their preferred regional language.
-3. **Spoken responses explaining search results** — reading out past KCC answers and safety reminders for low-literacy users.
-4. **Hands-free / low-typing assistance** — helping users who have difficulty typing on small mobile keyboards.
-5. **Simple spoken navigation** — guiding users through Ask, Results, and helpline actions by voice.
-
-**Competition compliance notice:** The current BharatGen Embeddathon 2026 competition rules explicitly prohibit voice input, browser speech recognition (`SpeechRecognition` / `webkitSpeechRecognition`), text-to-speech / speech synthesis, translation APIs, other AI models, and hidden model calls, and `scripts/check_submission.py` enforces this restriction. Accordingly, **no voice, microphone, speech-recognition, or text-to-speech functionality is implemented in the current build**; the application remains strictly text-based with Param 2 Embedding as the sole AI model. Any future voice assistant is strictly out of scope for the current submission and would require explicit organiser approval before implementation.
 
 ## Cost
 ₹0 to the team. The Param 2 API is provided by the organisers: about 393 API credits used by 16 Dec (292 for the current 45,000-record index), counted from our call log and matching the portal. Hosting: the owner's laptop with a free Cloudflare quick tunnel (`deploy/LAPTOP_DEMO.md`); Hugging Face Docker Spaces now need a paid plan, so they are not used. Each live search makes 1 Param 2 call of about 15–30 tokens.
