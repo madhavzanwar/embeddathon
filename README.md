@@ -11,6 +11,13 @@ A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to t
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
+## Multilingual Crop Names Across Indian Languages
+![Illustration of onion names across multiple Indian languages and scripts](docs/assets/multilingual-onion-names.webp)
+
+Farmers may refer to the same crop using different regional names and scripts. For example, onion may be written as 'pyaaz', 'onions', 'प्याज़' or 'कांदा'. This illustration highlights the importance of understanding regional crop terminology when designing a multilingual agricultural search experience.
+
+*Note: The image above is an illustrative reference supplied by the project owner showing regional names for onion across multiple Indian languages and scripts (including English `Onions`, Hindi `प्याज़`, Tamil `வெங்காயம்`, Marathi `कांदा`, Gujarati `ડુંગળી`, Bengali `পেঁয়াজ`, Urdu `پیاز`, and other regional forms). It does not represent a screenshot of the current application: Kisan Sawal currently offers a manual Marathi, Hindi, or English interface selector and does **not** perform automatic translation, model-based language detection, or guaranteed synonym expansion across every language and script shown.*
+
 ## Every model call this product makes (TODO: fill counts at the end from `scripts/gen_readme_calls.py`)
 Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-ranker, language-detection model or other embedding model is used. All calls go through one file, `app/param2.py`, and each attempt is logged (never the key; only counts, lengths, latency, status).
 
@@ -61,6 +68,19 @@ Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samp
 
 ## Limits and safety
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.
+
+## Future Roadmap
+
+### Future Roadmap: Voice-Assisted Agricultural Search
+**Not implemented in the current competition submission.** As a post-competition accessibility enhancement, a future version of Kisan Sawal could allow farmers to interact using spoken language instead of having to type every agricultural question. Potential future capabilities include:
+
+1. **Spoken agricultural questions** — letting farmers describe crop issues aloud.
+2. **Regional language speech support** — allowing farmers to speak in their preferred regional language.
+3. **Spoken responses explaining search results** — reading out past KCC answers and safety reminders for low-literacy users.
+4. **Hands-free / low-typing assistance** — helping users who have difficulty typing on small mobile keyboards.
+5. **Simple spoken navigation** — guiding users through Ask, Results, and helpline actions by voice.
+
+**Competition compliance notice:** The current BharatGen Embeddathon 2026 competition rules explicitly prohibit voice input, browser speech recognition (`SpeechRecognition` / `webkitSpeechRecognition`), text-to-speech / speech synthesis, translation APIs, other AI models, and hidden model calls, and `scripts/check_submission.py` enforces this restriction. Accordingly, **no voice, microphone, speech-recognition, or text-to-speech functionality is implemented in the current build**; the application remains strictly text-based with Param 2 Embedding as the sole AI model. Any future voice assistant is strictly out of scope for the current submission and would require explicit organiser approval before implementation.
 
 ## Cost
 ₹0 to the team. The Param 2 API is provided by the organisers: about 393 API credits used by 16 Dec (292 for the current 45,000-record index), counted from our call log and matching the portal. Hosting: the owner's laptop with a free Cloudflare quick tunnel (`deploy/LAPTOP_DEMO.md`); Hugging Face Docker Spaces now need a paid plan, so they are not used. Each live search makes 1 Param 2 call of about 15–30 tokens.
