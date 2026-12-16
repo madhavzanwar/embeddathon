@@ -1,13 +1,14 @@
-"""Before embedding everything: which text should represent a record, "crop: question" (embed_text) or the
-question alone (embed_text_q)? Measured on a sample, decided by a fixed rule written down BEFORE seeing results.
+"""Before embedding everything: which text should represent a record: "crop: question" (embed_text), the
+question alone (embed_text_q), or "crop: question" + the answer (embed_text_qa, added 16 Dec: KCC questions are
+mostly typed in English while answers are in the farmer's language)? Measured on a sample, decided by a fixed rule written down BEFORE seeing results.
 
 Sample (seed 7): for every draft question (84), up to 15 corpus records that match it (crop + expected word),
 plus random other records, 2,000 in total. Both fields are embedded (2 x 2,000 document texts); the 100 queries
 (84 draft + 16 out-of-scope) are embedded once and reused for both.
 Metrics per field: meaning hit@3 on the 84 draft questions (overall and per script), and the gap between the
 median top-1 score of answered draft questions and of out-of-scope questions (bigger gap = easier "not sure").
-Rule: the field with more hits@3 wins if it leads by >= 3 questions (about 4%); otherwise keep embed_text (current
-default; it carries the crop label, which helps the many questions that do not name the crop).
+Rule (fixed before the 16 Dec run): the field with the most hits@3 wins if it leads embed_text (the current
+default) by >= 3 questions (about 4%); otherwise keep embed_text. Ties between challengers: fewer API tokens wins.
 LIMIT: a 2,000-record sample is easier than the full 45,000 corpus; only the DIFFERENCE between fields is used.
 
 Usage: python scripts/compare_fields.py            (Param 2 -> reports/field_choice.json + .md)
@@ -28,7 +29,7 @@ from app.param2 import Embedder  # noqa: E402
 from app.search import Searcher, load_corpus  # noqa: E402
 from scripts.evalcore import script_of_query, weak_match  # noqa: E402
 
-FIELDS = ("embed_text", "embed_text_q")
+FIELDS = ("embed_text", "embed_text_q", "embed_text_qa")
 MIN_LEAD = 3
 
 
@@ -46,12 +47,12 @@ def build_sample(corpus, questions, n=2000, per_q=15, seed=7):
 
 
 def decide(hits: dict) -> tuple[str, str]:
-    a, b = hits["embed_text"], hits["embed_text_q"]
-    if b - a >= MIN_LEAD:
-        return "embed_text_q", f"question-only leads by {b - a} hits (>= {MIN_LEAD})"
-    if a - b >= MIN_LEAD:
-        return "embed_text", f"crop: question leads by {a - b} hits (>= {MIN_LEAD})"
-    return "embed_text", f"difference {b - a:+d} hits is below {MIN_LEAD}: keep the default"
+    base = hits["embed_text"]
+    best = max((f for f in FIELDS if f != "embed_text"), key=lambda f: (hits.get(f, -1), -FIELDS.index(f)))
+    lead = hits.get(best, -1) - base
+    if lead >= MIN_LEAD:
+        return best, f"`{best}` leads `embed_text` by {lead} hits (>= {MIN_LEAD})"
+    return "embed_text", f"best challenger `{best}` leads by {lead:+d} hits, below {MIN_LEAD}: keep the default"
 
 
 def main(argv=None) -> int:

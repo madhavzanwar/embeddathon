@@ -16,3 +16,4 @@ reports/standin/
 # temporary embedding chunks (resume state) and stand-in-only reports
 data/partial/
 reports/standin/
+data/qa/

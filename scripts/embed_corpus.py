@@ -1,7 +1,7 @@
 """Embed corpus records ONCE and save vectors. Resumable; never loses more than one batch.
 
 Usage:
-  python scripts/embed_corpus.py [--backend param2|hash_standin] [--batch 32] [--field embed_text|embed_text_q]
+  python scripts/embed_corpus.py [--backend param2|hash_standin] [--batch 32] [--field embed_text|embed_text_q|embed_text_qa]
                                  [--limit N] [--max-minutes M] [--out DIR] [--corpus FILE]
 Real vectors go to data/ ; stand-in vectors go to data/standin/ (gitignored). All calls go through app/param2.py (logged).
 
@@ -25,7 +25,8 @@ sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder  # noqa: E402
 from app.search import corpus_fingerprint, load_corpus, save_vectors  # noqa: E402
 
-FIELD_DESC = {"embed_text": "crop: question", "embed_text_q": "question only"}
+FIELD_DESC = {"embed_text": "crop: question", "embed_text_q": "question only",
+              "embed_text_qa": "crop: question + answer (first 600 chars)"}
 
 
 def main(argv=None) -> int:

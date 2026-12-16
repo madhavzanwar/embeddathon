@@ -28,9 +28,21 @@ ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ("id", "question", "answer", "answer_display", "crop", "district", "state", "date", "answer_lang")
 
 
+QA_ANSWER_CHARS = 600   # answer text cap in the "crop: question + answer" field (keeps API cost bounded)
+
+
+def qa_text(r: dict) -> str:
+    """Derived field embed_text_qa: "crop: question" plus the answer as shown (farmer's language). Rule, no model."""
+    return f'{r["embed_text"]}\n{(r.get("answer_display") or r["answer"])[:QA_ANSWER_CHARS]}'
+
+
 def load_corpus(path: Path) -> list[dict]:
     with open(path, encoding="utf-8") as f:
-        return [json.loads(l) for l in f if l.strip()]
+        recs = [json.loads(l) for l in f if l.strip()]
+    for r in recs:
+        if "embed_text" in r and "embed_text_qa" not in r:
+            r["embed_text_qa"] = qa_text(r)
+    return recs
 
 
 def corpus_fingerprint(records: list[dict], field: str) -> str:

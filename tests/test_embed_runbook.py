@@ -132,7 +132,10 @@ from scripts.compare_fields import decide
 @pytest.mark.parametrize("hits,winner", [({"embed_text": 40, "embed_text_q": 43}, "embed_text_q"),
                                          ({"embed_text": 40, "embed_text_q": 42}, "embed_text"),
                                          ({"embed_text": 45, "embed_text_q": 40}, "embed_text"),
-                                         ({"embed_text": 40, "embed_text_q": 40}, "embed_text")])
+                                         ({"embed_text": 40, "embed_text_q": 40}, "embed_text"),
+                                         ({"embed_text": 40, "embed_text_q": 41, "embed_text_qa": 50}, "embed_text_qa"),
+                                         ({"embed_text": 40, "embed_text_q": 44, "embed_text_qa": 44}, "embed_text_q"),
+                                         ({"embed_text": 40, "embed_text_q": 30, "embed_text_qa": 42}, "embed_text")])
 def test_field_rule(hits, winner):
     assert decide(hits)[0] == winner
 

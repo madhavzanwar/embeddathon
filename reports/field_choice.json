@@ -1,0 +1,97 @@
+{
+ "backend": "param2",
+ "standin": false,
+ "sample_records": 2000,
+ "rule": "lead >= 3 hits",
+ "winner": "embed_text_qa",
+ "why": "`embed_text_qa` leads `embed_text` by 9 hits (>= 3)",
+ "fields": {
+  "embed_text": {
+   "hits_at_3": 56,
+   "n_questions": 84,
+   "per_script": {
+    "mr/devanagari": [
+     10,
+     17
+    ],
+    "hi/devanagari": [
+     15,
+     17
+    ],
+    "en/english": [
+     16,
+     16
+    ],
+    "mr/romanised": [
+     6,
+     17
+    ],
+    "hi/romanised": [
+     9,
+     17
+    ]
+   },
+   "median_top1_answered": 0.8556,
+   "median_top1_oos": 0.5807,
+   "in_vs_oos_gap": 0.2749
+  },
+  "embed_text_q": {
+   "hits_at_3": 53,
+   "n_questions": 84,
+   "per_script": {
+    "mr/devanagari": [
+     9,
+     17
+    ],
+    "hi/devanagari": [
+     15,
+     17
+    ],
+    "en/english": [
+     16,
+     16
+    ],
+    "mr/romanised": [
+     4,
+     17
+    ],
+    "hi/romanised": [
+     9,
+     17
+    ]
+   },
+   "median_top1_answered": 0.8704,
+   "median_top1_oos": 0.603,
+   "in_vs_oos_gap": 0.2673
+  },
+  "embed_text_qa": {
+   "hits_at_3": 65,
+   "n_questions": 84,
+   "per_script": {
+    "mr/devanagari": [
+     16,
+     17
+    ],
+    "hi/devanagari": [
+     16,
+     17
+    ],
+    "en/english": [
+     15,
+     16
+    ],
+    "mr/romanised": [
+     7,
+     17
+    ],
+    "hi/romanised": [
+     11,
+     17
+    ]
+   },
+   "median_top1_answered": 0.8239,
+   "median_top1_oos": 0.5441,
+   "in_vs_oos_gap": 0.2798
+  }
+ }
+}
