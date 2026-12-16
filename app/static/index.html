@@ -12,14 +12,14 @@
 <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 <main>
   <section id="ask" class="screen">
-    <header class="band">
-      <div class="brand"><svg class="logo" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false"><rect x="3" y="5" width="42" height="32" rx="11" fill="#2A5B34"/>
-  <path d="M12 34 L10 44 L22 35 Z" fill="#2A5B34"/>
-  <path d="M24 31 V19" stroke="#EBF0DC" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <path d="M24 23.5 C17.5 23.5 14 19.5 14 14.5 C20.5 14.5 24 18 24 23.5 Z" fill="#EBF0DC"/>
-  <path d="M24 20 C24 14.5 27.5 11 34 11 C34 16.5 30.5 20 24 20 Z" fill="#FFFFFF"/></svg><h1 id="t-title" tabindex="-1"></h1></div>
+    <header class="hero">
+      <div class="brand"><svg class="logo" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false"><rect x="3" y="5" width="42" height="32" rx="11" fill="#FFFFFF"/>
+  <path d="M12 34 L10 44 L22 35 Z" fill="#FFFFFF"/>
+  <path d="M24 31 V19" stroke="#1F4D2A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path d="M24 23.5 C17.5 23.5 14 19.5 14 14.5 C20.5 14.5 24 18 24 23.5 Z" fill="#1F4D2A"/>
+  <path d="M24 20 C24 14.5 27.5 11 34 11 C34 16.5 30.5 20 24 20 Z" fill="#2F6E3D"/></svg><h1 id="t-title" tabindex="-1"></h1></div>
       <p id="t-sub" class="sub"></p>
-      <div id="langs" class="chips langs"></div>
+      <div id="langs"></div>
     </header>
     <div class="search-card">
       <label for="q" id="t-label"></label>
@@ -28,11 +28,11 @@
     </div>
     <p id="t-ex" class="ex-label"></p>
     <div id="examples" class="examples"></div>
-    <p id="t-note" class="warn"></p>
+    <p id="t-note"></p>
   </section>
 
   <section id="results" class="screen" hidden>
-    <div class="topbar"><button id="back1" class="link back"></button></div>
+    <div class="topbar"><button id="back1" class="link back"></button><span id="rq" class="rq"></span></div>
     <div id="notice" class="banner amber" hidden></div>
     <div id="sugg1" class="examples" hidden></div>
     <div class="tabs" role="tablist">
@@ -43,7 +43,7 @@
     <p id="diff" class="sub"></p>
     <div id="loading" class="loading" hidden></div>
     <div id="cards" role="tabpanel"></div>
-    <p id="t-warn" class="warn"></p>
+    <p id="t-warn"></p>
   </section>
 
   <section id="notsure" class="screen" hidden>

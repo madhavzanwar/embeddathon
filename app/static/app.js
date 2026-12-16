@@ -1,4 +1,5 @@
 // UI strings in Marathi / Hindi / English. DRAFT translations by the developer: owner to review before submission.
+// more / less / mon (month names) added 16 Dec for the card date column: also drafts.
 const T = {
   mr: {title:"किसान सवाल", sub:"कृषी कॉल सेंटरने इतर शेतकऱ्यांना दिलेली खरी जुनी उत्तरे पहा.", label:"तुमची अडचण लिहा", go:"उत्तरे शोधा",
        ex:"उदाहरणे:", note:"ही जुनी उत्तरे आहेत. फवारणीपूर्वी कृषी विज्ञान केंद्राकडून किंवा 1800-180-1551 वर फोन करून खात्री करा.",
@@ -6,6 +7,7 @@ const T = {
        nsText:"या प्रश्नाचे जवळचे उत्तर सापडले नाही. चुकीचा सल्ला देण्यापेक्षा कृषी कॉल सेंटरला फोन करा.", call:"1800-180-1551 वर फोन करा",
        diff:n=>n?`अर्थावरून सापडलेली ${n} उत्तरे शब्द शोधात आली नाहीत.`:"", nores:"काही सापडले नाही.", loading:"शोधत आहे…",
        lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} जुन्या कॉलमध्ये असाच सल्ला${y}`, dose:"मात्रा दिली आहे: लेबलवर तपासा", weakTitle:"हे तुमच्या अडचणीचे नेमके उत्तर असेलच असे नाही", weakText:"मिळतीजुळती जुनी उत्तरे खाली आहेत, पण खात्री कमी आहे. पीक निवडा किंवा फोन करा.", pickCrop:"पीक:", pickState:"राज्य:", all:"सर्व", ansLang:"उत्तराची भाषा", sugg:"थेट अर्थ-शोध आता बंद आहे. हे तयार प्रश्न अजूनही अर्थावरून शोधता येतात:",
+       more:"पूर्ण उत्तर वाचा", less:"कमी दाखवा", mon:["जाने","फेब्रु","मार्च","एप्रि","मे","जून","जुलै","ऑग","सप्टें","ऑक्टो","नोव्हें","डिसें"],
        codes:{Prepared:d=>`थेट अर्थ-शोध आता उपलब्ध नाही. हा प्रश्न आधीच तयार ठेवला होता: Param 2 ने तो ${d} रोजी संख्यांमध्ये बदलला, म्हणून हे खरे अर्थ-शोध निकाल आहेत.`, ApiEnded:()=>"थेट अर्थ-शोध संपला आहे (17 डिसेंबर 2026). तयार प्रश्न अजून चालतात; इतर प्रश्नांसाठी शब्द-शोध.", ApiUnavailable:()=>"अर्थावरून शोध आत्ता उपलब्ध नाही. शब्द-शोध चालू आहे.", RateLimited:()=>"खूप विनंत्या आल्या. थोडे थांबून पुन्हा प्रयत्न करा.", NotConfigured:()=>"अर्थावरून शोध अजून सुरू केलेला नाही.", Saved:d=>`थेट शोध उपलब्ध नाही. हा ${d} रोजी जतन केलेला खरा निकाल आहे.`}},
   hi: {title:"किसान सवाल", sub:"किसान कॉल सेंटर ने दूसरे किसानों को दिए असली पुराने जवाब देखें.", label:"अपनी समस्या लिखें", go:"जवाब खोजें",
        ex:"उदाहरण:", note:"ये पुराने जवाब हैं. छिड़काव से पहले कृषि विज्ञान केंद्र से या 1800-180-1551 पर फोन करके पक्का करें.",
@@ -13,6 +15,7 @@ const T = {
        nsText:"इस सवाल का नज़दीकी जवाब नहीं मिला. गलत सलाह देने से बेहतर है कि कॉल सेंटर को फोन करें.", call:"1800-180-1551 पर फोन करें",
        diff:n=>n?`मतलब से मिले ${n} जवाब शब्द खोज में नहीं आए.`:"", nores:"कुछ नहीं मिला.", loading:"खोज रहे हैं…",
        lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`${n} पुराने कॉल में ऐसी ही सलाह${y}`, dose:"मात्रा दी है: लेबल पर जांचें", weakTitle:"हो सकता है यह आपकी समस्या का सही जवाब न हो", weakText:"मिलते-जुलते पुराने जवाब नीचे हैं, पर भरोसा कम है. फसल चुनें या फोन करें.", pickCrop:"फसल:", pickState:"राज्य:", all:"सभी", ansLang:"जवाब की भाषा", sugg:"सीधी मतलब-खोज अभी बंद है. ये तैयार सवाल अब भी मतलब से खोजे जा सकते हैं:",
+       more:"पूरा जवाब पढ़ें", less:"कम दिखाएँ", mon:["जन","फ़र","मार्च","अप्रै","मई","जून","जुल","अग","सित","अक्टू","नव","दिस"],
        codes:{Prepared:d=>`सीधी मतलब-खोज अभी उपलब्ध नहीं है. यह सवाल पहले से तैयार था: Param 2 ने इसे ${d} को संख्याओं में बदला, इसलिए ये असली मतलब-खोज नतीजे हैं.`, ApiEnded:()=>"सीधी मतलब-खोज बंद हो चुकी है (17 दिसंबर 2026). तैयार सवाल अब भी चलते हैं; बाकी सवालों के लिए शब्द-खोज.", ApiUnavailable:()=>"मतलब से खोज अभी उपलब्ध नहीं है. शब्द-खोज चल रही है.", RateLimited:()=>"बहुत ज़्यादा अनुरोध आए. थोड़ा रुककर फिर कोशिश करें.", NotConfigured:()=>"मतलब से खोज अभी शुरू नहीं की गई है.", Saved:d=>`सीधी खोज उपलब्ध नहीं है. यह ${d} को सहेजा गया असली नतीजा है.`}},
   en: {title:"Kisan Sawal", sub:"See real past answers the Kisan Call Centre gave other farmers with the same problem.", label:"Write your problem", go:"Find answers",
        ex:"Examples:", note:"These are old answers. Before spraying, confirm with your Krishi Vigyan Kendra or call 1800-180-1551.",
@@ -20,6 +23,7 @@ const T = {
        nsText:"We did not find a close answer to this. A wrong tip can harm your crop, so please call the Kisan Call Centre.", call:"Call 1800-180-1551",
        diff:n=>n?`${n} answer(s) found by meaning were missed by word search.`:"", nores:"Nothing found.", loading:"Searching…",
        lang:{mr:"मराठी",hi:"हिन्दी",en:"English"}, same:(n,y)=>`Same advice in ${n} past calls${y}`, dose:"Has a dose: check the product label", weakTitle:"These may not match your problem", weakText:"Similar past answers are below, but we are less sure. Pick your crop, or call.", pickCrop:"Crop:", pickState:"State:", all:"All", ansLang:"Answer language", sugg:"Live meaning search is closed now. These prepared questions still get a meaning search:",
+       more:"Read full answer", less:"Show less", mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
        codes:{}},
 };
 const EXAMPLES = {
@@ -41,6 +45,7 @@ function focusTo(el) {
 const ICON = {
   back: '<path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   phone: '<path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.12.37 2.33.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/>',
+  down: '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   alert: '<path d="M12 3.5 2.5 20h19L12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 };
 // Keep the helpline number on one line in running text (same text, only a no-wrap span around the number).
@@ -71,31 +76,55 @@ function paint() {
 }
 
 function card(r, t) {
-  const d = document.createElement("div"); d.className = "card";
-  const a = document.createElement("p"); a.className = "ans"; a.textContent = r.answer_display || r.answer;
+  const d = document.createElement("article"); d.className = "card";
+  // date column: year large, day and month under it (old advice can be outdated or banned, so the age comes first)
+  const [yy, mm, dd] = (r.date || "").split("-"), w = document.createElement("div"); w.className = "when";
+  const wl = document.createElement("span"); wl.className = "sr-only"; wl.textContent = `${t.date}: `;
+  const wy = document.createElement("b"); wy.textContent = yy || "?";
+  const wd = document.createElement("span"); wd.textContent = mm ? `${dd ? +dd + " " : ""}${t.mon[+mm - 1] || mm}` : "";
+  w.append(wl, wy, wd);
+  const body = document.createElement("div"); body.className = "body";
+  const a = document.createElement("p"); a.className = "ans clamp"; a.textContent = r.answer_display || r.answer;
   if (r.answer_lang) a.lang = r.answer_lang;
-  const q = document.createElement("p"); q.className = "asked";
+  const more = document.createElement("button"); more.className = "more"; more.hidden = true; more.setAttribute("aria-expanded", "false");
+  const q = document.createElement("p"); q.className = "asked clamp";
   const ql = document.createElement("b"); ql.textContent = `${t.asked}:`; q.append(ql, ` ${r.question}`);
+  more.onclick = () => { const open = more.getAttribute("aria-expanded") !== "true";
+    a.classList.toggle("clamp", !open); q.classList.toggle("clamp", !open); more.setAttribute("aria-expanded", open);
+    withIcon(more, "down", open ? t.less : t.more); };
+  withIcon(more, "down", t.more);
   const m = document.createElement("p"); m.className = "meta";
   const b = document.createElement("span"); b.className = "badge" + (r.same_lang ? "" : " other");
-  b.textContent = `${t.ansLang}: ${T[lang].lang[r.answer_lang] || r.answer_lang}`;
-  const mt = document.createElement("span"); mt.className = "where";
-  const md = document.createElement("span"); md.className = "when"; md.textContent = `${t.date}: ${r.date}`;
-  const place = document.createElement("span"); place.lang = "en"; place.textContent = `${r.crop} · ${r.district}, ${r.state}`;
-  mt.append(place, " · ", md); m.append(b, mt);
-  d.append(a, q, m);
-  if (r.has_dose) { const w = document.createElement("p"); w.className = "dose"; withIcon(w, "alert", t.dose); d.append(w); }
+  const bl = document.createElement("span"); bl.className = "sr-only"; bl.textContent = `${t.ansLang}: `;
+  b.append(bl, T[lang].lang[r.answer_lang] || r.answer_lang); b.title = `${t.ansLang}: ${T[lang].lang[r.answer_lang] || r.answer_lang}`;
+  const place = document.createElement("span");
+  const dist = document.createElement("span"); dist.lang = "en"; dist.textContent = r.district;
+  place.append(`${labelFor("crop", r.crop, lang)} · `, dist, `, ${labelFor("state", r.state, lang)}`);
+  m.append(b, place);
+  body.append(a, more, q, m);
+  if (r.has_dose) { const x = document.createElement("p"); x.className = "dose"; withIcon(x, "alert", t.dose); body.append(x); }
   if (r.group_size > 1) {
     const y = r.group_years.length ? ` (${r.group_years[0] === r.group_years[1] ? r.group_years[0] : r.group_years.join("–")})` : "";
     const g = document.createElement("details"); g.className = "group";
-    const s = document.createElement("summary"); s.textContent = t.same(r.group_size, y); g.append(s);
+    const s2 = document.createElement("summary"); s2.textContent = t.same(r.group_size, y); g.append(s2);
     r.members.forEach(x => { const p = document.createElement("p"); p.className = "member";
-      const w = document.createElement("span"); w.className = "where"; w.lang = "en"; w.textContent = ` — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`;
-      p.append(x.answer_display || x.answer, w); g.append(p); });
-    d.append(g);
+      const wh = document.createElement("span"); wh.className = "where"; wh.lang = "en"; wh.textContent = ` — ${x.district || ""}, ${x.state || ""} · ${x.date || ""}`;
+      p.append(x.answer_display || x.answer, wh); g.append(p); });
+    body.append(g);
   }
+  d.append(w, body);
   return d;
 }
+
+// show "read full answer" only where text is really cut off (depends on screen width and font)
+function fitMore() {
+  document.querySelectorAll("#cards .card").forEach(c => {
+    const a = c.querySelector(".ans"), q = c.querySelector(".asked"), more = c.querySelector(".more");
+    if (more.getAttribute("aria-expanded") === "true") return;
+    more.hidden = !(a.scrollHeight > a.clientHeight + 2 || q.scrollHeight > q.clientHeight + 2);
+  });
+}
+window.addEventListener("resize", () => { if (!$("results").hidden) fitMore(); });
 
 function renderCards() {
   const t = T[lang], list = view === "m" ? last.meaning : last.words;
@@ -105,6 +134,7 @@ function renderCards() {
   const box = $("cards"); box.replaceChildren();
   if (!list.length) { const p = document.createElement("p"); p.textContent = t.nores; box.append(p); }
   list.forEach(r => box.append(card(r, t)));
+  fitMore();
   const wordIds = new Set(last.words.map(r => r.id));
   $("diff").textContent = view === "m" ? t.diff(last.meaning.filter(r => !wordIds.has(r.id)).length) : "";
 }
@@ -157,7 +187,7 @@ function busy(on) {
   if (on) {
     const p = document.createElement("p"); p.className = "loading-text"; p.textContent = t.loading;
     const sk = () => { const d = document.createElement("div"); d.className = "card skel"; d.setAttribute("aria-hidden", "true");
-      d.innerHTML = '<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>'; return d; };
+      d.innerHTML = '<div class="bars"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></div>'; return d; };
     l.replaceChildren(p, sk(), sk()); focusTo(p);
     $("status").textContent = t.loading;
   }
@@ -167,6 +197,7 @@ async function ask(fresh = true) {
   const q = $("q").value.trim(); if (!q) return;
   if (fresh) filt = {crop:null, state:null};            // a new question starts without filters
   const my = ++seq;                                     // only the newest request may paint
+  $("rq").textContent = q; $("rq").lang = lang;
   show("results"); busy(true);
   let r;
   try {
