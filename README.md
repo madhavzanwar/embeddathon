@@ -63,7 +63,7 @@ Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samp
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.
 
 ## Cost
-₹0 to the team. The Param 2 API is provided by the organisers: about 393 API credits used by 16 Dec (292 for the current 45,000-record index), counted from our call log and matching the portal. Hosting: Hugging Face Spaces free tier (TODO: confirm once the Space is live). Each live search makes 1 Param 2 call of about 15–30 tokens.
+₹0 to the team. The Param 2 API is provided by the organisers: about 393 API credits used by 16 Dec (292 for the current 45,000-record index), counted from our call log and matching the portal. Hosting: the owner's laptop with a free Cloudflare quick tunnel (`deploy/LAPTOP_DEMO.md`); Hugging Face Docker Spaces now need a paid plan, so they are not used. Each live search makes 1 Param 2 call of about 15–30 tokens.
 
 ## Run it yourself
 Everything the app needs (cleaned records, Param 2 vectors, prepared questions) is in this repository.
@@ -76,7 +76,7 @@ SUBMISSION_MODE=1 uvicorn app.main:app --port 8000
 ```
 Open http://localhost:8000 (search) and http://localhost:8000/board (officer board). The key is read only from the
 environment variable; never put it in a file in this repository. Without a key, or after 17 Dec 2026 6 pm IST, the
-app still runs: word search, prepared questions and saved examples. Online demo: see `deploy/hf_space/SETUP.md`.
+app still runs: word search, prepared questions and saved examples. Public demo link from a laptop: see `deploy/LAPTOP_DEMO.md`.
 
 Development only (stand-in, NOT Param 2; shows a red banner, refused when `SUBMISSION_MODE=1`):
 `EMBED_BACKEND=hash_standin python scripts/embed_corpus.py`, then

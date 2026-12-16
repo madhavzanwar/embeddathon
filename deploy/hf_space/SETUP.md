@@ -1,3 +1,5 @@
+> **Not used (16 Dec 2026):** Hugging Face refused to create the Space: "hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription". The owner chose not to pay. The demo runs from a laptop instead: see `../LAPTOP_DEMO.md`. Kept for reference.
+
 # Live demo on Hugging Face Spaces (free CPU tier)
 
 Why this host (measured 15 Dec): the server needs about 490–800 MB RAM depending on vector length;
