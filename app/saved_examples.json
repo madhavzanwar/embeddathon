@@ -5,7 +5,7 @@
    "query": "कापसावरील गुलाबी बोंडअळी नियंत्रण कसे करावे",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:12+00:00",
+   "saved_on": "2026-12-16T10:07:32+00:00",
    "response": {
     "query": "कापसावरील गुलाबी बोंडअळी नियंत्रण कसे करावे",
     "lang": "mr",
@@ -143,10 +143,10 @@
       "members": []
      }
     ],
-    "not_sure": true,
+    "not_sure": false,
     "degraded": false,
     "notice": null,
-    "tier": "none",
+    "tier": "weak",
     "facets": {
      "crop": [
       {
@@ -189,14 +189,14 @@
     "top1": 0.8296,
     "margin": -0.0073,
     "calibrated": true,
-    "reason": "top1 0.830 below cut-off"
+    "reason": "top1 0.830 < 0.969"
    }
   },
   {
    "query": "सोयाबीन पिकावर पाने खाणारी अळी आली आहे उपाय सांगा",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:13+00:00",
+   "saved_on": "2026-12-16T10:07:32+00:00",
    "response": {
     "query": "सोयाबीन पिकावर पाने खाणारी अळी आली आहे उपाय सांगा",
     "lang": "mr",
@@ -342,10 +342,10 @@
       ]
      }
     ],
-    "not_sure": true,
+    "not_sure": false,
     "degraded": false,
     "notice": null,
-    "tier": "none",
+    "tier": "weak",
     "facets": {
      "crop": [
       {
@@ -384,14 +384,14 @@
     "top1": 0.8785,
     "margin": 0.0084,
     "calibrated": true,
-    "reason": "top1 0.878 below cut-off"
+    "reason": "top1 0.878 < 0.969"
    }
   },
   {
    "query": "कपास में गुलाबी सुंडी का नियंत्रण कैसे करें",
    "lang": "hi",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:14+00:00",
+   "saved_on": "2026-12-16T10:07:33+00:00",
    "response": {
     "query": "कपास में गुलाबी सुंडी का नियंत्रण कैसे करें",
     "lang": "hi",
@@ -513,10 +513,10 @@
       "members": []
      }
     ],
-    "not_sure": true,
+    "not_sure": false,
     "degraded": false,
     "notice": null,
-    "tier": "none",
+    "tier": "weak",
     "facets": {
      "crop": [
       {
@@ -555,14 +555,14 @@
     "top1": 0.8996,
     "margin": 0.0416,
     "calibrated": true,
-    "reason": "top1 0.900 below cut-off"
+    "reason": "top1 0.900 < 0.969"
    }
   },
   {
    "query": "धान की फसल में पत्तियां पीली पड़ रही हैं क्या डालें",
    "lang": "hi",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:14+00:00",
+   "saved_on": "2026-12-16T10:07:33+00:00",
    "response": {
     "query": "धान की फसल में पत्तियां पीली पड़ रही हैं क्या डालें",
     "lang": "hi",
@@ -684,10 +684,10 @@
       "members": []
      }
     ],
-    "not_sure": true,
+    "not_sure": false,
     "degraded": false,
     "notice": null,
-    "tier": "none",
+    "tier": "weak",
     "facets": {
      "crop": [
       {
@@ -734,14 +734,14 @@
     "top1": 0.8307,
     "margin": 0.0005,
     "calibrated": true,
-    "reason": "top1 0.831 below cut-off"
+    "reason": "top1 0.831 < 0.969"
    }
   },
   {
    "query": "How to control pink bollworm in cotton",
    "lang": "en",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:15+00:00",
+   "saved_on": "2026-12-16T10:07:34+00:00",
    "response": {
     "query": "How to control pink bollworm in cotton",
     "lang": "en",
@@ -871,10 +871,10 @@
       "members": []
      }
     ],
-    "not_sure": true,
+    "not_sure": false,
     "degraded": false,
     "notice": null,
-    "tier": "none",
+    "tier": "weak",
     "facets": {
      "crop": [
       {
@@ -917,14 +917,14 @@
     "top1": 0.9226,
     "margin": 0.025,
     "calibrated": true,
-    "reason": "top1 0.923 below cut-off"
+    "reason": "top1 0.923 < 0.969"
    }
   },
   {
    "query": "Yellow leaves in paddy what fertilizer to apply",
    "lang": "en",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:15+00:00",
+   "saved_on": "2026-12-16T10:07:34+00:00",
    "response": {
     "query": "Yellow leaves in paddy what fertilizer to apply",
     "lang": "en",
@@ -1046,10 +1046,10 @@
       "members": []
      }
     ],
-    "not_sure": true,
+    "not_sure": false,
     "degraded": false,
     "notice": null,
-    "tier": "none",
+    "tier": "weak",
     "facets": {
      "crop": [
       {
@@ -1112,14 +1112,14 @@
     "top1": 0.864,
     "margin": 0.0165,
     "calibrated": true,
-    "reason": "top1 0.864 below cut-off"
+    "reason": "top1 0.864 < 0.969"
    }
   },
   {
    "query": "आज क्रिकेट सामन्याचा स्कोअर काय आहे",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:16+00:00",
+   "saved_on": "2026-12-16T10:07:35+00:00",
    "response": {
     "query": "आज क्रिकेट सामन्याचा स्कोअर काय आहे",
     "lang": "mr",
@@ -1310,7 +1310,7 @@
    "query": "पासपोर्ट अर्ज कसा करावा",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T09:58:16+00:00",
+   "saved_on": "2026-12-16T10:07:35+00:00",
    "response": {
     "query": "पासपोर्ट अर्ज कसा करावा",
     "lang": "mr",
