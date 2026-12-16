@@ -22,17 +22,26 @@
       <div id="langs"></div>
     </header>
     <div class="search-card">
-      <label for="q" id="t-label"></label>
+      <div class="label-row">
+        <label for="q" id="t-label"></label>
+        <button id="mic-btn" type="button" class="mic-btn" aria-pressed="false"></button>
+      </div>
+      <p id="mic-status" class="mic-status" role="status" aria-live="polite" hidden></p>
       <textarea id="q" rows="3" maxlength="300"></textarea>
       <button id="go" class="big"></button>
     </div>
     <p id="t-ex" class="ex-label"></p>
     <div id="examples" class="examples"></div>
+    <section class="crop-ref" aria-labelledby="t-crop-ref-h">
+      <h2 id="t-crop-ref-h" class="crop-ref-h"></h2>
+      <img src="/static/multilingual-onion-names.webp" alt="Illustration of onion names across multiple Indian languages and scripts" class="crop-ref-img">
+      <p id="t-crop-ref-p" class="crop-ref-p"></p>
+    </section>
     <p id="t-note"></p>
   </section>
 
   <section id="results" class="screen" hidden>
-    <div class="topbar"><button id="back1" class="link back"></button><span id="rq" class="rq"></span></div>
+    <div class="topbar"><button id="back1" class="link back"></button><span id="rq" class="rq"></span><button id="speak-results" type="button" class="speak-top" aria-pressed="false"></button></div>
     <div id="notice" class="banner amber" hidden></div>
     <div id="sugg1" class="examples" hidden></div>
     <div class="tabs" role="tablist">
@@ -47,7 +56,7 @@
   </section>
 
   <section id="notsure" class="screen" hidden>
-    <div class="topbar"><button id="back2" class="link back"></button></div>
+    <div class="topbar"><button id="back2" class="link back"></button><button id="speak-ns" type="button" class="speak-top" aria-pressed="false"></button></div>
     <div class="ns-card">
       <div class="ns-icon" aria-hidden="true"></div>
       <h1 id="ns-title" tabindex="-1"></h1>

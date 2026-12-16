@@ -159,3 +159,21 @@ button.link.back:focus-visible{outline-color:#fff}
 .ns-q b{color:var(--ink)}
 #notsure .facets{margin-top:14px}
 #notsure .facets .chip{min-height:42px;padding:7px 14px;font:inherit;font-size:15px;font-weight:600;background:var(--g);color:#fff;border:0;border-radius:var(--r-pill)}
+
+/* crop illustration and voice assistant controls */
+.label-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.label-row label{margin:0}
+.mic-btn,.speak-top,.speak-card{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 14px;
+  font:inherit;font-size:14.5px;font-weight:700;line-height:1.2;border-radius:var(--r-pill);cursor:pointer}
+.mic-btn{background:var(--g-soft);color:var(--g-soft-ink);border:1.5px solid var(--g)}
+.mic-btn:hover{background:#d7e8d9}
+.mic-btn.on,.mic-btn[aria-pressed="true"]{background:var(--call);color:#fff;border-color:var(--call)}
+.mic-status{margin:0 0 8px;padding:7px 12px;border-radius:8px;background:var(--tint);color:var(--g);font-size:14px;font-weight:600}
+.speak-top{flex:0 0 auto;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.speak-top[aria-pressed="true"]{background:#fff;color:var(--g)}
+.speak-card{margin-top:8px;min-height:38px;padding:5px 12px;background:var(--inset);color:var(--g);border:1.5px solid var(--line);font-size:13.5px}
+.speak-card[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
+.crop-ref{margin:18px 0 0;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-card);padding:14px}
+.crop-ref-h{font-size:15.5px;margin:0 0 8px;color:var(--g)}
+.crop-ref-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.crop-ref-p{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:8px 0 0}
