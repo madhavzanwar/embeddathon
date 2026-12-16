@@ -116,7 +116,7 @@ function toggleMic() {
   const b = $("mic-btn");
   b.classList.add("on"); b.setAttribute("aria-pressed", "true"); withIcon(b, "mic", t.micStop);
   st.hidden = false; st.textContent = t.micListening;
-  let finalText = "";
+  let finalText = "", gotResult = false, hadError = false;
   rec.onresult = ev => {
     let interim = "";
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -124,13 +124,14 @@ function toggleMic() {
       if (ev.results[i].isFinal) finalText += (finalText ? " " : "") + chunk;
       else interim += chunk;
     }
-    $("q").value = (finalText || interim).trim().slice(0, 300);
+    gotResult = true;
+    $("q").value = [finalText, interim].filter(Boolean).join(" ").trim().slice(0, 300);
   };
-  rec.onerror = ev => { st.hidden = false; st.textContent = t.micErr(ev.error); stopMic(); };
+  rec.onerror = ev => { hadError = true; st.hidden = false; st.textContent = t.micErr(ev.error); stopMic(); };
   rec.onend = () => {
     const q = $("q").value.trim();
     stopMic();
-    if (!q) return;
+    if (hadError || !gotResult || !q) return;
     st.hidden = true;
     if (!handleVoiceCommand(q)) ask(true);
   };
