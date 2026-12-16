@@ -73,3 +73,14 @@ def test_missing_place_is_not_zero_calls():
     v = b.view("Maharashtra", "Nasik", "2015")["volumes"]
     assert v["available"] is False and v["total_calls"] is None and "not the same as zero" in v["note"]
     assert b.view("Maharashtra", "Nasik")["volumes"]["available"] is True
+
+
+def test_board_source_is_a_public_name_not_a_path():
+    """UI request c: officers see the source under the chart."""
+    import json
+    from pathlib import Path
+    from scripts.aggregate_calls import public_source
+    p = Path(__file__).resolve().parents[1] / "data" / "call_counts.json"
+    src = json.loads(p.read_text(encoding="utf-8"))["source"]
+    assert "data/raw" not in src and "parquet" not in src and "Kisan Call Centre" in src and "GODL-India" in src
+    assert public_source([2017, 2021], 1000) == src

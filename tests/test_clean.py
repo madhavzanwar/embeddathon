@@ -232,3 +232,26 @@ import pytest as _pt2
 def test_salutation_variants_whole_word(a, start):
     from scripts.clean_data import display_answer
     assert display_answer("q", a).startswith(start)
+
+
+# ---- standard vowel letters (UI request a, 16 Dec)
+def test_display_uses_single_vowel_letters_and_keeps_original():
+    from scripts.clean_data import display_answer
+    a = "ह्युमिक अॅसिड 30 मिली व कॉपर अॉक्सिक्लोराईड 15 लिटर पाण्यात फवारणी करावी"
+    d = display_answer("q", a)
+    assert "ॲसिड" in d and "ऑक्सिक्लोराईड" in d and "अॅ" not in d and "अॉ" not in d
+    assert "अॅ" in a                                                  # the original is not touched
+
+
+def test_word_search_treats_both_spellings_alike():
+    from app.textutil import tokens
+    assert tokens("अॅसिड") == tokens("ॲसिड") == ["ॲसिड"]
+    assert tokens("अाणि") == tokens("आणि")
+
+
+def test_corpus_display_has_no_two_character_vowels():
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "data" / "corpus.jsonl"
+    rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines()]
+    assert not [r["id"] for r in rows if any(b in r["answer_display"] for b in ("अॅ", "अॉ", "आॅ", "अा"))]

@@ -12,8 +12,19 @@ def normalize(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+# Two-character spellings of single Devanagari vowel letters -> Unicode's single letter, so word search treats
+# "अॅसिड" and "ॲसिड" as the same word (KCC answers use the first, phone keyboards may type the second).
+VOWEL_FIX = (("अॅ", "ॲ"), ("अॉ", "ऑ"), ("आॅ", "ऑ"), ("अा", "आ"))
+
+
+def standard_vowels(s: str) -> str:
+    for bad, good in VOWEL_FIX:
+        s = s.replace(bad, good)
+    return s
+
+
 def tokens(s: str) -> list[str]:
-    return TOKEN.findall(normalize(s).lower())
+    return TOKEN.findall(standard_vowels(normalize(s)).lower())
 
 
 # Filler words removed from BM25 (index and query) so plain word search is a FAIR baseline:

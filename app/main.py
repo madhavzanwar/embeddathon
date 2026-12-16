@@ -69,7 +69,8 @@ def search(a: Ask):
     if r["degraded"]:
         ex = _saved_for(a.q, lang)
         if ex:
-            return {**ex, "saved": True, "notice": "Live search is unavailable. This is a saved result."}
+            return {**ex, "saved": True, "notice": "Live search is unavailable. This is a saved result.",
+                    "notice_code": "Saved", "notice_date": (ex.get("saved_on") or "")[:10]}
     return r
 
 

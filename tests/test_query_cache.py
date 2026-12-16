@@ -120,3 +120,19 @@ def test_off_topic_questions_are_never_suggested_and_filler_does_not_rank(setup,
         assert not {key(x) for x in S.query_cache.suggestions(lang, "आज काय आहे how to what", n=200)} & oos
     top = S.query_cache.suggestions("mr", "कापसावर मावा आला आहे काय करू", n=1)[0]
     assert "मावा" in top                                                # content word wins, not "आहे"/"काय"
+
+
+def test_notice_codes_and_translations(setup, monkeypatch):
+    """UI request b: every notice carries a code, and app.js has Marathi and Hindi text for every code."""
+    S, d, meta = setup
+    CQ.main(["--standin", "--vec-dir", str(d)])
+    S.query_cache = QueryCache.load(d, meta)
+    monkeypatch.setattr(P.Embedder, "embed", ended)
+    assert S.search("tomato wilt", "en")["notice_code"] == "Prepared"
+    assert S.search("nobody prepared this", "en")["notice_code"] == "ApiEnded"
+    codes = {c.__name__ for c in P.EmbedError.__subclasses__()} - {"StandInForbidden"} | {"Prepared", "Saved"}
+    js = (ROOT / "app" / "static" / "app.js").read_text(encoding="utf-8")
+    for lang in ("mr", "hi"):
+        line = js[js.index(f"  {lang}: {{"):]
+        line = line[line.index("codes:{"): line.index("}}")]
+        assert codes <= set(re.findall(r"(\w+):(?:d|\(\))=>", line)), lang

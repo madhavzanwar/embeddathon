@@ -18,6 +18,9 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from app.textutil import standard_vowels  # noqa: E402
+
 HELPLINE = re.compile(r"1800[\s-]?180[\s-]?1551")
 PHONE = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
 LONGNUM = re.compile(r"(?<!\d)\d[\d\s-]{8,}\d(?!\d)|(?<!\d)\d{8,}(?!\d)")
@@ -148,8 +151,16 @@ def _sentence_case(a: str) -> str:
     return re.sub(r"(^|[.?!]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)
 
 
+# standard_vowels (app/textutil.py): two-character spellings of single vowel letters -> the single letter.
+# Browsers draw "अॅ" with a dotted circle ("अ◌ॅसिड"). Display text only: `answer` keeps the original.
+
+
 def display_answer(q: str, a: str) -> str:
     """Cleaner text for the farmer's screen. The original answer is kept unchanged in `answer`."""
+    return standard_vowels(_display_answer(q, a))
+
+
+def _display_answer(q: str, a: str) -> str:
     d = a.lstrip(" -–—:,.*=>")
     for _ in range(2):                       # "किसान भाई किसान भाई ..." has two
         d = SALUTE.sub("", d, count=1).lstrip(" -–—:,.*=>")

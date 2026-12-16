@@ -37,12 +37,20 @@ def count_frames(frames) -> dict[str, Counter]:
     return tabs
 
 
+def public_source(years: list, parts: int) -> str:
+    """Public name of the archive for the board (UI request c): what it is, who made it, where our copy came from."""
+    span = f"{years[0]}–{years[-1]}" if years else "years unknown"
+    return (f"Kisan Call Centre query archive, {span} (Ministry of Agriculture & Farmers Welfare, GODL-India; "
+            f"copy: Hugging Face AnmolNimmala0/kcc-farmer-query-transcripts, {parts:,} parts)")
+
+
 def main() -> None:
     import pyarrow.parquet as pq
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    print(f"reading {a.src}", file=sys.stderr)
     files = sorted(Path(a.src).glob("*.parquet")) if Path(a.src).is_dir() else [Path(a.src)]
 
     def frames():
@@ -54,9 +62,10 @@ def main() -> None:
 
     tabs = count_frames(frames())
     total = sum(tabs["month"].values())
-    out = {"source": f"{a.src} ({len(files)} parquet parts), KCC full archive",
-           "note": "Real call counts (every raw call, no cleaning, no de-duplication). The archive holds "
-                   "14,248,464 rows; its own summary claims 17,510,104, so some calls may be missing.",
+    years = sorted({k[2] for k in tabs["month"]})
+    out = {"source": public_source(years, len(files)),       # shown to officers: no internal paths
+           "note": f"Real call counts (every raw call, no cleaning, no de-duplication). The archive holds "
+                   f"{total:,} rows; its own summary claims 17,510,104, so some calls may be missing.",
            "tables": {"month": ["state", "district", "year", "month", "calls"],
                       "crop": ["state", "district", "year", "crop", "calls"],
                       "query_type": ["state", "district", "year", "query_type", "calls"]},

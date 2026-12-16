@@ -1,5 +1,13 @@
 # Handover: UI → backend (written 16 Dec 2026)
 
+> **Status (backend side, 16 Dec): a, b and c are done.**
+> - a: `answer_display` uses the single letters (ॲ, ऑ, आ); `answer` keeps the original; `embed_text` never contained
+>   these, so the corpus fingerprint and vectors are unaffected. Word search treats both spellings as the same word.
+> - b: `notice_code` exists, spelled as class names: `Prepared`, `Saved`, `ApiEnded`, `ApiUnavailable`, `RateLimited`,
+>   `NotConfigured` (plus `notice_date` for `Prepared`/`Saved`). `app.js` has `T[lang].codes` with Marathi/Hindi text
+>   for all of them (draft wording, owner to review); English falls back to `notice`.
+> - c: board source is now a public name; `scripts/aggregate_calls.py` writes the same text.
+
 From the UI/UX session to whoever owns the backend (`app/*.py`, `scripts/`, `data/`, `config.json`, `Dockerfile`).
 The UI session changed only `app/static/` (plus a font credit line in `README.md`, and `TODO.md`). No backend file, API field, ranking, threshold or test was changed. All 161 tests pass.
 

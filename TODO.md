@@ -69,9 +69,9 @@ Checklist: `API_DAY.md`. One resumable command: `python scripts/api_day.py` (reh
 
 ### UI requests (backend side; the UI must not change answer text)
 Full details for the backend side (where in the code, proposed shape, checks): `HANDOVER_BACKEND.md`. (The Dockerfile issue it mentions is fixed in `7c0fecc`.)
-- [ ] a. `answer_display`: map "अ" + "ॅ" (U+0905 U+0945) to "ॲ" (U+0972). 669 of 45,000 answers use the two-character form; it shows a dotted circle in FreeSans and also in Noto Sans Devanagari (tested), so a font cannot fix it.
-- [ ] b. `/api/search`: add `notice_code` (e.g. `no_vectors`, `api_down`, `saved`) next to `notice`, so the UI can show the notice in Marathi/Hindi (now English only).
-- [ ] c. `/api/board` volumes `source`: a public source name instead of the internal path `data/raw/kcc_full (1000 parquet parts)`.
+- [x] a. (done 16 Dec: also अॉ/आॅ→ऑ, अा→आ; 672 corpus + 7 held-out rows; `answer` and `embed_text` untouched, vectors unaffected; word search now treats both spellings alike. Real phone not checked.) `answer_display`: map "अ" + "ॅ" (U+0905 U+0945) to "ॲ" (U+0972). 669 of 45,000 answers use the two-character form; it shows a dotted circle in FreeSans and also in Noto Sans Devanagari (tested), so a font cannot fix it.
+- [x] b. (done 16 Dec: codes are the class names `Prepared`, `Saved`, `ApiEnded`, `ApiUnavailable`, `RateLimited`, `NotConfigured`; Marathi/Hindi text in `app.js` `codes`, DRAFT for owner review.) `/api/search`: add `notice_code` (e.g. `no_vectors`, `api_down`, `saved`) next to `notice`, so the UI can show the notice in Marathi/Hindi (now English only).
+- [x] c. (done 16 Dec: "Kisan Call Centre query archive, 2017–2021 (Ministry of Agriculture & Farmers Welfare, GODL-India; copy: Hugging Face …)"; `scripts/aggregate_calls.py` writes it too.) `/api/board` volumes `source`: a public source name instead of the internal path `data/raw/kcc_full (1000 parquet parts)`.
 
 ## Before submission
 - [ ] Re-verify KCC licence and schema on data.gov.in.
