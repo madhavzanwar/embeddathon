@@ -1,0 +1,14 @@
+{
+ "backend": "param2",
+ "model": "Param 2 Embedding",
+ "kind": "query",
+ "dim": 2048,
+ "count": 676,
+ "by_source": {
+  "prepared": 130,
+  "eval": 81,
+  "oos": 15,
+  "heldout": 450
+ },
+ "created": "2026-12-16T09:48:44+00:00"
+}
