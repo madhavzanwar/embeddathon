@@ -13,6 +13,10 @@ svg text{font-family:"Plus Jakarta Sans",sans-serif;fill:#1e1e1e}
 <script src="vendor/rough.js"></script>
 <script src="sketch.js"></script>
 <script>
+// cut-offs injected from config.json by render.js (fallback: interim values of 16 Dec)
+const CUT = window.CUTS || {sure: 0.969, weak: 0.73};
+const f2 = x => x > 1 ? 'none' : x.toFixed(x >= 0.9 ? 3 : 2);
+
 // ---------- title + legend ----------
 text(900, 56, 'Kisan Sawal: detailed workflow', 40, {weight: 800});
 text(900, 94, 'Part 1 is run once by the team before the API closes. Part 2 runs for every question a farmer asks.', 20, {color: C.soft});
@@ -39,7 +43,7 @@ arrow(X(4) + W/2, R1 + H + 2, X(4) + W/2, R2 - 2);
 // row 2: right -> left
 p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '676 likely questions', 'embedded in advance']);
 p2card(X(3), R2, W, H, ['7. Test + calibrate', 'evaluate.py, calibrate.py', '84 test + 16 off-topic', '+ 450 held-out questions']);
-card(X(2), R2, W, H, C.yellow, ['8. Cut-offs (config.json)', 'sure: score >= 0.969', 'weak: score >= 0.73', 'below: not sure']);
+card(X(2), R2, W, H, C.yellow, ['8. Cut-offs (config.json)', `sure: score >= ${f2(CUT.sure)}`, `weak: score >= ${f2(CUT.weak)}`, 'below: not sure']);
 p2card(X(1), R2, W, H, ['9. Saved examples', 'capture_examples.py', '8 full results kept', 'for after the API ends']);
 card(X(0), R2, W, H, C.grey, ['10. Check + deploy', 'check_submission.py', 'no stand-in, no key', 'Docker, Hugging Face']);
 for (let i = 4; i > 0; i--) arrow(X(i) - 2, R2 + H/2, X(i - 1) + W + 2, R2 + H/2);
@@ -66,9 +70,9 @@ diamond(MC, 1775, 330, 130, ['Best score', '(raw cosine)?']);
 
 // outcomes
 const OY = 1880, OW = 330, OH = 120;
-card(150, OY, OW, OH, C.green, ['Sure (>= 0.969)', 'show up to 3', 'past answers']);
-card(MC - OW/2, OY, OW, OH, C.yellow, ['Weak (0.73 to 0.969)', 'answers shown greyed', 'with a warning']);
-card(1050, OY, OW, OH, C.red, ['Not sure (< 0.73)', 'no answers guessed:', 'call KCC 1800-180-1551']);
+card(150, OY, OW, OH, C.green, [`Sure (>= ${f2(CUT.sure)})`, 'show up to 3', 'past answers']);
+card(MC - OW/2, OY, OW, OH, C.yellow, [`Weak (${f2(CUT.weak)} to ${f2(CUT.sure)})`, 'answers shown greyed', 'with a warning']);
+card(1050, OY, OW, OH, C.red, [`Not sure (< ${f2(CUT.weak)})`, 'no answers guessed:', 'call KCC 1800-180-1551']);
 arrow(MC - 165, 1775, 315, OY - 2, {curve: [[MC - 165, 1775], [330, 1800], [315, OY - 2]]});
 arrow(MC, 1841, MC, OY - 2);
 arrow(MC + 165, 1775, 1215, OY - 2, {curve: [[MC + 165, 1775], [1200, 1800], [1215, OY - 2]]});
