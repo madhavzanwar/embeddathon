@@ -1,0 +1,94 @@
+{
+ "rrf_k": 60,
+ "weak_cut": 0.7089,
+ "variants": {
+  "as typed (current) / meaning search (app)": {
+   "test_hits": 45,
+   "test_n": 84,
+   "heldout_hits": 86,
+   "heldout_n": 450,
+   "heldout_pct": 19.1,
+   "median_top1_test": 0.8222,
+   "median_top1_oos": 0.5956,
+   "test_below_weak": 3,
+   "oos_above_weak": 1,
+   "test_win_loss_p": [
+    0,
+    0,
+    1.0
+   ],
+   "heldout_win_loss_p": [
+    0,
+    0,
+    1.0
+   ],
+   "meets_rule": false
+  },
+  "as typed (current) / A: rank fusion": {
+   "test_hits": 50,
+   "test_n": 84,
+   "heldout_hits": 115,
+   "heldout_n": 450,
+   "heldout_pct": 25.6,
+   "median_top1_test": 0.8222,
+   "median_top1_oos": 0.5956,
+   "test_below_weak": 3,
+   "oos_above_weak": 1,
+   "test_win_loss_p": [
+    10,
+    5,
+    0.3017578125
+   ],
+   "heldout_win_loss_p": [
+    45,
+    16,
+    0.00026427866182729843
+   ],
+   "meets_rule": true
+  },
+  "B1 crop: question / meaning search (app)": {
+   "test_hits": 62,
+   "test_n": 84,
+   "heldout_hits": 109,
+   "heldout_n": 450,
+   "heldout_pct": 24.2,
+   "median_top1_test": 0.8832,
+   "median_top1_oos": 0.596,
+   "test_below_weak": 0,
+   "oos_above_weak": 1,
+   "test_win_loss_p": [
+    19,
+    2,
+    0.00022125244140625
+   ],
+   "heldout_win_loss_p": [
+    28,
+    5,
+    6.618769839406013e-05
+   ],
+   "meets_rule": true
+  },
+  "B2 FARMER ASKED ABOUT / meaning search (app)": {
+   "test_hits": 24,
+   "test_n": 84,
+   "heldout_hits": 47,
+   "heldout_n": 450,
+   "heldout_pct": 10.4,
+   "median_top1_test": 0.8425,
+   "median_top1_oos": 0.7073,
+   "test_below_weak": 0,
+   "oos_above_weak": 7,
+   "test_win_loss_p": [
+    3,
+    24,
+    4.9233436584472656e-05
+   ],
+   "heldout_win_loss_p": [
+    3,
+    42,
+    8.654978955746628e-10
+   ],
+   "meets_rule": false
+  }
+ }
+}

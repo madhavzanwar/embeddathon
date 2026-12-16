@@ -144,7 +144,7 @@ The shares come from the saved vectors of each set: 81 unique test questions, 13
 | Same meaning, English vs Indian language | 0.853 and 0.830, vs 0.413 and 0.432 for unrelated text |
 | Longest text tested | 4,000 characters, OK |
 | API credits for the current index | 292.19 for 45,000 records (question + answer) |
-| API credits used in total by 16 Dec | 393.0 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples. The portal's budget was raised to unlimited during the day. |
+| API credits used in total by 17 Dec | 405.6 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples, the section 10 experiments (about 3.4). The portal's budget was raised to unlimited during the day. |
 | Cost to us in rupees | ₹0: the organisers provide the API; hosting is on a free tier |
 
 ## 8. Failures worth knowing about
@@ -166,7 +166,33 @@ python3 scripts/calibrate_human.py --write
 
 That command writes `reports/HUMAN_EVAL.md` (hit rates as judged by people) and sets the cut-offs from those judgements. It uses saved vectors and makes no API calls. This section will be replaced with those results.
 
-## 10. Limits of this evaluation
+## 10. Experiments run but not shipped (17 Dec)
+
+Two ideas to find better answers were tested on 17 Dec with `scripts/experiments.py`. Full table: [`reports/experiments.md`](reports/experiments.md). **The app does not use either one.** A team member was already marking the current results by hand (section 9), and changing the ranking would have made those marks out of date.
+
+The rule was written down before the run: a change counts only if it finds at least 3 more of the 84 test questions, at least 3 points more of the held-out questions, and lets no more off-topic questions through.
+
+| Variant | Test questions (of 84) | Held-out (of 450) | Off-topic above the weak cut-off (of 16) | Meets the rule |
+|---|---|---|---|---|
+| Current app (meaning search) | 45 | 86 (19.1%) | 1 | – |
+| A. Rank fusion of meaning and word lists (no extra model calls) | 50 (+5) | 115 (25.6%) | 1 (unchanged) | yes |
+| B1. Query sent as "crop: question" (crop found by word rules) | 62 (+17) | 109 (24.2%) | 1 | yes |
+| B2. Query prefixed with "FARMER ASKED ABOUT" | 24 (−21) | 47 (10.4%) | 7 | no |
+
+**Facts:**
+- **B1** is the biggest gain. It mirrors how records were embedded ("crop: question" + answer). Of the questions it changed, 19 test questions improved and 2 got worse (sign test p < 0.001).
+- **Rank fusion** gains are clear on held-out (45 better, 16 worse, p < 0.001). On the 84 test questions it could be chance (10 vs 5, p = 0.30).
+- **B2** makes results much worse and lets 7 of 16 off-topic questions through.
+
+**Cautions:**
+- The automatic "right answer" rule checks the crop, and B1 pushes results toward the crop it names. Part of B1's gain on this measure is therefore built in.
+- B1 raises the typical score from 0.822 to 0.883, so the cut-offs would have to be set again.
+- The 84 test questions have been used several times now (section 11).
+- Combining A and B1 was not tested.
+
+**Opinion:** B1, followed by rank fusion, is the first thing to adopt after the competition, once there are new marks by people and a fresh test set.
+
+## 11. Limits of this evaluation
 
 - **Small samples.** There are 17 questions per language and script, so one question moves a rate by about 6 points.
 - **Test questions were drafted by us**, not collected from farmers, and are not yet reviewed by a native speaker. Real farmer questions are messier: spelling mistakes, mixed languages, local crop names.
@@ -176,7 +202,7 @@ That command writes `reports/HUMAN_EVAL.md` (hit rates as judged by people) and 
 - **Romanised input works poorly.** Farmers who type Marathi or Hindi in English letters will mostly get "weak" or poor results.
 - **No farmer has used the app yet.** These are offline tests, not a field study.
 
-## 11. Reproduce
+## 12. Reproduce
 
 ```bash
 python3 scripts/compare_fields.py --batch 128
@@ -186,6 +212,9 @@ python3 scripts/evaluate.py --vectors-dir data
 ```
 ```bash
 python3 scripts/calibrate.py
+```
+```bash
+python3 scripts/experiments.py
 ```
 ```bash
 python3 scripts/calibrate_human.py
