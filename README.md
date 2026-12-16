@@ -11,12 +11,10 @@ A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to t
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
-## Multilingual Crop Names Across Indian Languages
-![Illustration of onion names across multiple Indian languages and scripts](docs/assets/multilingual-onion-names.webp)
+## Multilingual Crop-Name Recognition
+As a farmer types a question (in English, Marathi, Hindi, or romanised Marathi/Hindi), the interface checks the input against the repository's fixed, rule-based crop glossary (sourced from `app/agri_words.py` and `app/static/labels.js`, draft developer labels). When a crop is matched—even inside a longer question such as `"yellow leaves in potato"`—a live panel below the question box shows the recognised crop in English, Marathi, and Hindi (for example, typing `potato`, `आलू`, or `batata` displays `English: Potato`, `मराठी: बटाटा`, `हिन्दी: आलू`).
 
-Farmers may refer to the same crop using different regional names and scripts. For example, onion may be written as 'pyaaz', 'onions', 'प्याज़' or 'कांदा'. This illustration highlights the importance of understanding regional crop terminology when designing a multilingual agricultural search experience.
-
-*Note: The image above is an illustrative reference supplied by the project owner showing regional names for onion across multiple Indian languages and scripts (including English `Onions`, Hindi `प्याज़`, Tamil `வெங்காயம்`, Marathi `कांदा`, Gujarati `ડુંગળી`, Bengali `পেঁয়াজ`, Urdu `پیاز`, and other regional forms). It does not represent a screenshot of the current application: Kisan Sawal currently offers a manual Marathi, Hindi, or English interface selector and does **not** perform automatic translation, model-based language detection, or guaranteed synonym expansion across every language and script shown.*
+This is a deterministic glossary lookup, not machine translation and not an AI model call: the farmer's original question is kept unchanged when submitted to search, and no expert verification of draft regional labels is claimed.
 
 ## Every model call this product makes (TODO: fill counts at the end from `scripts/gen_readme_calls.py`)
 Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-ranker, language-detection model or other embedding model is used. All calls go through one file, `app/param2.py`, and each attempt is logged (never the key; only counts, lengths, latency, status).

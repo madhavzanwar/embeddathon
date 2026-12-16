@@ -160,7 +160,7 @@ button.link.back:focus-visible{outline-color:#fff}
 #notsure .facets{margin-top:14px}
 #notsure .facets .chip{min-height:42px;padding:7px 14px;font:inherit;font-size:15px;font-weight:600;background:var(--g);color:#fff;border:0;border-radius:var(--r-pill)}
 
-/* crop illustration and voice assistant controls */
+/* voice assistant controls and live crop-name glossary panel */
 .label-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin:0 0 8px}
 .label-row label{margin:0}
 .mic-btn,.speak-top,.speak-card{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 14px;
@@ -173,7 +173,12 @@ button.link.back:focus-visible{outline-color:#fff}
 .speak-top[aria-pressed="true"]{background:#fff;color:var(--g)}
 .speak-card{margin-top:8px;min-height:38px;padding:5px 12px;background:var(--inset);color:var(--g);border:1.5px solid var(--line);font-size:13.5px}
 .speak-card[aria-pressed="true"]{background:var(--g);color:#fff;border-color:var(--g)}
-.crop-ref{margin:18px 0 0;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-card);padding:14px}
-.crop-ref-h{font-size:15.5px;margin:0 0 8px;color:var(--g)}
-.crop-ref-img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
-.crop-ref-p{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:8px 0 0}
+.crop-match{margin:10px 0 0;padding:11px 13px;background:var(--inset);border:1.5px solid var(--line);border-left:5px solid var(--g);border-radius:10px}
+.crop-match-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-bottom:6px}
+.crop-match-title{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--g)}
+.crop-match-note{font-size:12px;color:var(--mut)}
+.crop-match-item+.crop-match-item{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.crop-match-primary{font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);margin:0 0 4px}
+.crop-match-langs{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.crop-match-langs li{margin:0}
+.crop-match-langs b{color:var(--ink)}
