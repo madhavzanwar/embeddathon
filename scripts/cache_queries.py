@@ -6,6 +6,8 @@ Sources, in this order (duplicates after app.query_cache.key are dropped):
   eval      eval/questions_draft.jsonl, eval/questions_romanised_draft.jsonl
   generated data/prepared_generated.jsonl      crop x problem templates (scripts/make_prepared.py)
   oos       eval/oos_questions.jsonl          off-topic questions (they must still get "not sure"; never suggested)
+  eval_old  eval/questions_romanised_draft_v1.jsonl  romanised test questions as worded before 17 Dec: the
+            manual-review CSV was made from them, so scripts/calibrate_human.py needs their vectors; never suggested
   heldout   data/heldout.jsonl               450 real KCC questions kept out of the corpus
 
 Usage:
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -24,12 +27,13 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from app.param2 import Embedder  # noqa: E402
+from app.param2 import Embedder, EmbedError  # noqa: E402
 from app.query_cache import META, QUESTIONS, VECTORS, key  # noqa: E402
 
 SOURCES = [("prepared", "data/prepared_questions.jsonl"), ("eval", "eval/questions_draft.jsonl"),
            ("generated", "data/prepared_generated.jsonl"),
            ("eval", "eval/questions_romanised_draft.jsonl"), ("oos", "eval/oos_questions.jsonl"),
+           ("eval_old", "eval/questions_romanised_draft_v1.jsonl"),
            ("heldout", "data/heldout.jsonl")]
 
 
@@ -57,6 +61,8 @@ def main(argv=None) -> int:
     ap.add_argument("--standin", action="store_true", help="stand-in backend (plumbing check, never shipped)")
     ap.add_argument("--vec-dir", default=None, help="folder of the corpus vectors (default data/, stand-in data/standin)")
     ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--tries", type=int, default=5, help="attempts per batch on API errors")
+    ap.add_argument("--full", action="store_true", help="re-embed everything, ignoring saved vectors")
     a = ap.parse_args(argv)
 
     emb = Embedder(backend="hash_standin" if a.standin else "param2")      # refuses stand-in in SUBMISSION_MODE
@@ -66,10 +72,31 @@ def main(argv=None) -> int:
         print(f"REFUSING: corpus vectors in {vec_dir} are {corpus_meta['backend']}, not {emb.backend}", file=sys.stderr)
         return 2
     rows = collect()
-    vecs = []
-    for i in range(0, len(rows), a.batch):
-        vecs.append(emb.embed([r["question"] for r in rows[i:i + a.batch]], kind="query"))
-    v = np.concatenate(vecs).astype(np.float32)
+    # Reuse saved vectors of questions whose text is unchanged (same backend and size); embed only the rest.
+    have = {}
+    if not a.full and (vec_dir / META).exists() and (vec_dir / QUESTIONS).exists():
+        old_meta = json.loads((vec_dir / META).read_text(encoding="utf-8"))
+        if old_meta.get("backend") == emb.backend and old_meta.get("dim") == corpus_meta["dim"]:
+            old_rows = [json.loads(l) for l in (vec_dir / QUESTIONS).read_text(encoding="utf-8").splitlines() if l.strip()]
+            old_v = np.load(vec_dir / VECTORS)
+            if len(old_v) == len(old_rows):
+                have = {r["question"]: old_v[i].astype(np.float32) for i, r in enumerate(old_rows)}
+    todo = [r["question"] for r in rows if r["question"] not in have]
+    print(f"{len(rows)} questions: {len(rows) - len(todo)} reuse saved vectors, {len(todo)} to embed", flush=True)
+    for i in range(0, len(todo), a.batch):
+        batch = todo[i:i + a.batch]
+        for t in range(a.tries):
+            try:
+                out = emb.embed(batch, kind="query")
+                break
+            except EmbedError:
+                if t == a.tries - 1:
+                    raise
+                time.sleep(5 * (t + 1))
+        have.update(zip(batch, out.astype(np.float32)))
+        if (i // a.batch) % 20 == 0:
+            print(f"  embedded {min(i + a.batch, len(todo))}/{len(todo)}", flush=True)
+    v = np.stack([have[r["question"]] for r in rows]).astype(np.float32)
     if len(v) != len(rows) or not np.isfinite(v).all() or (np.linalg.norm(v, axis=1) == 0).any():
         print("REFUSING to save: wrong count, NaN/inf or all-zero vectors", file=sys.stderr)
         return 1

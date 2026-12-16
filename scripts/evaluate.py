@@ -42,6 +42,10 @@ ap.add_argument("--oos", default=str(ROOT / "eval" / "oos_questions.jsonl"))
 ap.add_argument("--heldout", default=str(ROOT / "data" / "heldout.jsonl"))
 ap.add_argument("--heldout-n", type=int, default=450)
 ap.add_argument("--max-wrong-rate", type=float, default=0.10)
+ap.add_argument("--use-saved-vectors", action="store_true",
+                help="use saved Param 2 query vectors (data/query_cache_*) where present: same vectors, no API calls")
+ap.add_argument("--review-csv", default="manual_review.csv",
+                help="file name for the manual-review CSV; an existing CSV with marks is never overwritten")
 a = ap.parse_args()
 
 
@@ -61,6 +65,29 @@ outdir = Path(a.out_dir) if a.out_dir else ROOT / "reports" / ("standin" if stan
 outdir.mkdir(parents=True, exist_ok=True)
 
 questions = [q for p in a.questions for q in jl(p)]
+review_csv = outdir / a.review_csv
+if review_csv.exists():
+    with review_csv.open(encoding="utf-8") as f:
+        if any((r.get("judge_0_1_2") or "").strip() for r in csv.DictReader(f)):
+            sys.exit(f"refusing: {review_csv} already has human marks; pass --review-csv with another name")
+
+cache = None
+if a.use_saved_vectors:
+    from app.query_cache import QueryCache
+    cache = QueryCache.load(Path(a.vectors_dir), meta)
+    if cache is None:
+        sys.exit("refusing: --use-saved-vectors but no saved query vectors")
+_live = S.meaning_search
+n_saved = [0, 0]
+
+
+def meaning(t, L):
+    v = cache.get(t) if cache is not None else None
+    n_saved[v is None] += 1
+    return _live(t, L) if v is None else _live(t, L, qvec=v.astype(np.float32))
+
+
+S.meaning_search = meaning
 cell, fails, rows, top1_in, lat = evaluate_questions(
     questions, corpus, lambda t, L: S.word_search(t, L, 3), lambda t, L: S.meaning_search(t, L), (EmbedError,))
 
@@ -110,7 +137,8 @@ md += ["", "Hit rates are over *answerable* questions only. Unanswerable questio
 for L in ("mr", "hi", "en"):
     w, m_ = hd[(L, "words")], hd[(L, "meaning")]
     md.append(f"| {L} | {m_['n']} | {pct(w['h3'], w['n'])} | {pct(m_['h3'], m_['n'])} |")
-md += ["", f"## 3. Query latency, meaning search incl. embedding call (ms, p50 / p95): {P(lat)}", "",
+md += ["", (f"## 3. Query latency: not measured in this run ({n_saved[0]} saved query vectors used, {n_saved[1]} live calls)"
+            if n_saved[0] else f"## 3. Query latency, meaning search incl. embedding call (ms, p50 / p95): {P(lat)}"), "",
        "## 4. \"Not sure\" cut-off (suggestion from this data; config.json is NOT changed automatically)", ""]
 if thr:
     md += [f"- In-scope top-1 cosine: median {np.median(top1_in):.3f}; out-of-scope: median {np.median(oos_scores):.3f}",
@@ -130,8 +158,9 @@ md += ["## 6. Caveats",
        "- Small samples per cell (about 16-17); no confidence intervals. Treat differences under ~3 questions as noise."]
 name = "EVAL_STANDIN.md" if standin else "EVALUATION_DRAFT.md"
 (outdir / name).write_text("\n".join(md), encoding="utf-8")
-with (outdir / "manual_review.csv").open("w", encoding="utf-8", newline="") as f:
+with review_csv.open("w", encoding="utf-8", newline="") as f:
     w = csv.writer(f)
     w.writerow(["qid", "lang", "script", "question", "method", "rank", "score", "result_question", "result_answer_200", "answer_lang", "judge_0_1_2", "note"])
     w.writerows(rows)
-print("wrote", outdir / name, "and manual_review.csv;", len(fails), "failure lines")
+print("wrote", outdir / name, "and", review_csv.name + ";", len(fails), "failure lines;",
+      f"query vectors: {n_saved[0]} saved, {n_saved[1]} live")

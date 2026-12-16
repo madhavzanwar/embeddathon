@@ -52,6 +52,16 @@ def test_builder_writes_files_and_dedupes(setup, monkeypatch):
     assert sum(c.get("n_texts", 0) for c in calls if c.get("kind") == "query") == len(rows)   # every text logged
 
 
+def test_builder_reuses_vectors_of_unchanged_questions(setup):
+    S, d, meta = setup
+    assert CQ.main(["--standin", "--vec-dir", str(d)]) == 0
+    first = np.load(d / "query_cache_vectors.npy")
+    n_calls = len((d / "calls.jsonl").read_text().splitlines())
+    assert CQ.main(["--standin", "--vec-dir", str(d)]) == 0          # nothing changed: no new calls
+    assert len((d / "calls.jsonl").read_text().splitlines()) == n_calls
+    assert np.array_equal(np.load(d / "query_cache_vectors.npy"), first)
+
+
 def test_builder_refuses_backend_mismatch(setup):
     S, d, meta = setup
     (d / "vectors_meta.json").write_text(json.dumps({**meta, "backend": "param2"}))

@@ -41,7 +41,7 @@ card(X(4), R1, W, H, C.green, ['5. Saved vectors', '45,000 x 2,048 numbers', 'fl
 for (let i = 0; i < 4; i++) arrow(X(i) + W + 2, R1 + H/2, X(i + 1) - 2, R1 + H/2);
 arrow(X(4) + W/2, R1 + H + 2, X(4) + W/2, R2 - 2);
 // row 2: right -> left
-p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '6,986 likely questions', 'embedded in advance']);
+p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '7,018 likely questions', 'embedded in advance']);
 p2card(X(3), R2, W, H, ['7. Test + calibrate', 'evaluate.py, calibrate.py', '84 test + 16 off-topic', '+ 450 held-out questions']);
 card(X(2), R2, W, H, C.yellow, ['8. Cut-offs (config.json)', `sure: score >= ${f2(CUT.sure)}`, `weak: score >= ${f2(CUT.weak)}`, 'below: not sure']);
 p2card(X(1), R2, W, H, ['9. Saved examples', 'capture_examples.py', '8 full results kept', 'for after the API ends']);

@@ -19,14 +19,14 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 | 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC records as "crop: question" + answer (first 600 characters) | vectors saved to `data/vectors_*.npy` (shards under 40 MB each) | final index: 45,000 texts (292.19 credits, `data/vectors_meta.json`); all document calls in the log: 729 calls, 91,918 texts, see note |
 | 2 | Param 2 embed (query) | each search | the user's typed question | 1 vector (compared locally with numpy) | 1 call per meaning search; rows 2–4 share one log total, see note |
 | 3 | Param 2 embed (evaluation) | `scripts/evaluate.py`, and `scripts/experiments.py` (17 Dec, report-only: 1,100 reworded queries, about 3.4 credits) | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | in the query total, see note |
-| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | 6,986 likely questions: 130 hand-written (mr/hi/en), 6,312 made by rule from crop × problem templates (`scripts/make_prepared.py`, only pairs KCC has ≥ 5 records on), the eval questions, 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | 6,986 texts saved (`data/query_cache_meta.json`) |
+| 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | 7,018 likely questions: 130 hand-written (mr/hi/en), 6,318 made by rule from crop × problem templates (`scripts/make_prepared.py`, only pairs KCC has ≥ 5 records on), the eval questions (romanised ones in both the 16 and 17 Dec wording), 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | 7,018 texts saved (`data/query_cache_meta.json`) |
 | – | Anything else | never | – | – | 0 |
 
 Notes on the counts (facts from the log; the split is not recorded):
 - The log records each call's kind (document or query), not which script made it, so search, evaluation and prepared-question calls (rows 2–4) are counted together as `query` in the table below.
 - The 91,918 document texts are more than the 45,000 in the index because they also include an earlier index of 40,422 records (question only, replaced) and the field comparison (3 fields × 2,000 records, `reports/field_choice.md`), plus small test runs (about 500 texts).
 - `ApiUnavailable` rows are failed attempts (timeouts or server errors) that were retried; they returned no vectors.
-- Total spent by the log: 405.56 credits (documents 387.58, queries 17.98). The portal also counts about 0.12 from earlier test calls made before logging.
+- Total spent by the log: 412.54 credits (documents 387.58, queries 24.96). The portal also counts about 0.12 from earlier test calls made before logging.
 
 Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
 
@@ -35,10 +35,10 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 |---|---|---|---|
 | document | ApiUnavailable | 1 | 128 |
 | document | ok | 729 | 91918 |
-| query | ApiUnavailable | 112 | 1915 |
-| query | ok | 2899 | 12117 |
+| query | ApiUnavailable | 122 | 2235 |
+| query | ok | 3036 | 16346 |
 
-Total Param 2 calls in this log: 3741 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7141.
+Total Param 2 calls in this log: 3888 (counted 2026-12-16). Stand-in rows (not a model, excluded): 7186.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
@@ -51,7 +51,7 @@ Purple boxes are the only places Param 2 Embedding is called. Diagram sources: `
 ### Detailed workflow
 ![Detailed workflow: the 10 offline steps (clean, embed 45,000 records, prepared questions, test, calibrate, saved examples, check, deploy) and the live path of one question, including what happens when the Param 2 API is down or has ended](docs/workflow.png)
 
-Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. 6,986 likely questions were turned into vectors by Param 2 before the API ended. If a typed question matches one exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen. If not, it borrows the vector of the closest prepared question when the crop agrees and the problem words match (word rules in `app/query_cache.py` and `app/agri_words.py`, no model), and the screen names the question used. Anything else gets word search plus a list of prepared questions to tap.
+Browser (static HTML/JS) → FastAPI → `search.py` → BM25 + numpy cosine over saved vectors; query embedding via `app/param2.py`. No vector database. API key only on the server. If the API fails or has ended (17 Dec 6 pm IST), word search still works. 7,018 likely questions were turned into vectors by Param 2 before the API ended. If a typed question matches one exactly (ignoring spaces, capitals and end punctuation), the server still runs a real meaning search and says so on screen. If not, it borrows the vector of the closest prepared question when the crop agrees and the problem words match (word rules in `app/query_cache.py` and `app/agri_words.py`, no model), and the screen names the question used. Anything else gets word search plus a list of prepared questions to tap.
 
 ## Data
 KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via data.gov.in, Government Open Data License – India (attribution required). Cleaned to 45,000 records (15,000 per language); all 45,000 are embedded with Param 2 as "crop: question" plus the answer (first 600 characters), chosen by a test fixed in advance (see `EVALUATION.md` section 3) (rule-based; records with mobile numbers, ID numbers, emails or links removed; a 16 Dec re-check still found about 47 records with landline numbers of government offices such as Krishi Vigyan Kendras and 2 with office email addresses, all public office contacts; see `DATA.md`). Details and limits: `DATA.md`.
@@ -61,15 +61,15 @@ Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samp
 
 - **Which text to embed:** "crop: question + answer" beat "crop: question" by 9 of 84 test questions on a 2,000-record sample (rule fixed in advance), mainly for Marathi; on held-out questions typed by KCC staff it did worse. Details and both sides in `EVALUATION.md`.
 - **Meaning search, right answer in top 3:** English 88%, Hindi (Devanagari) 71%, Marathi (Devanagari) 53%; word search gets 88%, 76% and 82%. The app shows both lists side by side.
-- **Romanised Marathi/Hindi:** weak for both methods (41% or less).
-- **Off-topic vs farming questions:** median best score 0.60 vs 0.82; below 0.709 the app says "not sure" and shows the KCC helpline. Every other answer is shown with a warning for now (cut-offs to be set from human judgements).
+- **Romanised Marathi/Hindi:** weak for both methods (24% or less with the 17 Dec wording).
+- **Off-topic vs farming questions:** median best score 0.60 vs 0.81; below 0.709 the app says "not sure" and shows the KCC helpline. Every other answer is shown with a warning for now (cut-offs to be set from human judgements).
 - **Speed:** 0.45 to 0.77 s per search (median), including the Param 2 call; it depends on the API's response time.
 
 ## Limits and safety
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.
 
 ## Cost
-₹0 to the team. The Param 2 API is provided by the organisers: about 406 API credits used by 17 Dec (292 for the current 45,000-record index), counted from our call log; the portal matched it on 16 Dec. Hosting: the owner's laptop with a free Cloudflare quick tunnel (`deploy/LAPTOP_DEMO.md`); Hugging Face Docker Spaces now need a paid plan, so they are not used. Each live search makes 1 Param 2 call of about 15–30 tokens.
+₹0 to the team. The Param 2 API is provided by the organisers: about 413 API credits used by 17 Dec (292 for the current 45,000-record index), counted from our call log; the portal matched it on 16 Dec. Hosting: the owner's laptop with a free Cloudflare quick tunnel (`deploy/LAPTOP_DEMO.md`); Hugging Face Docker Spaces now need a paid plan, so they are not used. Each live search makes 1 Param 2 call of about 15–30 tokens.
 
 ## Run it yourself
 Everything the app needs (cleaned records, Param 2 vectors, prepared questions) is in this repository.

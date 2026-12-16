@@ -3,13 +3,14 @@
  "model": "Param 2 Embedding",
  "kind": "query",
  "dim": 2048,
- "count": 6986,
+ "count": 7018,
  "by_source": {
   "prepared": 130,
-  "eval": 79,
-  "generated": 6312,
+  "eval": 77,
+  "generated": 6318,
   "oos": 15,
+  "eval_old": 28,
   "heldout": 450
  },
- "created": "2026-12-16T15:18:04+00:00"
+ "created": "2026-12-16T19:55:48+00:00"
 }

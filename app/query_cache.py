@@ -118,7 +118,7 @@ class QueryCache:
             return None
         best, best_i = (0.0, 0, -9), None
         for i, r in enumerate(self.rows):
-            if r.get("lang") != lang or r.get("source") == "oos":
+            if r.get("lang") != lang or r.get("source") in ("oos", "eval_old"):
                 continue
             c_crops, c_rest = self._split[i]
             if c_crops != t_crops or not c_rest:
