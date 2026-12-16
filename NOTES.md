@@ -14,3 +14,31 @@
 - 15 Dec: owner reports organisers confirmed by PHONE that building from 15 Dec is allowed. Verbal only. New end time not stated: assuming 17 Dec 6 pm IST unchanged (config.json api_end_iso). Ask for written confirmation when possible.
 - 15 Dec: dataset finalised (7,963 records + 300 held out). Fixed: romanised-Hindi answers dropped, Marathi/Hindi label by marker words, mandi/price rows dropped, registration IDs dropped, prefixes stripped for embedding. Phase 2 must compare embed_text vs embed_text_q.
 - 15 Dec: downloaded AnmolNimmala0/kcc-farmer-query-transcripts: 1,000 parts, 647 MB, **14,248,464 rows** (the dataset's own cleaning_summary.json says 17,510,104 scanned; mismatch unexplained, we report our count). Stored in data/raw/kcc_full (gitignored). Rebuilding corpus at 15,000 per language + 150 held out per language.
+
+
+## Param 2 API facts (16 Dec 2026, from the organisers' workshop notebook + 2 test calls)
+Facts (source: workshop notebook "Param Embeddings Lab · BharatGen Techfest '26", and our own calls):
+- Endpoint `POST https://api-3cf4b59f.bharatgen.com/v1/embeddings`, header `Authorization: Bearer <key>`,
+  body `{"model": "param2-embedding", "input": <string or list of strings>}` (OpenAI-style). Batching works.
+- Response `{"model", "object": "list", "data": [{"object", "index", "embedding"}], "usage": {"prompt_tokens",
+  "total_tokens", "cost"}}`. Vector size **2048**, already length 1.0. No query/document prefix in the notebook.
+- Errors seen/listed: 401 bad key, 400 bad body, 429 rate limit. Error JSON `{"error": {"message", "type", "code"}}`.
+- Cloudflare refuses Python's default request header (HTTP 403, "error code: 1010"); a plain app name works.
+- Header `X-Ratelimit-Team_member-Limit-Requests: 600`; remaining went 599 → 598 over our 2 calls (a batch counts
+  as 1 request). The time window is not stated.
+- Cost: `usage.cost` = 0.0001 per token (12 tokens → 0.0012; 1,195 tokens → 0.1195). Portal shows BUDGET 100.
+- Measured on 60 corpus `embed_text` records (20 per language): 19.9 tokens per record, 0.367 tokens per character.
+- Workshop examples: translation pair cosine 0.958, related topic 0.626, unrelated 0.414; Hindi question vs English
+  FAQ 0.81–0.82 (cross-lingual works on their examples).
+
+Calls made outside `app/param2.py` (development, before the adapter existed; not part of the product): 16 Dec,
+2 successful test calls with curl/urllib (1 text, then a batch of 60 corpus records; total cost 0.1207) and
+3 requests refused by Cloudflare (never reached the API).
+
+Inferences (not confirmed):
+- If BUDGET 100 is in the same unit as `usage.cost`, the account has about 1,000,000 tokens in total. Check: the
+  portal's SPENT should now read about 0.12.
+- The whole 45,000-record corpus would cost about 85 (849,840 tokens est. from characters). So the budget, not
+  time, limits the corpus size; the field comparison (about 6 at 2,000 records) is likely not affordable.
+- 600 requests may be a total or a long-window limit (the counter did not reset between calls minutes apart):
+  use large batches.
