@@ -1,0 +1,20 @@
+{
+ "backend": "param2",
+ "model": "Param 2 Embedding",
+ "dim": 2048,
+ "count": 40422,
+ "dtype": "float16",
+ "embedded_field": "embed_text",
+ "embedded_text": "crop: question",
+ "corpus_fingerprint": "de1b920b7933744071b6865b773f9e5a47b15f71d44400d60fc0d9f80df5efb6",
+ "corpus_records_total": 45000,
+ "api_cost": 74.0884,
+ "created": "2026-12-16T09:48:13+00:00",
+ "shards": [
+  "vectors_000.npy",
+  "vectors_001.npy",
+  "vectors_002.npy",
+  "vectors_003.npy",
+  "vectors_004.npy"
+ ]
+}
