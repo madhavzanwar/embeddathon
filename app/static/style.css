@@ -140,7 +140,7 @@ button.link.back:focus-visible{outline-color:#fff}
 #cards.weak .card .when{background:#6B4A07}
 
 /* loading: static placeholders (no animation) */
-#results.busy .tabs,#results.busy #weak,#results.busy #facets1,#results.busy #diff,#results.busy #cards,#results.busy #notice,#results.busy #t-warn{display:none}
+#results.busy .tabs,#results.busy #weak,#results.busy #facets1,#results.busy #diff,#results.busy #cards,#results.busy #notice,#results.busy #sugg1,#results.busy #t-warn{display:none}
 .loading{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 .loading-text{margin:0;font-size:16px;font-weight:700;color:var(--g)}
 .card.skel{border-color:var(--line)}
