@@ -191,7 +191,7 @@ def test_similar_question_is_used_and_named(setup, monkeypatch):
     q = "how to control thrips in onion"
     v = S.embedder.embed([q], kind="query")
     S.query_cache = QueryCache([{"key": key(q), "question": q, "lang": "en", "source": "generated"}], v,
-                               {"created": "2026-12-16T10:00:00"})
+                               {"created": "2026-12-16T10:00:00", "query_wording": S.query_wording})
     monkeypatch.setattr(P.Embedder, "embed", ended)
     r = S.search("my onion has thrips, what to do", "en")
     assert r["query_source"] == "similar" and r["notice_code"] == "Similar" and r["notice_question"] == q
@@ -203,3 +203,15 @@ def test_similar_question_is_used_and_named(setup, monkeypatch):
 def test_similar_notice_is_translated():
     js = (ROOT / "app" / "static" / "app.js").read_text(encoding="utf-8")
     assert js.count("Similar:(d,q)=>") == 2 and "tr(last.notice_date, last.notice_question)" in js
+
+
+def test_saved_vectors_with_other_wording_are_never_used(setup, monkeypatch):
+    S, d, meta = setup
+    q = "how to control thrips in onion"
+    v = S.embedder.embed([q], kind="query")
+    other = "as_typed" if S.query_wording != "as_typed" else "crop_prefix_v1"
+    S.query_cache = QueryCache([{"key": key(q), "question": q, "lang": "en", "source": "generated"}], v,
+                               {"created": "2026-12-16T10:00:00", "query_wording": other})
+    monkeypatch.setattr(P.Embedder, "embed", ended)
+    r = S.search(q, "en")
+    assert r.get("query_source") != "prepared" and r["degraded"]

@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from app.param2 import Embedder, EmbedError  # noqa: E402
 from app.query_cache import META, QUESTIONS, VECTORS, key  # noqa: E402
+from app.search import query_text, query_wording  # noqa: E402
 
 SOURCES = [("prepared", "data/prepared_questions.jsonl"), ("eval", "eval/questions_draft.jsonl"),
            ("generated", "data/prepared_generated.jsonl"),
@@ -52,7 +53,8 @@ def collect(root: Path = ROOT) -> list[dict]:
             if not k or k in seen:
                 continue
             seen.add(k)
-            rows.append({"key": k, "question": q, "lang": r.get("lang") or r.get("answer_lang") or "en", "source": source})
+            rows.append({"key": k, "question": q, "embedded": query_text(q),
+                         "lang": r.get("lang") or r.get("answer_lang") or "en", "source": source})
     return rows
 
 
@@ -80,8 +82,9 @@ def main(argv=None) -> int:
             old_rows = [json.loads(l) for l in (vec_dir / QUESTIONS).read_text(encoding="utf-8").splitlines() if l.strip()]
             old_v = np.load(vec_dir / VECTORS)
             if len(old_v) == len(old_rows):
-                have = {r["question"]: old_v[i].astype(np.float32) for i, r in enumerate(old_rows)}
-    todo = [r["question"] for r in rows if r["question"] not in have]
+                # key = the exact text that was sent to Param 2 (older files stored only the question as typed)
+                have = {r.get("embedded", r["question"]): old_v[i].astype(np.float32) for i, r in enumerate(old_rows)}
+    todo = list(dict.fromkeys(r["embedded"] for r in rows if r["embedded"] not in have))
     print(f"{len(rows)} questions: {len(rows) - len(todo)} reuse saved vectors, {len(todo)} to embed", flush=True)
     for i in range(0, len(todo), a.batch):
         batch = todo[i:i + a.batch]
@@ -96,7 +99,7 @@ def main(argv=None) -> int:
         have.update(zip(batch, out.astype(np.float32)))
         if (i // a.batch) % 20 == 0:
             print(f"  embedded {min(i + a.batch, len(todo))}/{len(todo)}", flush=True)
-    v = np.stack([have[r["question"]] for r in rows]).astype(np.float32)
+    v = np.stack([have[r["embedded"]] for r in rows]).astype(np.float32)
     if len(v) != len(rows) or not np.isfinite(v).all() or (np.linalg.norm(v, axis=1) == 0).any():
         print("REFUSING to save: wrong count, NaN/inf or all-zero vectors", file=sys.stderr)
         return 1
@@ -110,7 +113,7 @@ def main(argv=None) -> int:
         by[r["source"]] = by.get(r["source"], 0) + 1
     (vec_dir / META).write_text(json.dumps({
         "backend": emb.backend, "model": "STAND-IN word hashing (not AI)" if emb.is_standin else "Param 2 Embedding",
-        "kind": "query", "dim": int(v.shape[1]), "count": len(rows), "by_source": by,
+        "kind": "query", "dim": int(v.shape[1]), "count": len(rows), "by_source": by, "query_wording": query_wording(),
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}, indent=1), encoding="utf-8")
     print(f"saved {len(rows)} prepared questions {by} to {vec_dir}", flush=True)
     return 0

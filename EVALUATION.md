@@ -1,6 +1,6 @@
 # Evaluation: Kisan Sawal
 
-All numbers are from **real Param 2 Embedding vectors**, measured on 16 Dec 2026. The romanised test questions were reworded on 17 Dec and measured again (section 4). Nothing here comes from the development stand-in.
+All numbers are from **real Param 2 Embedding vectors**, measured on 16 and 17 Dec 2026. Sections 4–6 describe the app as shipped on 17 Dec (section 10 says what changed). Nothing here comes from the development stand-in.
 Raw output:
 - `reports/EVALUATION_DRAFT.md` (written by `scripts/evaluate.py`)
 - `reports/field_choice.md` (which text to embed)
@@ -64,66 +64,54 @@ By the rule, "+ answer" won (it led by 9).
 
 **Decision:** we use "+ answer", because the app's users type in Marathi and Hindi. We checked the averaging option only after seeing results, so we do not claim it is better.
 
-## 4. Results on the test questions (full app pipeline, 45,000 records)
+## 4. Results on the test questions (the app as shipped on 17 Dec, 45,000 records)
 
-| Language | Written in | N | Word search hit@1 | Word hit@3 | Meaning (Param 2) hit@1 | Meaning hit@3 | Only meaning found it | Only words found it |
+On 17 Dec two changes tested in section 10 were switched on in the app: the question is sent to Param 2 as **"crop: question"** when word rules find exactly one crop name, and the "Best matches" list **merges the meaning and word rankings** (rank fusion). Numbers below are for that app. Word search alone did not change.
+
+| Language | Written in | N | Word search hit@1 | Word hit@3 | Best matches (Param 2 + words) hit@1 | Best matches hit@3 | Only best matches found it | Only words found it |
 |---|---|---|---|---|---|---|---|---|
-| Marathi | Devanagari | 17 | 59% | 82% | 29% | 53% | 1 | 6 |
-| Marathi | romanised | 17 | 6% | 12% | 12% | 18% | 2 | 1 |
-| Hindi | Devanagari | 17 | 65% | 76% | 59% | 71% | 2 | 3 |
-| Hindi | romanised | 17 | 18% | 24% | 6% | 18% | 1 | 2 |
-| English | English | 16 | 75% | 88% | 81% | 88% | 1 | 1 |
+| Marathi | Devanagari | 17 | 59% | 82% | 71% | 88% | 2 | 1 |
+| Marathi | romanised | 17 | 6% | 12% | 18% | 35% | 4 | 0 |
+| Hindi | Devanagari | 17 | 65% | 76% | 76% | 88% | 2 | 0 |
+| Hindi | romanised | 17 | 18% | 24% | 24% | 35% | 3 | 1 |
+| English | English | 16 | 75% | 88% | 88% | 94% | 2 | 1 |
 
-**Rewording of the romanised questions (17 Dec).** 29 of the 34 romanised questions were reworded: Marathi case endings fixed ("kapsavar", "kandyavar"), and plain farmer words used in Hindi ("dawa batao", "illi") in place of formal ones ("niyantran", "keet", "upchar"). Same index, same vectors for every other question.
+**How the app got here** (right answer in the top 3, of 84 test questions):
 
-| Romanised, meaning hit@3 | Old wording (16 Dec) | New wording (17 Dec) |
-|---|---|---|
-| Marathi | 18% (3 of 17) | 18% (3 of 17) |
-| Hindi | 41% (7 of 17) | 18% (3 of 17) |
+| Version | Found |
+|---|---|
+| 16 Dec, records embedded as "crop: question", romanised questions in old wording | 41 |
+| 16 Dec, records embedded as "crop: question" + answer (section 3), old wording | 45 |
+| Same, romanised questions reworded on 17 Dec (see below) | 41 |
+| **17 Dec, shipped: + "crop: question" query wording + rank fusion** | **57** |
 
-- **Fact:** the more natural Hindi wording finds fewer right answers. Word search did not change for Hindi (24%) and rose for Marathi (6% → 12%).
-- **Inference, not tested:** formal words like "niyantran" (control) are closer to how KCC records are written than "dawa batao" (tell me the medicine).
-- **Decision:** we keep the new wording, because it is closer to how farmers type. Going back to the old wording to get a better score would be choosing the test to fit the result.
+**Facts:**
+- The shipped app beats word search on every row. Before, word search was ahead for Marathi in Devanagari (82% vs 53%).
+- Romanised questions are still the weakest (35%).
+- **The shipped combination was not one of the variants fixed before the section 10 run**, which tested each change alone. It was measured after shipping, on the same 84 questions used to choose everything else, so 57 is likely optimistic. The human marks (section 9) are made on this shipped version.
 
-**Compared with the first version** (crop: question, 40,422 records), meaning search hit@3 changed like this. The romanised rows use the old wording, because the first version was only measured on it:
+**Rewording of the romanised questions (17 Dec).** 29 of the 34 romanised questions were reworded: Marathi case endings fixed ("kapsavar", "kandyavar"), and plain farmer words used in Hindi ("dawa batao", "illi") in place of formal ones ("niyantran", "keet", "upchar"). With the pipeline of that time, Hindi romanised meaning hit@3 fell from 41% (7 of 17) to 18% (3 of 17); Marathi stayed at 18%. We kept the new wording, because it is closer to how farmers type; going back to the old wording for a better score would be choosing the test to fit the result. The earlier wording is kept in `eval/questions_romanised_draft_v1.jsonl`.
 
-| Language and script | First version | Now |
-|---|---|---|
-| Marathi, Devanagari | 41% | 53% |
-| Hindi, Devanagari | 65% | 71% |
-| Hindi, romanised (old wording) | 24% | 41% |
-| Marathi, romanised (old wording) | 24% | 18% |
-| English | 94% | 88% |
-
-With the same wording, that is +4 of 84 questions overall. With the new wording the app finds 41 of 84. The gain in the full app is smaller than in the raw comparison in section 3, because the app also groups same advice and prefers the farmer's language.
-
-**What the tables show (facts):**
-- **Marathi in Devanagari:** word search is still better (82% vs 53% hit@3).
-- **Hindi:** the two methods are close.
-- **English:** both reach 88%.
-- **Romanised text:** both are weak. Meaning search does better than word search there.
-- On most rows, each method finds questions the other misses.
-
-**Product decision based on this:** the app always shows the word-search list next to the meaning results.
+**Product decision:** the app still shows the word-search list next to "Best matches", so a farmer can compare.
 
 ## 5. Results on held-out KCC records
 
-| Answer language | N | Word search hit@3 | Meaning hit@3 (now) | Meaning hit@3 (first version) |
-|---|---|---|---|---|
-| Marathi | 150 | 31% | 16% | 17% |
-| Hindi | 150 | 20% | 27% | 27% |
-| English | 150 | 19% | 15% | 19% |
+| Answer language | N | Word search hit@3 | Best matches hit@3 (shipped, 17 Dec) | Meaning hit@3 (16 Dec) | Meaning hit@3 (first version) |
+|---|---|---|---|---|---|
+| Marathi | 150 | 31% | 35% | 16% | 17% |
+| Hindi | 150 | 20% | 29% | 27% | 27% |
+| English | 150 | 19% | 19% | 15% | 19% |
 
-These rates are low for both methods, partly because of the strict 25% overlap rule (section 2). Treat them as a lower bound and use them only to compare.
+These rates are low for every method, partly because of the strict 25% overlap rule (section 2). Treat them as a lower bound and use them only to compare.
 
 ## 6. Telling farming questions from off-topic ones
 
 | | Typical best-match score (median) |
 |---|---|
-| Farming test questions | 0.814 |
+| Farming test questions | 0.880 |
 | Off-topic questions | 0.596 |
 
-The highest off-topic score was 0.734. With the 17 Dec wording, 3 of the 84 farming test questions score below 0.7089.
+The highest off-topic score was 0.734. With the shipped app, none of the 84 farming test questions scores below 0.7089. Off-topic questions name no crop, so their scores did not change.
 
 ### Cut-offs in the app (interim, 16 Dec)
 
@@ -131,16 +119,16 @@ The "not sure" decision uses **two thresholds on the best cosine score**. It is 
 
 | Tier | Rule | What the farmer sees | Share of questions (test / prepared / held-out / off-topic) |
 |---|---|---|---|
-| Sure | score ≥ 0.9387 | Up to 3 past answers | 0% / 0% / 0% / 0% |
-| Weak | 0.7089 ≤ score < 0.9387 | Answers greyed, with a warning | 96% / 97% / 97% / 7% |
-| Not sure | score < 0.7089 | No answers; KCC helpline 1800-180-1551 | 4% / 3% / 3% / 93% |
+| Sure | score ≥ 0.9387 | Up to 3 past answers | 1% / 0% / 0% / 0% |
+| Weak | 0.7089 ≤ score < 0.9387 | Answers greyed, with a warning | 99% / 99% / 97% / 7% |
+| Not sure | score < 0.7089 | No answers; KCC helpline 1800-180-1551 | 0% / 1% / 3% / 93% |
 
-The shares come from the saved vectors of each set (17 Dec wording): 84 test questions, 130 prepared, 450 held-out, and 15 of the 16 off-topic questions.
+The shares come from the saved vectors of each set (shipped app, 17 Dec): 84 test questions, 130 prepared, 450 held-out, and 15 of the 16 off-topic questions.
 
 **How the cut-offs were chosen:**
-- **Sure (0.9387):** `scripts/calibrate.py` picked the lowest score at which at most 10% of answers are wrong by the automatic rule. No test question reaches it.
+- **Sure (0.9387):** `scripts/calibrate.py` picked the lowest score at which at most 10% of answers are wrong by the automatic rule (16 Dec). One test question reaches it in the shipped app.
 - **Weak (0.7089):** the automatic step had set 0.860, which put 78% of the 550 calibration questions under "not sure". The owner chose an interim fix instead: the lowest score that keeps almost every farming test question while letting at most 10% of off-topic questions through (1 of 16 did).
-- **Consequence (fact):** today every farming question that is answered is in the "weak" tier, with a warning. We think that is the honest label, given section 4.
+- **Consequence (fact):** almost every farming question that is answered is in the "weak" tier, with a warning. We think that is the honest label, given section 4.
 - **Plan:** replace both cut-offs with ones computed from human judgements (section 9, `scripts/calibrate_human.py`).
 
 ## 7. Speed, cost and model behaviour
@@ -155,7 +143,7 @@ The shares come from the saved vectors of each set (17 Dec wording): 84 test que
 | Same meaning, English vs Indian language | 0.853 and 0.830, vs 0.413 and 0.432 for unrelated text |
 | Longest text tested | 4,000 characters, OK |
 | API credits for the current index | 292.19 for 45,000 records (question + answer) |
-| API credits used in total by 17 Dec | about 413 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples, the section 10 experiments (about 3.4), re-embedding the reworded questions (about 7). The portal's budget was raised to unlimited during the day. |
+| API credits used in total by 17 Dec | about 426 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples, the section 10 experiments (about 3.4), re-embedding the reworded questions (about 7) and the prepared questions in the "crop: question" wording. The portal's budget was raised to unlimited during the day. |
 | Cost to us in rupees | ₹0: the organisers provide the API; hosting is on a free tier |
 
 ## 8. Failures worth knowing about
@@ -169,7 +157,7 @@ The shares come from the saved vectors of each set (17 Dec wording): 84 test que
 
 ## 9. Judged by people (pending)
 
-Status: `reports/manual_review.csv` (regenerated for the current index) has the top 3 word-search and top 3 meaning results for each of the 84 test questions. The team marks every row 0 (wrong), 1 (partly right) or 2 (right). Then:
+Status: `reports/manual_review.csv` (regenerated on 17 Dec for the shipped app, before any marks were made) has the top 3 word-search and top 3 "Best matches" results for each of the 84 test questions (method `meaning` in the CSV). The team marks every row 0 (wrong), 1 (partly right) or 2 (right). Then:
 
 ```bash
 python3 scripts/calibrate_human.py --write
@@ -177,17 +165,17 @@ python3 scripts/calibrate_human.py --write
 
 That command writes `reports/HUMAN_EVAL.md` (hit rates as judged by people) and sets the cut-offs from those judgements. It uses saved vectors and makes no API calls. This section will be replaced with those results.
 
-The CSV was made before the 17 Dec rewording, so its romanised rows hold the old wording. Their vectors are kept (`eval/questions_romanised_draft_v1.jsonl`, saved as source `eval_old`, never suggested to farmers) so the marks still line up with the scores.
+The vectors of the romanised questions in their old wording are also kept (`eval/questions_romanised_draft_v1.jsonl`, source `eval_old`, never suggested to farmers), so the 16 Dec numbers can be reproduced.
 
-## 10. Experiments run but not shipped (17 Dec)
+## 10. Experiments, then shipped (17 Dec)
 
-Two ideas to find better answers were tested on 17 Dec with `scripts/experiments.py`. The numbers below use the reworded romanised questions (section 4). Full table: [`reports/experiments.md`](reports/experiments.md). **The app does not use either one.** A team member was already marking the current results by hand (section 9), and changing the ranking would have made those marks out of date.
+Two ideas to find better answers were tested on 17 Dec with `scripts/experiments.py`. The numbers below use the reworded romanised questions (section 4). Full table: [`reports/experiments.md`](reports/experiments.md). They were run as report-only, because marking by hand (section 9) was planned on the existing ranking. The marking had not started yet, so the owner then decided to ship both (A and B1) the same day. The table below compares each change alone against the app of that time; section 4 gives the shipped combination (57 of 84).
 
 The rule was written down before the run: a change counts only if it finds at least 3 more of the 84 test questions, at least 3 points more of the held-out questions, and lets no more off-topic questions through.
 
 | Variant | Test questions (of 84) | Held-out (of 450) | Off-topic above the weak cut-off (of 16) | Meets the rule |
 |---|---|---|---|---|
-| Current app (meaning search) | 41 | 86 (19.1%) | 1 | – |
+| App of that time (meaning search) | 41 | 86 (19.1%) | 1 | – |
 | A. Rank fusion of meaning and word lists (no extra model calls) | 51 (+10) | 115 (25.6%) | 1 (unchanged) | yes |
 | B1. Query sent as "crop: question" (crop found by word rules) | 58 (+17) | 109 (24.2%) | 1 | yes |
 | B2. Query prefixed with "FARMER ASKED ABOUT" | 23 (−18) | 47 (10.4%) | 7 | no |
@@ -199,11 +187,11 @@ The rule was written down before the run: a change counts only if it finds at le
 
 **Cautions:**
 - The automatic "right answer" rule checks the crop, and B1 pushes results toward the crop it names. Part of B1's gain on this measure is therefore built in.
-- B1 raises the typical score from 0.814 to 0.880, so the cut-offs would have to be set again.
+- B1 raises the typical score from 0.814 to 0.880. The interim cut-offs still separate farming from off-topic questions (section 6); they will be set again from the human marks.
 - The 84 test questions have been used several times now (section 11).
-- Combining A and B1 was not tested.
+- Combining A and B1 was not in the fixed plan; it was measured only after shipping (section 4). The app also keeps its "same advice" grouping, so the fusion step merges groups with the word list rather than single records.
 
-**Opinion:** B1, followed by rank fusion, is the first thing to adopt after the competition, once there are new marks by people and a fresh test set.
+**Opinion:** the gain is large enough to be worth shipping, but it needs confirming with the human marks and, after the competition, a fresh test set nobody has tuned on.
 
 ## 11. Limits of this evaluation
 

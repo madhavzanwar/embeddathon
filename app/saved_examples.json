@@ -5,7 +5,7 @@
    "query": "कापसावरील गुलाबी बोंडअळी नियंत्रण कसे करावे",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:56:49+00:00",
+   "saved_on": "2026-12-17T01:45:26+00:00",
    "response": {
     "query": "कापसावरील गुलाबी बोंडअळी नियंत्रण कसे करावे",
     "lang": "mr",
@@ -67,46 +67,6 @@
     ],
     "meaning": [
      {
-      "id": "kcc006042",
-      "question": "FARMER ASKED ABOUT FOR CONTROL ATTACK OF PINK BOLLWORM ON COTTON CROP ?",
-      "answer": "कापूस पिकावरील गुलाबी बोन्ड अळी नियंत्रणासाठी :- प्रोक्लेम ५ ग्राम प्रति १५ लिटर पाण्यामध्ये घेऊन फवारणी करावी .",
-      "answer_display": "कापूस पिकावरील गुलाबी बोन्ड अळी नियंत्रणासाठी :- प्रोक्लेम ५ ग्राम प्रति १५ लिटर पाण्यामध्ये घेऊन फवारणी करावी .",
-      "crop": "Cotton (Kapas)",
-      "district": "Jalgaon",
-      "state": "Maharashtra",
-      "date": "2021-11-23",
-      "answer_lang": "mr",
-      "score": 0.7976,
-      "same_lang": true,
-      "has_dose": true,
-      "group_size": 1,
-      "group_years": [
-       "2021",
-       "2021"
-      ],
-      "members": []
-     },
-     {
-      "id": "kcc005937",
-      "question": "ASKED ABOUT PINK BALL WARM ?",
-      "answer": "(गुलाबी) बोंडअळीचे व्यवस्थापन-लॅमडा साहॅलोथ्रीन ५ इसी २ मी.ली./1मिलि पाण्यामध्ये घेऊन फवारणी करावी.",
-      "answer_display": "(गुलाबी) बोंडअळीचे व्यवस्थापन-लॅमडा साहॅलोथ्रीन ५ इसी २ मी.ली./1मिलि पाण्यामध्ये घेऊन फवारणी करावी.",
-      "crop": "Cotton (Kapas)",
-      "district": "Amravati",
-      "state": "Maharashtra",
-      "date": "2021-11-16",
-      "answer_lang": "mr",
-      "score": 0.7932,
-      "same_lang": true,
-      "has_dose": true,
-      "group_size": 1,
-      "group_years": [
-       "2021",
-       "2021"
-      ],
-      "members": []
-     },
-     {
       "id": "kcc008157",
       "question": "FARMER ASKED ABOUT ATTACK OF PINK BOLL WORM IN COTTON ?",
       "answer": "कापूस - गुलाबी बोन्ड अळी नियंत्रण - प्रतिबंधात्मक उपाय -निंबोळि अर्क २० मिली /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.",
@@ -116,7 +76,7 @@
       "state": "Maharashtra",
       "date": "2019-10-17",
       "answer_lang": "mr",
-      "score": 0.7876,
+      "score": 0.8929,
       "same_lang": true,
       "has_dose": true,
       "group_size": 2,
@@ -133,6 +93,46 @@
         "state": "Maharashtra"
        }
       ]
+     },
+     {
+      "id": "kcc000417",
+      "question": "ASKEED ABOUT ATTACK OF PINK BOLLWORM ON COTTON ?",
+      "answer": "गुलाबी बोन्ड अळी नियंत्रण - टाकूमी 5 ग्रॅम / 15 लिटर पाण्यामध्ये घेऊन फवारणी करावी.(फ्लूबेन्डामाईंड २०% WGD)",
+      "answer_display": "गुलाबी बोन्ड अळी नियंत्रण - टाकूमी 5 ग्रॅम / 15 लिटर पाण्यामध्ये घेऊन फवारणी करावी.(फ्लूबेन्डामाईंड २०% wgd)",
+      "crop": "Cotton (Kapas)",
+      "district": "Akola",
+      "state": "Maharashtra",
+      "date": "2020-12-11",
+      "answer_lang": "mr",
+      "score": 0.8783,
+      "same_lang": true,
+      "has_dose": true,
+      "group_size": 1,
+      "group_years": [
+       "2020",
+       "2020"
+      ],
+      "members": []
+     },
+     {
+      "id": "kcc035295",
+      "question": "FARMER ASKED ABOUT CONTROL OF ATTACK OF PINK BOLLWORM ON COTTON?",
+      "answer": "कापूस पिकावरील बोंडअळी नियंत्रण - थायोडीकरब ७५ % डब्लू पी - ३० ग्राम/ १५ लिटर पाण्यात घेऊन फवारणी करावी.",
+      "answer_display": "कापूस पिकावरील बोंडअळी नियंत्रण - थायोडीकरब ७५ % डब्लू पी - ३० ग्राम/ १५ लिटर पाण्यात घेऊन फवारणी करावी.",
+      "crop": "Cotton (Kapas)",
+      "district": "Aurangabad",
+      "state": "Maharashtra",
+      "date": "2019-12-15",
+      "answer_lang": "mr",
+      "score": 0.8728,
+      "same_lang": true,
+      "has_dose": true,
+      "group_size": 1,
+      "group_years": [
+       "2019",
+       "2019"
+      ],
+      "members": []
      }
     ],
     "not_sure": false,
@@ -149,11 +149,11 @@
      "state": [
       {
        "value": "Maharashtra",
-       "n": 18
+       "n": 17
       },
       {
        "value": "Haryana",
-       "n": 1
+       "n": 2
       },
       {
        "value": "Uttar Pradesh",
@@ -166,17 +166,17 @@
      "state": null
     },
     "query_source": "live",
-    "top1": 0.7976,
-    "margin": 0.01,
+    "top1": 0.8982,
+    "margin": 0.0201,
     "calibrated": true,
-    "reason": "top1 0.798 < 0.939"
+    "reason": "top1 0.898 < 0.939"
    }
   },
   {
    "query": "सोयाबीन पिकावर पाने खाणारी अळी आली आहे उपाय सांगा",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:56:51+00:00",
+   "saved_on": "2026-12-17T01:45:27+00:00",
    "response": {
     "query": "सोयाबीन पिकावर पाने खाणारी अळी आली आहे उपाय सांगा",
     "lang": "mr",
@@ -238,6 +238,41 @@
     ],
     "meaning": [
      {
+      "id": "kcc000645",
+      "question": "asking about ATTACK OF LEAF EATING CATERPILLAR in soybean ?",
+      "answer": "सोयाबीन वरील पाने खाणारी अळी नियंत्रणासाठी - प्रतिबंधात्मक उपाय -निंबोळि अर्क ३० मिली / १५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.धन्यवाद",
+      "answer_display": "सोयाबीन वरील पाने खाणारी अळी नियंत्रणासाठी - प्रतिबंधात्मक उपाय -निंबोळि अर्क ३० मिली / १५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.धन्यवाद",
+      "crop": "Soybean (bhat)",
+      "district": "Ahmadnagar",
+      "state": "Maharashtra",
+      "date": "2019-07-25",
+      "answer_lang": "mr",
+      "score": 0.8897,
+      "same_lang": true,
+      "has_dose": true,
+      "group_size": 3,
+      "group_years": [
+       "2019",
+       "2019"
+      ],
+      "members": [
+       {
+        "answer_display": "सोयाबीन पीक यामधील अळी नियंत्रणा साठी-:-निंबोळि अर्क ३० मिलि /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी .",
+        "answer": "सोयाबीन पीक यामधील अळी नियंत्रणा साठी-:-निंबोळि अर्क ३० मिलि /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी .",
+        "date": "2019-07-15",
+        "district": "Nasik",
+        "state": "Maharashtra"
+       },
+       {
+        "answer_display": "सोयाबीन -निंबोळि अर्क ३० मिली /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.",
+        "answer": "सोयाबीन -निंबोळि अर्क ३० मिली /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.",
+        "date": "2019-07-21",
+        "district": "Buldana",
+        "state": "Maharashtra"
+       }
+      ]
+     },
+     {
       "id": "kcc023922",
       "question": "FARMERASKING ABOUT ATTACK OF LEAF EATING CATERPILLAR -SOYABEAN?",
       "answer": "सोयाबीन पाने खाणारी अळी - प्रोक्लेम ५ ग्रॅम/१५ लिटर पाण्यामध्ये घेऊन फवारणी करावी.(इमामेक्टीन बेन्झोएट ५%SG)-",
@@ -247,10 +282,10 @@
       "state": "Maharashtra",
       "date": "2019-08-21",
       "answer_lang": "mr",
-      "score": 0.8598,
+      "score": 0.886,
       "same_lang": true,
       "has_dose": true,
-      "group_size": 4,
+      "group_size": 3,
       "group_years": [
        "2019",
        "2019"
@@ -264,16 +299,9 @@
         "state": "Maharashtra"
        },
        {
-        "answer_display": "सोयाबीन पाने खाणारी अळी क्लोरोपायरीफोस 30 मिलि /१५ लिटर पाण्यात घेवून फवारणी करावी.",
-        "answer": "सोयाबीन पाने खाणारी अळी क्लोरोपायरीफोस 30 मिलि /१५ लिटर पाण्यात घेवून फवारणी करावी.",
-        "date": "2019-07-29",
-        "district": "Hingoli",
-        "state": "Maharashtra"
-       },
-       {
-        "answer_display": "सोयाबीन पाने खाणारी अळी नियंत्रण-क्लोरोपायरीफोस 30 मिलि /१५ लिटर पाण्यात घेवून फवारणी करावी.",
-        "answer": "सोयाबीन पाने खाणारी अळी नियंत्रण-क्लोरोपायरीफोस 30 मिलि /१५ लिटर पाण्यात घेवून फवारणी करावी.",
-        "date": "2019-07-28",
+        "answer_display": "सोयाबेन अळी नियंत्रण : प्रोक्लेम ५ ग्रॅम/१५ लिटर पाण्यामध्ये घेऊन फवारणी करावी.(इमामेक्टीन बेन्झोएट ५ %sg)-",
+        "answer": "सोयाबेन अळी नियंत्रण : प्रोक्लेम ५ ग्रॅम/१५ लिटर पाण्यामध्ये घेऊन फवारणी करावी.(इमामेक्टीन बेन्झोएट ५ %SG)-",
+        "date": "2019-09-06",
         "district": "Nanded",
         "state": "Maharashtra"
        }
@@ -289,10 +317,10 @@
       "state": "Maharashtra",
       "date": "2019-09-01",
       "answer_lang": "mr",
-      "score": 0.8611,
+      "score": 0.8846,
       "same_lang": true,
       "has_dose": true,
-      "group_size": 3,
+      "group_size": 4,
       "group_years": [
        "2019",
        "2019"
@@ -311,33 +339,12 @@
         "date": "2019-08-16",
         "district": "Nasik",
         "state": "Maharashtra"
-       }
-      ]
-     },
-     {
-      "id": "kcc000645",
-      "question": "asking about ATTACK OF LEAF EATING CATERPILLAR in soybean ?",
-      "answer": "सोयाबीन वरील पाने खाणारी अळी नियंत्रणासाठी - प्रतिबंधात्मक उपाय -निंबोळि अर्क ३० मिली / १५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.धन्यवाद",
-      "answer_display": "सोयाबीन वरील पाने खाणारी अळी नियंत्रणासाठी - प्रतिबंधात्मक उपाय -निंबोळि अर्क ३० मिली / १५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.धन्यवाद",
-      "crop": "Soybean (bhat)",
-      "district": "Ahmadnagar",
-      "state": "Maharashtra",
-      "date": "2019-07-25",
-      "answer_lang": "mr",
-      "score": 0.8623,
-      "same_lang": true,
-      "has_dose": true,
-      "group_size": 2,
-      "group_years": [
-       "2019",
-       "2019"
-      ],
-      "members": [
+       },
        {
-        "answer_display": "सोयाबीन पीक यामधील अळी नियंत्रणा साठी-:-निंबोळि अर्क ३० मिलि /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी .",
-        "answer": "सोयाबीन पीक यामधील अळी नियंत्रणा साठी-:-निंबोळि अर्क ३० मिलि /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी .",
-        "date": "2019-07-15",
-        "district": "Nasik",
+        "answer_display": "सोयाबीन पिकावरील अली नियंत्रणासाठी :- इमामेक्टीन बेंजोएट १०० ग्राम प्रति २०० लिटर पाण्यामधून फवारणी करावी धन्यवाद",
+        "answer": "सोयाबीन पिकावरील अली नियंत्रणासाठी :- इमामेक्टीन बेंजोएट १०० ग्राम प्रति २०० लिटर पाण्यामधून फवारणी करावी धन्यवाद",
+        "date": "2019-08-13",
+        "district": "Parbhani",
         "state": "Maharashtra"
        }
       ]
@@ -351,19 +358,7 @@
      "crop": [
       {
        "value": "Soybean (bhat)",
-       "n": 16
-      },
-      {
-       "value": "Groundnut (pea nut/mung phalli)",
-       "n": 1
-      },
-      {
-       "value": "Maize (Makka)",
-       "n": 1
-      },
-      {
-       "value": "Pigeon pea (red gram/arhar/tur)",
-       "n": 1
+       "n": 19
       },
       {
        "value": "Sesame (Gingelly/Til)/Sesamum",
@@ -382,17 +377,17 @@
      "state": null
     },
     "query_source": "live",
-    "top1": 0.8623,
-    "margin": -0.0025,
+    "top1": 0.8897,
+    "margin": 0.0051,
     "calibrated": true,
-    "reason": "top1 0.862 < 0.939"
+    "reason": "top1 0.890 < 0.939"
    }
   },
   {
    "query": "कपास में गुलाबी सुंडी का नियंत्रण कैसे करें",
    "lang": "hi",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:56:54+00:00",
+   "saved_on": "2026-12-17T01:45:27+00:00",
    "response": {
     "query": "कपास में गुलाबी सुंडी का नियंत्रण कैसे करें",
     "lang": "hi",
@@ -463,7 +458,7 @@
       "state": "Uttar Pradesh",
       "date": "2020-09-26",
       "answer_lang": "hi",
-      "score": 0.8767,
+      "score": 0.8992,
       "same_lang": true,
       "has_dose": true,
       "group_size": 1,
@@ -474,18 +469,18 @@
       "members": []
      },
      {
-      "id": "kcc028678",
-      "question": "Information regarding control of bandar panja in cotton?",
-      "answer": "कपास में भिन्डी पत्ता/मोर पंजा, की रोकथाम कैसे करें?कपास में भिन्डी पत्ता की रोकथाम के लिए आप 2.5 किलो यूरिया+500 ग्राम जिंक को 100 लीटर पानी में मिलाकर/ एकर स्प्रे करें.",
-      "answer_display": "कपास में भिन्डी पत्ता/मोर पंजा, की रोकथाम कैसे करें?कपास में भिन्डी पत्ता की रोकथाम के लिए आप 2.5 किलो यूरिया+500 ग्राम जिंक को 100 लीटर पानी में मिलाकर/ एकर स्प्रे करें.",
+      "id": "kcc020488",
+      "question": "how to control weeds in cotton crop?",
+      "answer": "कपास में खरपतवार नियंत्रण के लिए आप निराई गोड़ाई करवा सकते है |",
+      "answer_display": "कपास में खरपतवार नियंत्रण के लिए आप निराई गोड़ाई करवा सकते है |",
       "crop": "Cotton (Kapas)",
       "district": "Hissar",
       "state": "Haryana",
-      "date": "2019-07-22",
+      "date": "2019-08-04",
       "answer_lang": "hi",
-      "score": 0.8489,
+      "score": 0.8845,
       "same_lang": true,
-      "has_dose": true,
+      "has_dose": false,
       "group_size": 1,
       "group_years": [
        "2019",
@@ -494,24 +489,32 @@
       "members": []
      },
      {
-      "id": "kcc031165",
-      "question": "Farmer need information regarding control measures of Grey or Areolate mildew in Cotton crop?",
-      "answer": "कपास की फसल में मृदुल चुर्णासिता के नियंत्रण के लिए वेटेबल सल्फर 30 ग्राम /पंप की दर से छिड़काव करे |",
-      "answer_display": "कपास की फसल में मृदुल चुर्णासिता के नियंत्रण के लिए वेटेबल सल्फर 30 ग्राम /पंप की दर से छिड़काव करे |",
+      "id": "kcc008157",
+      "question": "FARMER ASKED ABOUT ATTACK OF PINK BOLL WORM IN COTTON ?",
+      "answer": "कापूस - गुलाबी बोन्ड अळी नियंत्रण - प्रतिबंधात्मक उपाय -निंबोळि अर्क २० मिली /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.",
+      "answer_display": "कापूस - गुलाबी बोन्ड अळी नियंत्रण - प्रतिबंधात्मक उपाय -निंबोळि अर्क २० मिली /१५ लीटर पाण्यामध्ये घेऊन फवारणी करावी.",
       "crop": "Cotton (Kapas)",
-      "district": "Chhindwara",
-      "state": "Madhya Pradesh",
-      "date": "2019-10-25",
-      "answer_lang": "hi",
-      "score": 0.8379,
-      "same_lang": true,
+      "district": "Jalgaon",
+      "state": "Maharashtra",
+      "date": "2019-10-17",
+      "answer_lang": "mr",
+      "score": 0.8848,
+      "same_lang": false,
       "has_dose": true,
-      "group_size": 1,
+      "group_size": 2,
       "group_years": [
        "2019",
        "2019"
       ],
-      "members": []
+      "members": [
+       {
+        "answer_display": "कापूस गुलाबी बोन्ड अळी नियंत्रण -अँप्लिगो ५ मिली / १५ लिटर पाण्यामध्ये घेऊन फवारणी करावी.( क्लोरँत्रनिलीप्रोल )",
+        "answer": "कापूस गुलाबी बोन्ड अळी नियंत्रण -अँप्लिगो ५ मिली / १५ लिटर पाण्यामध्ये घेऊन फवारणी करावी.( क्लोरँत्रनिलीप्रोल )",
+        "date": "2019-09-19",
+        "district": "Parbhani",
+        "state": "Maharashtra"
+       }
+      ]
      }
     ],
     "not_sure": false,
@@ -522,11 +525,7 @@
      "crop": [
       {
        "value": "Cotton (Kapas)",
-       "n": 18
-      },
-      {
-       "value": "Pigeon pea (red gram/arhar/tur)",
-       "n": 2
+       "n": 20
       }
      ],
      "state": [
@@ -553,17 +552,17 @@
      "state": null
     },
     "query_source": "live",
-    "top1": 0.8767,
-    "margin": 0.0388,
+    "top1": 0.8992,
+    "margin": 0.0144,
     "calibrated": true,
-    "reason": "top1 0.877 < 0.939"
+    "reason": "top1 0.899 < 0.939"
    }
   },
   {
    "query": "धान की फसल में पत्तियां पीली पड़ रही हैं क्या डालें",
    "lang": "hi",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:57:07+00:00",
+   "saved_on": "2026-12-17T01:45:28+00:00",
    "response": {
     "query": "धान की फसल में पत्तियां पीली पड़ रही हैं क्या डालें",
     "lang": "hi",
@@ -634,7 +633,7 @@
       "state": "Uttar Pradesh",
       "date": "2019-09-22",
       "answer_lang": "hi",
-      "score": 0.8608,
+      "score": 0.8847,
       "same_lang": true,
       "has_dose": true,
       "group_size": 2,
@@ -653,22 +652,22 @@
       ]
      },
      {
-      "id": "kcc040507",
-      "question": "Information about of Paddy leaves are turning red ?",
-      "answer": "श्रीमान जी धान की पत्तियां लाल हो रही है तो आप 15 लीटर पानी में 100 ग्राम यूरिया 70 ग्राम जिंक घोलकर स्प्रे करें",
-      "answer_display": "धान की पत्तियां लाल हो रही है तो आप 15 लीटर पानी में 100 ग्राम यूरिया 70 ग्राम जिंक घोलकर स्प्रे करें",
-      "crop": "Paddy (Dhan)",
-      "district": "Azamgarh",
+      "id": "kcc006856",
+      "question": "Provide about information of sucking pest insect and fungal disease control in Black Gram ?",
+      "answer": "श्रीमान जी उड़द की फसल में पत्तियां पीली पड़ गई हैं इसकी रोकथाम के लिए इमिडाक्लोप्रिड 17.8 % SL 100ml + कॉपर ऑक्सिक्लोराइड 50% डब्ल्यूपी 400 ग्राम प्रति एकड़ 200 लीटर पानी में घोल बनाकर छिड़काव करें |",
+      "answer_display": "उड़द की फसल में पत्तियां पीली पड़ गई हैं इसकी रोकथाम के लिए इमिडाक्लोप्रिड 17.8 % SL 100ml + कॉपर ऑक्सिक्लोराइड 50% डब्ल्यूपी 400 ग्राम प्रति एकड़ 200 लीटर पानी में घोल बनाकर छिड़काव करें |",
+      "crop": "Black Gram (urd bean)",
+      "district": "Aligarh",
       "state": "Uttar Pradesh",
-      "date": "2023-09-04",
+      "date": "2021-09-19",
       "answer_lang": "hi",
-      "score": 0.8538,
+      "score": 0.7295,
       "same_lang": true,
       "has_dose": true,
       "group_size": 1,
       "group_years": [
-       "2023",
-       "2023"
+       "2021",
+       "2021"
       ],
       "members": []
      },
@@ -682,7 +681,7 @@
       "state": "Uttar Pradesh",
       "date": "2019-06-26",
       "answer_lang": "hi",
-      "score": 0.8407,
+      "score": 0.8715,
       "same_lang": true,
       "has_dose": true,
       "group_size": 2,
@@ -709,20 +708,20 @@
      "crop": [
       {
        "value": "Paddy (Dhan)",
-       "n": 19
-      },
-      {
-       "value": "Wheat",
-       "n": 1
+       "n": 20
       }
      ],
      "state": [
       {
        "value": "Uttar Pradesh",
-       "n": 14
+       "n": 10
       },
       {
-       "value": "Maharashtra",
+       "value": "Madhya Pradesh",
+       "n": 4
+      },
+      {
+       "value": "Odisha",
        "n": 2
       },
       {
@@ -730,15 +729,11 @@
        "n": 1
       },
       {
+       "value": "Gujarat",
+       "n": 1
+      },
+      {
        "value": "Haryana",
-       "n": 1
-      },
-      {
-       "value": "Himachal Pradesh",
-       "n": 1
-      },
-      {
-       "value": "Madhya Pradesh",
        "n": 1
       }
      ]
@@ -748,17 +743,17 @@
      "state": null
     },
     "query_source": "live",
-    "top1": 0.8608,
-    "margin": 0.0201,
+    "top1": 0.8847,
+    "margin": 0.0132,
     "calibrated": true,
-    "reason": "top1 0.861 < 0.939"
+    "reason": "top1 0.885 < 0.939"
    }
   },
   {
    "query": "How to control pink bollworm in cotton",
    "lang": "en",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:57:12+00:00",
+   "saved_on": "2026-12-17T01:45:29+00:00",
    "response": {
     "query": "How to control pink bollworm in cotton",
     "lang": "en",
@@ -829,7 +824,7 @@
       "state": "Maharashtra",
       "date": "2019-10-17",
       "answer_lang": "mr",
-      "score": 0.8891,
+      "score": 0.9162,
       "same_lang": false,
       "has_dose": true,
       "group_size": 3,
@@ -864,7 +859,7 @@
       "state": "Maharashtra",
       "date": "2021-11-23",
       "answer_lang": "mr",
-      "score": 0.8976,
+      "score": 0.9202,
       "same_lang": false,
       "has_dose": true,
       "group_size": 1,
@@ -875,16 +870,16 @@
       "members": []
      },
      {
-      "id": "kcc002622",
-      "question": "Asking about Control of Pink Boll worm of Cotton ?",
-      "answer": "कपाशीवरील बोडअळी नियंत्रणासाठी - कामगंध तसेच प्रकाश सापळ्यांचा वापर करावा एकरी १० पक्षी थांबे लावावे. हिरवी बोंडे फोडून अळीचे सर्वेक्षण करावे. सुरुवातीच्या काळात निंबोळी अर्काची फवारणी करावी आणि प्रोफेनोफॉस २ मिलि प्रति लिटर पाण्यासाठी फवारणी करावी. अधूनमधून कीडग्रस्त गळालेली पाने, फुले, बोंडे गोळा करून नष्ट करा.",
-      "answer_display": "कपाशीवरील बोडअळी नियंत्रणासाठी - कामगंध तसेच प्रकाश सापळ्यांचा वापर करावा एकरी १० पक्षी थांबे लावावे. हिरवी बोंडे फोडून अळीचे सर्वेक्षण करावे. सुरुवातीच्या काळात निंबोळी अर्काची फवारणी करावी आणि प्रोफेनोफॉस २ मिलि प्रति लिटर पाण्यासाठी फवारणी करावी. अधूनमधून कीडग्रस्त गळालेली पाने, फुले, बोंडे गोळा करून नष्ट करा.",
+      "id": "kcc035295",
+      "question": "FARMER ASKED ABOUT CONTROL OF ATTACK OF PINK BOLLWORM ON COTTON?",
+      "answer": "कापूस पिकावरील बोंडअळी नियंत्रण - थायोडीकरब ७५ % डब्लू पी - ३० ग्राम/ १५ लिटर पाण्यात घेऊन फवारणी करावी.",
+      "answer_display": "कापूस पिकावरील बोंडअळी नियंत्रण - थायोडीकरब ७५ % डब्लू पी - ३० ग्राम/ १५ लिटर पाण्यात घेऊन फवारणी करावी.",
       "crop": "Cotton (Kapas)",
-      "district": "Parbhani",
+      "district": "Aurangabad",
       "state": "Maharashtra",
-      "date": "2019-08-27",
+      "date": "2019-12-15",
       "answer_lang": "mr",
-      "score": 0.8956,
+      "score": 0.9005,
       "same_lang": false,
       "has_dose": true,
       "group_size": 1,
@@ -909,11 +904,15 @@
      "state": [
       {
        "value": "Maharashtra",
-       "n": 17
+       "n": 16
       },
       {
        "value": "Madhya Pradesh",
        "n": 3
+      },
+      {
+       "value": "Haryana",
+       "n": 1
       }
      ]
     },
@@ -922,17 +921,17 @@
      "state": null
     },
     "query_source": "live",
-    "top1": 0.8976,
-    "margin": -0.0065,
+    "top1": 0.9202,
+    "margin": 0.0157,
     "calibrated": true,
-    "reason": "top1 0.898 < 0.939"
+    "reason": "top1 0.920 < 0.939"
    }
   },
   {
    "query": "Yellow leaves in paddy what fertilizer to apply",
    "lang": "en",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:57:16+00:00",
+   "saved_on": "2026-12-17T01:45:29+00:00",
    "response": {
     "query": "Yellow leaves in paddy what fertilizer to apply",
     "lang": "en",
@@ -994,37 +993,37 @@
     ],
     "meaning": [
      {
-      "id": "kcc031556",
-      "question": "QUERY ABOUT YELLOWING OF LEAVES AND FERTILIZER APPLICATION IN RICE",
-      "answer": "APPLY 5 KG POTASH PER BIGHA AS FOLIAR APPLICATION IN THE FIELD",
-      "answer_display": "Apply 5 kg potash per bigha as foliar application in the field",
+      "id": "kcc043714",
+      "question": "Information about control of leaves turning light yellow in paddy crop..?",
+      "answer": "श्रीमान जी धान की फसल में पत्तियों के पीलेपन के नियंत्रण हेतु कॉपर ऑक्सिक्लोराइड 50 % WP @ 2 ग्राम मात्रा प्रति लीटर पानी में घोल बनाकर स्प्रे करें..|",
+      "answer_display": "धान की फसल में पत्तियों के पीलेपन के नियंत्रण हेतु कॉपर ऑक्सिक्लोराइड 50 % WP @ 2 ग्राम मात्रा प्रति लीटर पानी में घोल बनाकर स्प्रे करें..|",
       "crop": "Paddy (Dhan)",
-      "district": "Lakhimpur",
-      "state": "Assam",
-      "date": "2021-03-10",
-      "answer_lang": "en",
-      "score": 0.8287,
-      "same_lang": true,
+      "district": "Deoria",
+      "state": "Uttar Pradesh",
+      "date": "2023-09-12",
+      "answer_lang": "hi",
+      "score": 0.8545,
+      "same_lang": false,
       "has_dose": true,
       "group_size": 1,
       "group_years": [
-       "2021",
-       "2021"
+       "2023",
+       "2023"
       ],
       "members": []
      },
      {
-      "id": "kcc033356",
-      "question": "REGARDING YELLOWING ON LEAVES OF PADDY PLANT",
-      "answer": "APPLY UREA FERTILIZER @ 2 KG PER KANAL AND SPRAY PROPACONAZOLE @ 1ML /LITER OF WATER.",
-      "answer_display": "Apply urea fertilizer @ 2 kg per kanal and spray propaconazole @ 1ML /liter of water.",
+      "id": "kcc000913",
+      "question": "Yellow leaf of paddy ..?",
+      "answer": "किसान भाई आप धान की फसल में NPK 19:19:19 @ 2 किलोग्राम प्रति एकड़ 200 लीटर पानी में घोलकर छिड़काव करे I",
+      "answer_display": "आप धान की फसल में NPK 19:19:19 @ 2 किलोग्राम प्रति एकड़ 200 लीटर पानी में घोलकर छिड़काव करे i",
       "crop": "Paddy (Dhan)",
-      "district": "Samba",
-      "state": "Jammu And Kashmir",
-      "date": "2019-08-20",
-      "answer_lang": "en",
-      "score": 0.8297,
-      "same_lang": true,
+      "district": "Saharanpur",
+      "state": "Uttar Pradesh",
+      "date": "2019-06-29",
+      "answer_lang": "hi",
+      "score": 0.8565,
+      "same_lang": false,
       "has_dose": true,
       "group_size": 1,
       "group_years": [
@@ -1034,39 +1033,24 @@
       "members": []
      },
      {
-      "id": "kcc021730",
-      "question": "Information Yellow Leaf Problem in Nursery of Paddy...?",
-      "answer": "महोदय जी आप जिंक सलफेट(25-30 ग्राम) + फेरस सलफेट(25-30 ग्राम)+ 50 ग्राम यूरिया/15 लीटर पानी के हिसाब से घोल बनाकर स्प्रे करे|",
-      "answer_display": "आप जिंक सलफेट(25-30 ग्राम) + फेरस सलफेट(25-30 ग्राम)+ 50 ग्राम यूरिया/15 लीटर पानी के हिसाब से घोल बनाकर स्प्रे करे|",
+      "id": "kcc031556",
+      "question": "QUERY ABOUT YELLOWING OF LEAVES AND FERTILIZER APPLICATION IN RICE",
+      "answer": "APPLY 5 KG POTASH PER BIGHA AS FOLIAR APPLICATION IN THE FIELD",
+      "answer_display": "Apply 5 kg potash per bigha as foliar application in the field",
       "crop": "Paddy (Dhan)",
-      "district": "Agra",
-      "state": "Uttar Pradesh",
-      "date": "2020-06-16",
-      "answer_lang": "hi",
-      "score": 0.8452,
-      "same_lang": false,
+      "district": "Lakhimpur",
+      "state": "Assam",
+      "date": "2021-03-10",
+      "answer_lang": "en",
+      "score": 0.8654,
+      "same_lang": true,
       "has_dose": true,
-      "group_size": 3,
+      "group_size": 1,
       "group_years": [
-       "2019",
-       "2020"
+       "2021",
+       "2021"
       ],
-      "members": [
-       {
-        "answer_display": "आप जिंक सलफेट 25 ग्राम + फेरस सलफेट 25 ग्राम + 100 ग्राम यूरिया/15 लीटर पानी में घोल बनाकर स्प्रे करे",
-        "answer": "किसान भाई आप जिंक सलफेट 25 ग्राम + फेरस सलफेट 25 ग्राम + 100 ग्राम यूरिया/15 लीटर पानी में घोल बनाकर स्प्रे करे",
-        "date": "2019-06-14",
-        "district": "Meerut",
-        "state": "Uttar Pradesh"
-       },
-       {
-        "answer_display": "आप यूरिया 15 gm+जिंक 5 gm/लीटर पानी में मिला कर स्प्रे करे |",
-        "answer": "महोदय आप यूरिया 15 gm+जिंक 5 gm/लीटर पानी में मिला कर स्प्रे करे |",
-        "date": "2019-09-22",
-        "district": "Saharanpur",
-        "state": "Uttar Pradesh"
-       }
-      ]
+      "members": []
      }
     ],
     "not_sure": false,
@@ -1077,11 +1061,7 @@
      "crop": [
       {
        "value": "Paddy (Dhan)",
-       "n": 19
-      },
-      {
-       "value": "Cowpea (Vegetable)",
-       "n": 1
+       "n": 20
       }
      ],
      "state": [
@@ -1090,15 +1070,15 @@
        "n": 10
       },
       {
+       "value": "Odisha",
+       "n": 3
+      },
+      {
        "value": "Jammu And Kashmir",
        "n": 2
       },
       {
        "value": "Madhya Pradesh",
-       "n": 2
-      },
-      {
-       "value": "Maharashtra",
        "n": 2
       },
       {
@@ -1116,17 +1096,17 @@
      "state": null
     },
     "query_source": "live",
-    "top1": 0.8452,
-    "margin": -0.0165,
+    "top1": 0.8782,
+    "margin": -0.0109,
     "calibrated": true,
-    "reason": "top1 0.845 < 0.939"
+    "reason": "top1 0.878 < 0.939"
    }
   },
   {
    "query": "आज क्रिकेट सामन्याचा स्कोअर काय आहे",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:57:29+00:00",
+   "saved_on": "2026-12-17T01:45:30+00:00",
    "response": {
     "query": "आज क्रिकेट सामन्याचा स्कोअर काय आहे",
     "lang": "mr",
@@ -1188,26 +1168,6 @@
     ],
     "meaning": [
      {
-      "id": "kcc039153",
-      "question": "FARMER ASKED QUERY ABOUT LATEST VARITIES OF DHAN ?",
-      "answer": "--इंद्रायणी जया फुले समृद्धी भोगावती सुवर्णा विजेता धन्यवाद शुभ दिवस",
-      "answer_display": "इंद्रायणी जया फुले समृद्धी भोगावती सुवर्णा विजेता धन्यवाद शुभ दिवस",
-      "crop": "Paddy (Dhan)",
-      "district": "Gadchiroli",
-      "state": "Maharashtra",
-      "date": "2021-11-08",
-      "answer_lang": "mr",
-      "score": 0.5212,
-      "same_lang": true,
-      "has_dose": false,
-      "group_size": 1,
-      "group_years": [
-       "2021",
-       "2021"
-      ],
-      "members": []
-     },
-     {
       "id": "kcc039954",
       "question": "farmer asked about vaerity of sapota ?",
       "answer": "चिकूच्या जाती -कालीपत्ती ,क्रिकेट बॉल ,छत्री",
@@ -1244,6 +1204,26 @@
       "group_years": [
        "2019",
        "2019"
+      ],
+      "members": []
+     },
+     {
+      "id": "kcc039153",
+      "question": "FARMER ASKED QUERY ABOUT LATEST VARITIES OF DHAN ?",
+      "answer": "--इंद्रायणी जया फुले समृद्धी भोगावती सुवर्णा विजेता धन्यवाद शुभ दिवस",
+      "answer_display": "इंद्रायणी जया फुले समृद्धी भोगावती सुवर्णा विजेता धन्यवाद शुभ दिवस",
+      "crop": "Paddy (Dhan)",
+      "district": "Gadchiroli",
+      "state": "Maharashtra",
+      "date": "2021-11-08",
+      "answer_lang": "mr",
+      "score": 0.5212,
+      "same_lang": true,
+      "has_dose": false,
+      "group_size": 1,
+      "group_years": [
+       "2021",
+       "2021"
       ],
       "members": []
      }
@@ -1312,7 +1292,7 @@
     },
     "query_source": "live",
     "top1": 0.5458,
-    "margin": 0.0049,
+    "margin": -0.0027,
     "calibrated": true,
     "reason": "top1 0.546 below cut-off"
    }
@@ -1321,7 +1301,7 @@
    "query": "पासपोर्ट अर्ज कसा करावा",
    "lang": "mr",
    "backend": "param2",
-   "saved_on": "2026-12-16T18:57:31+00:00",
+   "saved_on": "2026-12-17T01:45:30+00:00",
    "response": {
     "query": "पासपोर्ट अर्ज कसा करावा",
     "lang": "mr",
@@ -1403,6 +1383,26 @@
       "members": []
      },
      {
+      "id": "kcc020793",
+      "question": "Mahashrad GOVERMENT SCHEME?",
+      "answer": "एका गोठ्यासाठी 77 हजार 188 रुपये खर्च येईल. यासाठी 6 गुरांची पुर्वीची तरतूद रद्द करून 2 गुरे ते 6 गुरे या करिता एक गोठा व त्यानंतर अधिक गुरांसाठी 6 च्या पटीत म्हणजे 12 गुरांसाठी दुप्पट आणि 18 गुरांपेक्षा जास्त () गुरांसाठी 3 पट अनुदान देय राहील.अर्ज करणारा हा महाराष्ट्राचा रहिवासी अनिवार्य आहे. अर्ज करणारा ग्रामीण () भागाचा रहिवासी असावा अर्ज करणारा हा शेतकरी असावा () शेतकऱ्याचे आधार कार्ड, राशन कार्ड, निवास प्रमाण पत्र, पासपोर्ट, मोबाईल नंबर, उत्पन्न प्रमाणपत्र, मतदान ओळखपत्र.",
+      "answer_display": "एका गोठ्यासाठी 77 हजार 188 रुपये खर्च येईल. यासाठी 6 गुरांची पुर्वीची तरतूद रद्द करून 2 गुरे ते 6 गुरे या करिता एक गोठा व त्यानंतर अधिक गुरांसाठी 6 च्या पटीत म्हणजे 12 गुरांसाठी दुप्पट आणि 18 गुरांपेक्षा जास्त () गुरांसाठी 3 पट अनुदान देय राहील.अर्ज करणारा हा महाराष्ट्राचा रहिवासी अनिवार्य आहे. अर्ज करणारा ग्रामीण () भागाचा रहिवासी असावा अर्ज करणारा हा शेतकरी असावा () शेतकऱ्याचे आधार कार्ड, राशन कार्ड, निवास प्रमाण पत्र, पासपोर्ट, मोबाईल नंबर, उत्पन्न प्रमाणपत्र, मतदान ओळखपत्र.",
+      "crop": "Others",
+      "district": "Jalna",
+      "state": "Maharashtra",
+      "date": "2021-03-06",
+      "answer_lang": "mr",
+      "score": 0.4334,
+      "same_lang": true,
+      "has_dose": false,
+      "group_size": 1,
+      "group_years": [
+       "2021",
+       "2021"
+      ],
+      "members": []
+     },
+     {
       "id": "kcc009470",
       "question": "HOW TO APPLY FOR KISAN CREDIT CARD",
       "answer": "RECOMMENDED GO TO GRAMINA BANK ALONG WITH PASSBOOK AND AADHAR CARD FOR APPLICATION",
@@ -1419,26 +1419,6 @@
       "group_years": [
        "2019",
        "2019"
-      ],
-      "members": []
-     },
-     {
-      "id": "kcc022129",
-      "question": "farmer asked the status of the SPRINKALR application ?",
-      "answer": "आवेदन जमा करने की स्थिति: नागरिक दस्तावेज़ जांच स्थिति पर वापस लौटें: भेजा गया",
-      "answer_display": "आवेदन जमा करने की स्थिति: नागरिक दस्तावेज़ जांच स्थिति पर वापस लौटें: भेजा गया",
-      "crop": "Others",
-      "district": "Kota",
-      "state": "Rajasthan",
-      "date": "2023-02-25",
-      "answer_lang": "hi",
-      "score": 0.6134,
-      "same_lang": false,
-      "has_dose": false,
-      "group_size": 1,
-      "group_years": [
-       "2023",
-       "2023"
       ],
       "members": []
      }
@@ -1495,7 +1475,7 @@
     },
     "query_source": "live",
     "top1": 0.6248,
-    "margin": -0.0239,
+    "margin": -0.0353,
     "calibrated": true,
     "reason": "top1 0.625 below cut-off"
    }

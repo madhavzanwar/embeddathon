@@ -45,7 +45,7 @@ p2card(X(4), R2, W, H, ['6. Prepared questions', 'cache_queries.py', '7,018 like
 p2card(X(3), R2, W, H, ['7. Test + calibrate', 'evaluate.py, calibrate.py', '84 test + 16 off-topic', '+ 450 held-out questions']);
 card(X(2), R2, W, H, C.yellow, ['8. Cut-offs (config.json)', `sure: score >= ${f2(CUT.sure)}`, `weak: score >= ${f2(CUT.weak)}`, 'below: not sure']);
 p2card(X(1), R2, W, H, ['9. Saved examples', 'capture_examples.py', '8 full results kept', 'for after the API ends']);
-card(X(0), R2, W, H, C.grey, ['10. Check + deploy', 'check_submission.py', 'no stand-in, no key', 'Docker, Hugging Face']);
+card(X(0), R2, W, H, C.grey, ['10. Check + deploy', 'check_submission.py', 'no stand-in, no key', 'laptop + free tunnel']);
 for (let i = 4; i > 0; i--) arrow(X(i) - 2, R2 + H/2, X(i - 1) + W + 2, R2 + H/2);
 
 // ================= PART 2: LIVE REQUEST =================
@@ -57,14 +57,14 @@ card(MX, 795, MW, 105, C.yellow, ['A. Farmer asks', 'picks Marathi / Hindi / Eng
 arrow(MC, 902, MC, 935);
 card(MX, 938, MW, 95, C.grey, ['B. Server receives it', 'POST /api/search: tidy spaces,', 'max 300 characters, empty = not sure']);
 arrow(MC, 1035, MC, 1068);
-p2card(MX, 1071, MW, 120, ['C. Param 2 (query)', 'only via app/param2.py; key stays', 'on the server; up to 4 tries if busy;', 'every call written to a log']);
+p2card(MX, 1071, MW, 120, ['C. Param 2 (query)', 'sent as "crop: question" if one crop', 'is named; only via app/param2.py;', 'up to 4 tries; every call logged']);
 arrow(MC, 1193, MC, 1226);
 diamond(MC, 1290, 300, 125, ['Did the', 'call work?']);
 label(MC + 22, 1380, 'yes', 18, C.ink, 700);
 arrow(MC, 1353, MC, 1408);
 card(MX, 1411, MW, 105, C.green, ['D. Compare (numpy)', 'cosine score vs all 45,000 vectors', 'take the 20 closest (crop/state filter)']);
 arrow(MC, 1518, MC, 1551);
-card(MX, 1554, MW, 120, C.blue, ['E. Rank and group', 'answers giving the same advice', 'are grouped; own language +0.05;', 'keep the top 3']);
+card(MX, 1554, MW, 120, C.blue, ['E. Rank, group, merge', 'same advice grouped; own language', '+0.05; merged with word-search', 'ranks (rank fusion); keep top 3']);
 arrow(MC, 1676, MC, 1709);
 diamond(MC, 1775, 330, 130, ['Best score', '(raw cosine)?']);
 

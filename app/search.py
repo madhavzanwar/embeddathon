@@ -172,6 +172,22 @@ def choose_tiers(rows, max_wrong_sure: float = 0.10, max_wrong_weak: float = 0.5
             "weak_wrong_rate": round(1 - sum(band_rows) / len(band_rows), 3) if band_rows else None}
 
 
+def query_text(q: str, cfg: Optional[dict] = None) -> str:
+    """The text sent to Param 2 for a question. With `query_crop_prefix` on: "crop: question" when word rules find
+    exactly one crop name (records were embedded as "crop: question" + answer); otherwise the question as typed.
+    Tested on 17 Dec (EVALUATION.md section 10). Rules only, no model."""
+    if not (cfg or CONFIG).get("query_crop_prefix"):
+        return q
+    from .query_cache import split_words
+    crops, _ = split_words(q)
+    return f"{next(iter(crops))}: {q}" if len(crops) == 1 else q
+
+
+def query_wording(cfg: Optional[dict] = None) -> str:
+    """Label saved with prepared-question vectors, so vectors made with another wording are never used."""
+    return "crop_prefix_v1" if (cfg or CONFIG).get("query_crop_prefix") else "as_typed"
+
+
 class Searcher:
     def __init__(self, corpus: list[dict], vectors: Optional[np.ndarray], meta: Optional[dict],
                  embedder: Optional[Embedder], config: Optional[dict] = None):
@@ -214,14 +230,23 @@ class Searcher:
         c = self.corpus[i]
         return (crop is None or c.get("crop") == crop) and (state is None or c.get("state") == state)
 
-    def word_search(self, q: str, lang: str, k: int = 3, crop: Optional[str] = None, state: Optional[str] = None) -> list[dict]:
+    def _word_hits(self, q: str, crop: Optional[str] = None, state: Optional[str] = None) -> tuple[list[int], dict]:
+        """BM25 order (top 20 after filters, same advice removed) and scores. Plain word counting, no model."""
         filt = crop is not None or state is not None
         hits = (self.bm25_ans if _is_devanagari(q) else self.bm25).search(q, 5000 if filt else 20)
         hits = [(i, v) for i, v in hits if self._keep(i, crop, state)][:20]
-        order = [i for i, _ in hits]
-        sc = dict(hits)
-        order = self._dedupe(order, self.corpus)
+        return self._dedupe([i for i, _ in hits], self.corpus), dict(hits)
+
+    def word_search(self, q: str, lang: str, k: int = 3, crop: Optional[str] = None, state: Optional[str] = None) -> list[dict]:
+        order, sc = self._word_hits(q, crop, state)
         return [self._view(i, sc[i], lang) for i in order[:k]]
+
+    def query_text(self, q: str) -> str:
+        return query_text(q, self.cfg)
+
+    @property
+    def query_wording(self) -> str:
+        return query_wording(self.cfg)
 
     # ------------------------------------------------------------ meaning
     def meaning_search(self, q: str, lang: str, qvec: Optional[np.ndarray] = None,
@@ -233,11 +258,12 @@ class Searcher:
         similar_to = None
         if qvec is None:
             try:
-                qvec = self.embedder.embed([q], kind="query")[0]
+                qvec = self.embedder.embed([self.query_text(q)], kind="query")[0]
             except EmbedError as e:
                 # Live call impossible (API ended / down / no key): a question prepared before the API ended
-                # still has its Param 2 vector. Never for stand-in refusals.
-                if isinstance(e, StandInForbidden) or self.query_cache is None:
+                # still has its Param 2 vector. Never for stand-in refusals, never vectors made with other wording.
+                if isinstance(e, StandInForbidden) or self.query_cache is None or \
+                        self.query_cache.meta.get("query_wording", "as_typed") != self.query_wording:
                     raise
                 cached = self.query_cache.get(q)
                 if cached is not None:
@@ -278,7 +304,11 @@ class Searcher:
                 else:
                     owner[key(i)] = g = [(i, float(cos[i]))]
                     groups.append(g)
-            ranked = rank_groups(groups, self.corpus, lang, cfg)[: cfg["top_k_show"]]
+            ranked = rank_groups(groups, self.corpus, lang, cfg)
+            rf = cfg.get("rank_fusion", {})
+            if rf.get("enabled"):
+                ranked = self._fuse(ranked, q, cos, crop, state, rf.get("k", 60))
+            ranked = ranked[: cfg["top_k_show"]]
             results = []
             for _, g in ranked:
                 v = self._view(g[0][0], g[0][1], lang)
@@ -298,6 +328,25 @@ class Searcher:
         margin = float(shown_cos[0] - shown_cos[-1]) if len(shown_cos) > 1 else None
         return {"results": results, "top1": top1, "margin": margin, "qvec": qvec, "facets": facets, "query_source": source,
                 "similar_to": similar_to}
+
+    def _fuse(self, ranked: list, q: str, cos: np.ndarray, crop: Optional[str], state: Optional[str], k: int = 60) -> list:
+        """Reciprocal rank fusion of the meaning groups and the word-search list (EVALUATION.md section 10):
+        score = 1/(k + meaning rank) + 1/(k + best word rank of any member). Word-only finds join as single results,
+        unless they repeat advice already shown. Plain arithmetic on two rankings, no model."""
+        words, _ = self._word_hits(q, crop, state)
+        wrank = {i: r for r, i in enumerate(words, 1)}
+        key = lambda i: re.sub(r"\W+", "", self.corpus[i]["answer"].lower())[:80]
+        seen = {key(i) for _, g in ranked for i, _ in g}
+        out = []
+        for m, (_, g) in enumerate(ranked, 1):
+            w = min((wrank[i] for i, _ in g if i in wrank), default=None)
+            out.append((1 / (k + m) + (1 / (k + w) if w else 0.0), g))
+        for i in words:
+            if key(i) not in seen:
+                seen.add(key(i))
+                out.append((1 / (k + wrank[i]), [(i, float(cos[i]))]))
+        out.sort(key=lambda x: -x[0])
+        return out
 
     def _facets(self, idx: list[int]) -> dict:
         """Crop and state chips: labels among the nearest candidates, most frequent first ('Others' left out)."""

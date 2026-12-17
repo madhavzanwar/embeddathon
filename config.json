@@ -57,5 +57,12 @@
     "note": "Officer board. Grouping cut-off = the 0.99 quantile of pairwise cosines inside the selection (relative: adapts to the model's score scale). min_size = smallest theme shown. Starting values (opinion); review on Param 2 vectors."
   },
   "similar_prepared_min_score": 0.6,
-  "similar_prepared_note": "After the API ends: a typed question that is not prepared word for word borrows the vector of the closest prepared question if the crop agrees and problem words match (score 0..1, rules only, app/query_cache.py). The screen names the question used."
+  "similar_prepared_note": "After the API ends: a typed question that is not prepared word for word borrows the vector of the closest prepared question if the crop agrees and problem words match (score 0..1, rules only, app/query_cache.py). The screen names the question used.",
+  "query_crop_prefix": true,
+  "query_crop_prefix_note": "17 Dec: the question is sent to Param 2 as \"crop: question\" when word rules find exactly one crop name (app/agri_words.py), matching how records were embedded. Tested before shipping: EVALUATION.md section 10.",
+  "rank_fusion": {
+    "enabled": true,
+    "k": 60,
+    "note": "17 Dec: meaning groups and the word-search list merged by reciprocal rank fusion, 1/(k+rank); k=60 is the usual constant, not tuned. Tested before shipping: EVALUATION.md section 10."
+  }
 }
