@@ -38,6 +38,7 @@ const EXAMPLES = {
   mr:["कापसावरील बोंडअळी नियंत्रण कसे करावे","कांद्यावर करपा रोग उपाय"],
 };
 let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null}, seq = 0, cropPatterns = [], selectedChipKey = null;
+if (!T[lang]) lang = "mr";
 const LANG_NATIVE = {en:"English", mr:"मराठी", hi:"हिन्दी", gu:"ગુજરાતી", pa:"ਪੰਜਾਬੀ", ta:"தமிழ்", or:"ଓଡ଼ିଆ"};
 const $ = id => document.getElementById(id);
 const show = id => {
@@ -121,7 +122,7 @@ function paint() {
   document.documentElement.lang = lang;
   $("t-title").textContent = t.title; $("t-sub").textContent = t.sub; $("t-label").textContent = t.label;
   $("go").textContent = t.go; $("t-ex").textContent = t.ex; withPhone($("t-note"), t.note); withPhone($("t-warn"), t.note);
-  if ($("to-landing")) withIcon($("to-landing"), "back", {mr:"मुख्य पान", hi:"होम", en:"Home"}[lang]);
+  if ($("to-landing")) withIcon($("to-landing"), "back", {mr:"मुख्य पान", hi:"होम", en:"Home"}[lang] || "Home");
   withIcon($("back1"), "back", t.back); withIcon($("back2"), "back", t.back); $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
   $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; withIcon($("call2"), "phone", t.call);
   $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; withIcon($("call"), "phone", t.call);
@@ -296,10 +297,29 @@ $("back1").onclick = $("back2").onclick = () => { seq++; busy(false); show("ask"
 // Back (or the Home button) returns to the landing page.
 const toAsk = () => { show("ask"); focusTo($("t-title")); };
 const toLanding = () => { seq++; busy(false); show("landing"); focusTo($("landing-title")); };
-if ($("landing-go")) $("landing-go").onclick = () => { history.pushState({s: "ask"}, "", "#ask"); toAsk(); };
+if ($("landing-go")) $("landing-go").onclick = () => {
+  if (location.hash !== "#ask") history.pushState({s: "ask"}, "", "#ask");
+  toAsk();
+};
 if ($("to-landing")) $("to-landing").onclick = () => {
-  if (history.state && history.state.s === "ask") history.back(); else { history.replaceState(null, "", location.pathname); toLanding(); } };
-window.addEventListener("popstate", () => { if (location.hash === "#ask") { if ($("landing") && !$("landing").hidden) toAsk(); } else toLanding(); });
+  const clearToLanding = () => {
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    toLanding();
+  };
+  if (history.state && history.state.s === "ask") {
+    history.back();
+    setTimeout(() => { if ($("landing") && $("landing").hidden) clearToLanding(); }, 60);
+  } else {
+    clearToLanding();
+  }
+};
+window.addEventListener("popstate", () => {
+  if (location.hash === "#ask") {
+    if ($("ask") && $("ask").hidden) toAsk();
+  } else {
+    toLanding();
+  }
+});
 show(location.hash === "#ask" ? "ask" : "landing");
 paint();
 fetch("/api/crop-aliases").then(r => r.json()).then(doc => {
