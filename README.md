@@ -124,6 +124,9 @@ Full details: [`EVALUATION.md`](EVALUATION.md) and [`reports/AI_JUDGED_EVAL.md`]
 ## Limits and safety
 Answers are 2012–2023 Kisan Call Centre replies and may be outdated or unsafe if applied directly. Every card displays the original call date, dosage warnings where applicable, and instructs farmers to confirm with a local Krishi Vigyan Kendra or call **1800-180-1551** before spraying. Language labels are heuristic, and evaluation questions were authored for testing rather than collected directly from farmers.
 
+## Building timeline
+The published rules say building starts on 16 December 2026, 6 pm IST. **This project started on 15 December 2026** (first commits are timestamped 15 December, about 10:30 am IST, see `git log`) because the team WhatsApp group said the organisers allow building from 15 December, 9 am IST. The team later asked the organisers by phone and was told building from 15 December is allowed (**verbal confirmation only; no written record at the time of writing**). Commit times are real and unedited.
+
 ## Cost
 ₹0 to the team. The Param 2 API was provided by the competition organisers (~426 API credits used across indexing, caching, and evaluation; 292.19 credits for the final 45,000-record index). Each live search makes 1 Param 2 query call of ~15–30 tokens. Public demo tunneling instructions are in [`deploy/LAPTOP_DEMO.md`](deploy/LAPTOP_DEMO.md).
 
