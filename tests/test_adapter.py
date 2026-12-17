@@ -11,6 +11,9 @@ from app.param2 import (Embedder, ApiEnded, ApiUnavailable, NotConfigured, RateL
 def _log(tmp_path, monkeypatch):
     monkeypatch.setattr(param2, "LOG_PATH", tmp_path / "calls.jsonl")
     monkeypatch.delenv("SUBMISSION_MODE", raising=False)
+    # These tests check the live-API code path, so they pin the clock to "before the API end time".
+    # Without this they all fail after 17 Dec 2026, 6 pm IST. test_api_ended sets it back to True.
+    monkeypatch.setattr(param2, "_api_ended", lambda: False)
     return tmp_path / "calls.jsonl"
 
 
