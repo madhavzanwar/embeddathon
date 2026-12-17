@@ -17,6 +17,8 @@ A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to t
 
 Screenshots of the live app (Param 2 backend, 17 Dec), phone size: ask (Marathi), results (Marathi, Hindi), "not sure" (English).
 
+**Demo video (99 s, silent with on-screen captions):** [docs/demo/kisan_sawal_demo.mp4](docs/demo/kisan_sawal_demo.mp4). It is a browser recording of the live app (Param 2 backend, 17 Dec): a Marathi question, the Words only tab, a Hindi question, an off-topic question getting "not sure", then the architecture diagram and the measured numbers.
+
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
