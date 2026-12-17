@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '../..');
 const W = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: './raw', size: { width: 1280, height: 720 } } });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: require('path').join(__dirname, 'raw'), size: { width: 1280, height: 720 } } });
   const p = await ctx.newPage();
   await p.goto('file://' + __dirname + '/stage.html');
   await p.evaluate(([r]) => { const st = document.createElement('style'); st.textContent = `@font-face{font-family:PJ;src:url("file://${r}/app/static/fonts/plus-jakarta-sans.woff2")}`; document.head.appendChild(st); }, [ROOT]);
