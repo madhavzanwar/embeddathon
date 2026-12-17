@@ -40,7 +40,10 @@ const EXAMPLES = {
 let lang = localStorage.getItem("lang") || "mr", last = null, view = "m", filt = {crop:null, state:null}, seq = 0, cropPatterns = [], selectedChipKey = null;
 const LANG_NATIVE = {en:"English", mr:"मराठी", hi:"हिन्दी", gu:"ગુજરાતી", pa:"ਪੰਜਾਬੀ", ta:"தமிழ்", or:"ଓଡ଼ିଆ"};
 const $ = id => document.getElementById(id);
-const show = id => ["ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
+const show = id => {
+  ["landing","ask","results","notsure"].forEach(s => $(s).hidden = s !== id);
+  document.body.classList.toggle("landing-active", id === "landing");
+};
 // Accessibility: after a screen change, focus goes where the new content starts, so keyboard and
 // screen-reader users are not left on a hidden button. Page scrolls to the top first.
 function focusTo(el) {
@@ -288,6 +291,8 @@ $("tab-m").onkeydown = $("tab-w").onkeydown = e => {          // arrow keys move
   e.preventDefault(); view = view === "m" ? "w" : "m"; if (e.key === "Home") view = "m"; if (e.key === "End") view = "w";
   renderCards(); $(view === "m" ? "tab-m" : "tab-w").focus(); };
 $("back1").onclick = $("back2").onclick = () => { seq++; busy(false); show("ask"); focusTo($("t-title")); };
+if ($("landing-go")) $("landing-go").onclick = () => { show("ask"); focusTo($("t-title")); };
+show("landing");
 paint();
 fetch("/api/crop-aliases").then(r => r.json()).then(doc => {
   cropPatterns = typeof buildAliasPatterns === "function" ? buildAliasPatterns(doc) : [];
