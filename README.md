@@ -73,7 +73,7 @@ Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samp
 - **On the 84 tuning questions** (used to choose the settings, so optimistic): 57 of 84; English 94%, Hindi (Devanagari) 88%, Marathi (Devanagari) 88%; word search alone 88%, 76% and 82%.
 - **Romanised Marathi/Hindi:** the weakest case: 35% for best matches, 24% or less for word search.
 - **Off-topic vs farming questions:** median best score 0.60 vs 0.88; below 0.709 the app says "not sure" and shows the KCC helpline. Every other answer is shown with a warning for now (cut-offs to be set from human judgements). Known weakness: 4 of 24 off-topic test questions (for example "mobile recharge") score above the cut-off and get greyed answers instead of "not sure".
-- **Speed:** 0.45 to 0.77 s per search (median), including the Param 2 call; it depends on the API's response time.
+- **Speed:** about 0.5 s per search (median of 10 on 17 Dec; 95th percentile 0.84 s), including the Param 2 call; it depends on the API's response time.
 
 ## Limits and safety
 Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app shows the date and tells farmers to confirm with a Krishi Vigyan Kendra or the helpline before spraying. Language labels are heuristic. Test questions are written by the developer, not farmers.

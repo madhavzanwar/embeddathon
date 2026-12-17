@@ -112,7 +112,7 @@ These rates are low for every method, partly because of the strict 25% overlap r
 | Farming test questions | 0.880 |
 | Off-topic questions | 0.596 |
 
-The highest off-topic score was 0.734. With the shipped app, none of the 84 farming test questions scores below 0.7089. Off-topic questions name no crop, so their scores did not change.
+The highest score among these 16 off-topic questions was 0.734 (0.776 among the fresh ones, section 11). With the shipped app, none of the 84 farming test questions scores below 0.7089. Off-topic questions name no crop, so their scores did not change.
 
 ### Cut-offs in the app (interim, 16 Dec)
 
@@ -136,7 +136,7 @@ The shares come from the saved vectors of each set (shipped app, 17 Dec): 84 tes
 
 | Item | Measured |
 |---|---|
-| One meaning search, including the Param 2 call | median 445 ms, 95th percentile 520 ms (first run); median 766 ms, 95th percentile 2,245 ms (second run, later the same day). The difference is mostly the API's response time on the day. |
+| One search, including the Param 2 call | 16 Dec: median 445 ms, 95th percentile 520 ms (first run); median 766 ms, 95th percentile 2,245 ms (second run). 17 Dec, shipped app (whole search: Param 2 call, cosine, word search, fusion), 10 searches: median 473 ms, 95th percentile 838 ms. Most of the variation is the API's response time. |
 | Param 2 call alone, one query | median 551 ms, worst 969 ms over 10 calls |
 | Vector size | 2,048 numbers, returned already normalised |
 | Same text sent twice | cosine 1.000 (stable) |
@@ -145,7 +145,7 @@ The shares come from the saved vectors of each set (shipped app, 17 Dec): 84 tes
 | Longest text tested | 4,000 characters, OK |
 | API credits for the current index | 292.19 for 45,000 records (question + answer) |
 | API credits used in total by 17 Dec | about 426 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples, the section 10 experiments (about 3.4), re-embedding the reworded questions (about 7) and the prepared questions in the "crop: question" wording. The portal's budget was raised to unlimited during the day. |
-| Cost to us in rupees | ₹0: the organisers provide the API; hosting is on a free tier |
+| Cost to us in rupees | ₹0: the organisers provide the API; the demo runs on the owner's laptop with a free Cloudflare tunnel |
 
 ## 8. Failures worth knowing about (app as shipped, 17 Dec)
 
@@ -251,4 +251,4 @@ python3 scripts/eval_fresh.py
 python3 scripts/calibrate_human.py
 ```
 
-The first three embed text through Param 2, and every call is logged in `logs/model_calls.jsonl`. `calibrate_human.py` uses only saved vectors.
+All but the last call Param 2, and every call is logged in `logs/model_calls.jsonl`. `evaluate.py --use-saved-vectors` reuses the saved query vectors and makes no API calls; `calibrate_human.py` uses only saved vectors. After the API ends (17 Dec 2026, 6 pm IST), only those two can be re-run.
