@@ -1,4 +1,7 @@
 # IDEAS.md — critique, USP options and decisions (15 Dec)
+
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 Labels: [F] fact (checked), [A] assumption, [O] opinion.
 
 ## Q1. Is ~8k KCC questions enough to win? Better dataset?

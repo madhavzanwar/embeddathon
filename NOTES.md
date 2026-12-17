@@ -1,5 +1,7 @@
 # NOTES.md — blockers, API facts, decisions (append, newest last)
 
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 - 15 Dec: building started before the official 16 Dec 6 pm start, based on an unconfirmed WhatsApp announcement. Needs written confirmation (Doubt question #1).
 - data.gov.in, kcc-chakshu.icar.gov.in not reachable from the build sandbox (503 / 502). Dev data taken from an HF mirror with identical schema.
 - Benchmark dataset (sthanika-ai) is gated: owner must request access.
@@ -42,3 +44,11 @@ Inferences (not confirmed):
   time, limits the corpus size; the field comparison (about 6 at 2,000 records) is likely not affordable.
 - 600 requests may be a total or a long-window limit (the counter did not reset between calls minutes apart):
   use large batches.
+
+## 17 Dec 2026
+- Teammate added a browser voice assistant (speech recognition + text-to-speech) late on 16 Dec and reverted it themselves (`b6c982d`); the rules forbid both. Nothing of it remains in the app (`check_submission.py` checks).
+- Teammate reworded the romanised test questions and the prepared-question templates for natural grammar (`f254609`); everything was re-embedded and re-measured (EVALUATION.md section 4).
+- Shipped "crop: question" query wording and rank fusion after report-only experiments (EVALUATION.md section 10). On 36 fresh questions committed before their only run (`388d7fc`), the app finds a right answer in the top 3 for 22 of 36 (61%), against 20 for the 16 Dec app (section 11).
+- Known weakness: 4 of 24 off-topic questions score above the "weak" cut-off (0.7089) and get greyed answers instead of "not sure". Kept as is until cut-offs are set from human marks.
+- Still open: written confirmation of the 15 Dec start (Doubt section); human marks (`reports/manual_review.csv`).
+

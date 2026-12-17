@@ -1,5 +1,7 @@
 # Handover: UI/UX work on Kisan Sawal (written 15 Dec 2026)
 
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 You are joining a 2-person team's competition entry. **Your job is UI/UX only**: HTML, CSS and front-end JS in `app/static/`. Do not change the backend, data, model code, ranking, thresholds or evaluation. If a UI change seems to need a backend change, write it down as a request (see the last section) instead of making it.
 
 Read this file fully, then `CLAUDE.md` (project rules, binding), then do the inspection in section 9 **before** editing anything.

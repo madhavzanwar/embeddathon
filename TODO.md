@@ -1,5 +1,7 @@
 # TODO.md — shared to-do list (owner + teammate). Tick items only when tested.
 
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 ## Decisions waiting on the owner
 - [x] Switch corpus source to the larger KCC archive (done 15 Dec; see DATA.md).
 - [ ] Teammate's name for README credits; confirm both registered by 16 Dec 5 pm.

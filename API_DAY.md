@@ -1,5 +1,7 @@
 # API day checklist (when the Param 2 key and docs arrive)
 
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 > **16 Dec update (facts, see NOTES.md):** the API format is known and implemented in `app/param2.py`. The key is
 > held by this cloud environment's proxy (never in a file): run commands with `BHARATGEN_API_KEY=proxy-injected`.
 > **The limit is credits, not time:** BUDGET 100 = 1,000,000 tokens at 0.0001 per token; the whole corpus would

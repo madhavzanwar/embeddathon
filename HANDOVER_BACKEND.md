@@ -1,5 +1,7 @@
 # Handover: UI → backend (written 16 Dec 2026)
 
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 > **Status (backend side, 16 Dec): a, b and c are done.**
 > - a: `answer_display` uses the single letters (ॲ, ऑ, आ); `answer` keeps the original; `embed_text` never contained
 >   these, so the corpus fingerprint and vectors are unaffected. Word search treats both spellings as the same word.

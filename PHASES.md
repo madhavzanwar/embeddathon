@@ -1,5 +1,7 @@
 # PHASES.md — build phases
 
+> **Working document from planning and building (15–17 Dec 2026), kept as an honest record; parts are out of date.** Current state of the product: `README.md`; results: `EVALUATION.md`.
+
 Every prompt below begins implicitly with: "Read CLAUDE.md and PLAN.md first. Follow the rules. Commit at the end of each step as `madhavzanwar`, real timestamps, no attribution lines."
 Phases 0–1A (marked **PRE**) are independent of the Param 2 API and were started on 15 Dec on the basis of an **unconfirmed** WhatsApp announcement (see CLAUDE.md "TIMING RISK").
 
