@@ -22,6 +22,12 @@ Screenshots of the live app (Param 2 backend, 17 Dec), phone size: ask (Marathi)
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
+## Interactive Multilingual Crop Name Recognition
+As a farmer types into the question box, the UI runs a rule-based lookup against [data/crop_name_aliases.json](data/crop_name_aliases.json) (loaded via `/api/crop-aliases`, built by `scripts/build_crop_aliases.py` with no AI model and no external translation API). When a crop name is recognised—standalone or inside a longer question such as `"yellow leaves in potato"`—rounded pill chips display its available regional equivalents underneath, and tapping any chip shows its language, script, dataset provenance (`kcc*` record ID where present), and review status. The farmer's original question is always sent to search unchanged.
+
+- **Supported languages and provenance:** All 47 crops include English, Marathi, and Hindi draft entries (plus romanised Marathi/Hindi forms) curated from `data/corpus.jsonl`, `app/agri_words.py`, and `app/static/labels.js`. Sparse mixed-script records in `data/corpus.jsonl` also attest base crop names for specific crops in **Gujarati** (12 crops, e.g., Potato `બટાકા` in `kcc001490`), **Punjabi** (8 crops, e.g., Potato `ਆਲੂ` in `kcc014759`), **Tamil** (7 crops, e.g., Paddy `நெல்` in `kcc000512`), and **Odia** (Brinjal `ବାଇଗଣ` in `kcc033386`).
+- **Scope and honesty:** Because `data/corpus.jsonl` dropped other-script answers during cleaning (`DATA.md`), **Urdu** has 0 records, **Bengali** and **Kannada** have no verified base crop names, and most crops only have English, Marathi, and Hindi equivalents. Unavailable languages are never invented or machine-translated, unverified spelling candidates (such as `pyaaz` for Onion) are kept separate from attested aliases, and all entries remain draft/pending human team review.
+
 ## Every model call this product makes
 Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-ranker, language-detection model or other embedding model is used. All calls go through one file, `app/param2.py`, and each attempt is logged (never the key; only counts, lengths, latency, status).
 

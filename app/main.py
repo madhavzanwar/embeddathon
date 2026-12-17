@@ -102,6 +102,11 @@ def board(state_name: str, district: Optional[str] = None, year: Optional[str] =
     return {**b.view(state_name, district, year, crop), "standin": bool(state["searcher"].embedder.is_standin)}
 
 
+@app.get("/api/crop-aliases")
+def crop_aliases():
+    return FileResponse(ROOT / "data" / "crop_name_aliases.json", media_type="application/json")
+
+
 @app.get("/board")
 def board_page():
     return FileResponse(STATIC / "board.html")
