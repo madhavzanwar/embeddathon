@@ -76,9 +76,9 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 | document | ApiUnavailable | 1 | 128 |
 | document | ok | 729 | 91918 |
 | query | ApiUnavailable | 122 | 2235 |
-| query | ok | 3263 | 22706 |
+| query | ok | 3337 | 22780 |
 
-Total Param 2 calls in this log: 4115 (counted 2026-12-17). Stand-in rows (not a model, excluded): 7276.
+Total Param 2 calls in this log: 4189 (counted 2026-12-17). Stand-in rows (not a model, excluded): 7412.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, putting the crop name in front of the question (word rules), merging the meaning and word rankings (rank fusion, 1/(60 + rank)), same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
