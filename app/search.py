@@ -15,6 +15,7 @@ import numpy as np
 
 from .bm25 import BM25
 from .consensus import group_candidates, has_dose, rank_groups
+from .query_cache import looks_agricultural
 from .param2 import CONFIG, Embedder, EmbedError, NotConfigured, StandInForbidden, submission_mode
 from .textutil import normalize
 
@@ -392,6 +393,10 @@ class Searcher:
             m = self.meaning_search(q, lang, crop=crop, state=state)
         except EmbedError as e:
             out.update(degraded=True, notice=e.user_message, notice_code=type(e).__name__)
+            # Without a Param 2 score there is no "not sure" cut-off, so an off-topic question would get word hits
+            # that only share a word. Rule (no model): no crop and no farming word -> no answers, say "not sure".
+            if out["words"] and not isinstance(e, StandInForbidden) and not looks_agricultural(q):
+                out.update(words=[], reason="no farming word")
             out["not_sure"] = not out["words"]
             if self.query_cache is not None and not isinstance(e, StandInForbidden):
                 out["suggestions"] = self.query_cache.suggestions(lang, q)    # questions that still work

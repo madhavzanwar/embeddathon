@@ -23,7 +23,7 @@ from typing import Optional
 
 import numpy as np
 
-from .agri_words import CROP_NAMES, GENERIC
+from .agri_words import CROP_NAMES, GENERIC, PROBLEMS
 from .textutil import content_tokens, normalize
 
 META, QUESTIONS, VECTORS = "query_cache_meta.json", "query_cache_questions.jsonl", "query_cache_vectors.npy"
@@ -143,3 +143,43 @@ class QueryCache:
         scored = sorted(pool, key=lambda r: (-sum(1 for w in words if any(_same_word(w, c) for c in content_tokens(r["question"]))),
                                              SOURCE_ORDER.get(r.get("source"), 9)))
         return [r["question"] for r in scored[:n]]
+
+
+# Farming words that are not crop names: problem names from app/agri_words.py plus a short fixed list.
+# Used only when meaning search is unavailable (no Param 2 score, so no "not sure" cut-off): a question with
+# no crop and none of these words is treated as off-topic, so the app says "not sure" instead of showing
+# word-search hits that only share a word (for example "score", which is also a fungicide brand).
+_FARM_EXTRA = """
+pest pests insect insects disease diseases fungus fungal fungicide insecticide pesticide herbicide weedicide spray
+fertilizer fertiliser fertilizers manure urea dap npk compost nutrient seed seeds sowing variety varieties yield
+soil irrigation weed weeds crop crops farm farming farmer cultivation harvest plant plants tree trees leaf leaves
+fruit fruits flower flowers vegetable vegetables orchard nursery cattle cow buffalo goat poultry dairy milk
+रोग कीड किडी अळी कीटक बुरशी बुरशीनाशक कीटकनाशक तणनाशक फवारणी खत युरिया शेणखत बियाणे बीज वाण उत्पादन माती जमीन पाणी सिंचन
+तण पीक पिक शेती शेतकरी लागवड पेरणी फळ फुल फुले पाने झाड भाजीपाला जनावर गाय म्हैस शेळी कोंबडी दूध
+कीट कीड़े इल्ली फफूंद फफूंदनाशक कीटनाशक खरपतवार छिड़काव खाद उर्वरक यूरिया गोबर बीज किस्म उपज मिट्टी सिंचाई फसल खेती
+किसान बुवाई बोआई पौधा पौधे पत्ती पत्तियां फल फूल सब्जी पेड़ पशु भैंस बकरी मुर्गी दूध
+rog kid kida ali illi keet keede khat khad urvarak beej biyane van kism upaj mati mitti sinchai fasal kheti sheti
+pik pikavar lagwad perni favarni chhidkav phal fal ful phool sabji bhajipala janavar pashu gay bhains sheli bakri
+""".split()
+
+
+def _problem_words() -> set:
+    w = set()
+    for pat, _cls, *names in PROBLEMS.values():
+        for n in names:
+            w.update(n.lower().split())
+    return {x for x in w if len(x) >= 3}
+
+
+FARM_WORDS = frozenset(set(_FARM_EXTRA) | _problem_words())
+_PROBLEM_RE = re.compile("|".join(p for p, *_ in PROBLEMS.values()))
+
+
+def looks_agricultural(q: str) -> bool:
+    """Rule check (no model): does the question name a crop or contain a farming word?"""
+    words = content_tokens(q)
+    if crops_in(words):
+        return True
+    if any(any(_same_word(w, f) for f in FARM_WORDS) for w in words):
+        return True
+    return bool(_PROBLEM_RE.search(normalize(q).lower()))

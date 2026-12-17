@@ -106,3 +106,20 @@ def test_filler_words_alone_do_not_match():
     b = BM25(["बाष्पीभवन कमी कसे करावे", "कापूस बोंडअळी नियंत्रण"])
     hits = b.search("कापसावरील बोंडअळी नियंत्रण कसे करावे")
     assert hits[0][0] == 1 and all(i != 0 for i, _ in hits)
+
+
+def test_api_down_off_topic_question_is_not_sure():
+    # No Param 2 score after the API ends, so a question with no crop and no farming word must not show
+    # word hits that only share a word ("score" is also a fungicide name in KCC records).
+    s = make()
+    s.embedder = type("E", (), {"is_standin": False, "embed": lambda *a, **k: (_ for _ in ()).throw(ApiUnavailable("x"))})()
+    r = s.search("tv remote control", "en")          # shares only "control" with the corpus
+    assert r["degraded"] and r["words"] == [] and r["not_sure"] and r["reason"] == "no farming word"
+
+
+def test_farming_word_rule():
+    from app.query_cache import looks_agricultural as L
+    for q in ["wheat rust", "gehu me dimak", "कापसावर बोंडअळी", "आलू में झुलसा", "tamatar ke patte peele", "how to grow dragon fruit"]:
+        assert L(q), q
+    for q in ["what is the cricket score today", "who is the prime minister", "bitcoin price", "मोबाइल रिचार्ज कैसे करें"]:
+        assert not L(q), q
