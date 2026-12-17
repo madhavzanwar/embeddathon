@@ -119,6 +119,7 @@ Full details: [`EVALUATION.md`](EVALUATION.md) and [`reports/AI_JUDGED_EVAL.md`]
 - **AI-assisted result-by-result review (`reports/AI_JUDGED_EVAL.md`, not part of the product):** On the 84 tuning questions, a right past answer is in the top 3 for **54 (64%)** with Best matches and 46 (55%) with words alone; English 100%, Hindi (Devanagari) 94%, Marathi (Devanagari) 76%.
 - **Romanised Marathi/Hindi:** 35% for Best matches, 24% or less for word search.
 - **Off-topic vs farming questions:** Median best score 0.60 vs 0.88; below 0.709 the app says "not sure" and shows the KCC helpline (`1800-180-1551`). 4 of 24 off-topic test questions (e.g. "mobile recharge") score above the cut-off and receive low-confidence greyed cards with the helpline warning rather than direct recommendations.
+- **Languages tested:** Marathi, Hindi and English (all numbers above). A live spot check of 14 questions in Gujarati, Punjabi, Bengali, Odia, Tamil, Telugu and Kannada found a right answer in the top 3 for only 2 of 14, all flagged low-confidence: [`reports/spot_check_7_languages.md`](reports/spot_check_7_languages.md).
 - **Latency:** ~0.5 s median per search (0.84 s at the 95th percentile), including the Param 2 API call.
 
 ## Limits and safety
