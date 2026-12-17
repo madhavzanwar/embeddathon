@@ -10,20 +10,20 @@ https link. No account is needed.
 - Cloudflare describes quick tunnels as meant for testing, with no uptime guarantee.
 
 ## Once
-1. Install Python 3.11 or newer and Git.
+1. Install Python 3.11 or newer and Git. The app needs about 1 GB of free RAM; the download is about 470 MB.
 2. Install cloudflared.
    - Windows: `winget install --id Cloudflare.cloudflared`
    - Mac: `brew install cloudflared`
    - Linux: the package from https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
 3. Get the code:
 ```bash
-git clone -b claude/lucid-gauss-4mwa90 https://github.com/madhavzanwar/embeddathon.git
+git clone --depth 1 -b claude/lucid-gauss-4mwa90 https://github.com/madhavzanwar/embeddathon.git
 ```
 ```bash
 cd embeddathon
 ```
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Each time (two terminals)
@@ -32,14 +32,14 @@ pip install -r requirements.txt
 
 Windows PowerShell:
 ```bash
-$env:BHARATGEN_API_KEY="your-key-here"; $env:SUBMISSION_MODE="1"; uvicorn app.main:app --port 8000
+$env:BHARATGEN_API_KEY="your-key-here"; $env:SUBMISSION_MODE="1"; python -m uvicorn app.main:app --port 8000
 ```
 Mac or Linux:
 ```bash
 export BHARATGEN_API_KEY=your-key-here
 ```
 ```bash
-SUBMISSION_MODE=1 uvicorn app.main:app --port 8000
+SUBMISSION_MODE=1 python3 -m uvicorn app.main:app --port 8000
 ```
 Wait until it prints "Application startup complete" (about 20 seconds; it loads 45,000 records).
 Check it at http://localhost:8000.

@@ -27,7 +27,7 @@ Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-
 |---|---|---|---|---|---|
 | 1 | Param 2 embed (documents) | once, offline, `scripts/embed_corpus.py` | 45,000 cleaned KCC records as "crop: question" + answer (first 600 characters) | vectors saved to `data/vectors_*.npy` (shards under 40 MB each) | final index: 45,000 texts (292.19 credits, `data/vectors_meta.json`); all document calls in the log: 729 calls, 91,918 texts, see note |
 | 2 | Param 2 embed (query) | each search | the user's typed question, sent as "crop: question" when word rules find exactly one crop name (`app/search.py` `query_text`) | 1 vector (compared locally with numpy) | 1 call per meaning search; rows 2–4 share one log total, see note |
-| 3 | Param 2 embed (evaluation) | `scripts/evaluate.py`, and `scripts/experiments.py` (17 Dec, report-only: 1,100 reworded queries, about 3.4 credits) | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | in the query total, see note |
+| 3 | Param 2 embed (evaluation) | `scripts/evaluate.py`, `scripts/eval_fresh.py` (36 + 8 fresh questions, about 80 texts), and `scripts/experiments.py` (17 Dec, report-only: 1,100 reworded queries, about 3.4 credits) | 84 draft questions, 16 out-of-scope questions, 450 held-out questions | vectors | in the query total, see note |
 | 4 | Param 2 embed (prepared questions) | once, offline, before the API ends, `scripts/cache_queries.py` | 7,018 likely questions: 130 hand-written (mr/hi/en), 6,318 made by rule from crop × problem templates (`scripts/make_prepared.py`, only pairs KCC has ≥ 5 records on), the eval questions (romanised ones in both the 16 and 17 Dec wording), 450 held-out KCC questions | query vectors saved to `data/query_cache_*`, used only when a live call is impossible | 7,018 texts saved (`data/query_cache_meta.json`) |
 | – | Anything else | never | – | – | 0 |
 
@@ -35,7 +35,7 @@ Notes on the counts (facts from the log; the split is not recorded):
 - The log records each call's kind (document or query), not which script made it, so search, evaluation and prepared-question calls (rows 2–4) are counted together as `query` in the table below.
 - The 91,918 document texts are more than the 45,000 in the index because they also include an earlier index of 40,422 records (question only, replaced) and the field comparison (3 fields × 2,000 records, `reports/field_choice.md`), plus small test runs (about 500 texts).
 - `ApiUnavailable` rows are failed attempts (timeouts or server errors) that were retried; they returned no vectors.
-- Total spent by the log: 425.94 credits (documents 387.58, queries 38.36). The portal also counts about 0.12 from earlier test calls made before logging.
+- Total spent by the log: 426.05 credits (documents 387.58, queries 38.47). The portal also counts about 0.12 from earlier test calls made before logging.
 
 Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`; filled by `scripts/gen_readme_calls.py --write-readme`). Offline calls are counted on the machine that ran them; the live site makes 1 query call per meaning search.
 
@@ -45,9 +45,9 @@ Measured from the call log (`logs/model_calls.jsonl`, written by `app/param2.py`
 | document | ApiUnavailable | 1 | 128 |
 | document | ok | 729 | 91918 |
 | query | ApiUnavailable | 122 | 2235 |
-| query | ok | 3252 | 22622 |
+| query | ok | 3263 | 22706 |
 
-Total Param 2 calls in this log: 4104 (counted 2026-12-17). Stand-in rows (not a model, excluded): 7246.
+Total Param 2 calls in this log: 4115 (counted 2026-12-17). Stand-in rows (not a model, excluded): 7276.
 <!-- MODEL-CALLS:END -->
 
 Not model calls: BM25 word search, cosine similarity, putting the crop name in front of the question (word rules), merging the meaning and word rankings (rank fusion, 1/(60 + rank)), same-language preference, the "not sure" and "weak" cut-offs (two thresholds on the cosine score, chosen from labelled test queries; not a trained classifier), grouping of same advice (word overlap), looking up a prepared question's saved vector (exact text match) and suggesting prepared questions (shared words), the dose chip (number + unit pattern), crop/state filters, script-based language label of records.
@@ -84,11 +84,11 @@ Answers are 2012–2023 call-centre replies: may be outdated or unsafe. The app 
 ## Run it yourself
 Everything the app needs (cleaned records, Param 2 vectors, prepared questions) is in this repository.
 ```bash
-git clone -b claude/lucid-gauss-4mwa90 https://github.com/madhavzanwar/embeddathon.git
+git clone --depth 1 -b claude/lucid-gauss-4mwa90 https://github.com/madhavzanwar/embeddathon.git   # about 470 MB
 cd embeddathon
-pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 export BHARATGEN_API_KEY=your-key-here      # Windows PowerShell: $env:BHARATGEN_API_KEY="your-key-here"
-SUBMISSION_MODE=1 uvicorn app.main:app --port 8000
+SUBMISSION_MODE=1 python3 -m uvicorn app.main:app --port 8000
 ```
 Open http://localhost:8000 (search) and http://localhost:8000/board (officer board). The key is read only from the
 environment variable; never put it in a file in this repository. Without a key, or after 17 Dec 2026 6 pm IST, the
