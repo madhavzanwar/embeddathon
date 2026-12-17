@@ -31,36 +31,19 @@
     <div class="landing-hero">
       <h1 id="landing-title" class="landing-title" tabindex="-1">
         <span lang="hi">कृषि से जुड़े हर सवाल का जवाब</span>
-        <span class="landing-langs">हिन्दी • मराठी • English</span>
       </h1>
-      <p class="landing-sub">Answers to All Your Farming Questions<br class="landing-br" /> in Hindi, Marathi &amp; English</p>
+      <p class="landing-sub">Answers to your farming questions,<br class="landing-br" /> in multiple Indian languages</p>
       <button id="landing-go" type="button" class="landing-cta">
         <span>Continue <span aria-hidden="true">•</span> <span lang="hi">आगे बढ़ें</span></span>
         <svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
           <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
-      <ul class="landing-points" aria-label="Supported languages and input mode">
-        <li>
-          <svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-            <circle cx="10" cy="10" r="9" fill="#1B5630"/>
-            <path d="M6.2 10.3l2.4 2.4 5.2-5.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span><span lang="hi">3 भाषाएँ: हिन्दी • मराठी • English</span></span>
-        </li>
-        <li>
-          <svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-            <circle cx="10" cy="10" r="9" fill="#1B5630"/>
-            <path d="M6.2 10.3l2.4 2.4 5.2-5.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span><span lang="hi">लिखकर पूछें</span> <span aria-hidden="true">•</span> Text Search Only</span>
-        </li>
-      </ul>
     </div>
 
     <div class="landing-art" aria-hidden="true">
       <picture class="landing-picture">
-        <source media="(min-width: 768px)" srcset="/static/landing-scene-wide.webp" />
+        <source media="(min-width: 768px) and (min-aspect-ratio: 5/4)" srcset="/static/landing-scene-wide.webp" />
         <img src="/static/landing-scene-mobile.webp" alt="" decoding="sync" fetchpriority="high" />
       </picture>
     </div>
@@ -68,6 +51,7 @@
 
   <section id="ask" class="screen" hidden>
     <header class="hero">
+      <button id="to-landing" class="link back home-link" type="button"></button>
       <div class="brand"><svg class="logo" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" focusable="false"><rect x="3" y="5" width="42" height="32" rx="11" fill="#FFFFFF"/>
   <path d="M12 34 L10 44 L22 35 Z" fill="#FFFFFF"/>
   <path d="M24 31 V19" stroke="#1F4D2A" stroke-width="2.6" stroke-linecap="round" fill="none"/>

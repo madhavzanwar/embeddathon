@@ -121,6 +121,7 @@ function paint() {
   document.documentElement.lang = lang;
   $("t-title").textContent = t.title; $("t-sub").textContent = t.sub; $("t-label").textContent = t.label;
   $("go").textContent = t.go; $("t-ex").textContent = t.ex; withPhone($("t-note"), t.note); withPhone($("t-warn"), t.note);
+  if ($("to-landing")) withIcon($("to-landing"), "back", {mr:"मुख्य पान", hi:"होम", en:"Home"}[lang]);
   withIcon($("back1"), "back", t.back); withIcon($("back2"), "back", t.back); $("tab-m").textContent = t.m; $("tab-w").textContent = t.w;
   $("weak-title").textContent = t.weakTitle; $("weak-text").textContent = t.weakText; withIcon($("call2"), "phone", t.call);
   $("ns-title").textContent = t.nsTitle; $("ns-text").textContent = t.nsText; withIcon($("call"), "phone", t.call);
@@ -291,8 +292,15 @@ $("tab-m").onkeydown = $("tab-w").onkeydown = e => {          // arrow keys move
   e.preventDefault(); view = view === "m" ? "w" : "m"; if (e.key === "Home") view = "m"; if (e.key === "End") view = "w";
   renderCards(); $(view === "m" ? "tab-m" : "tab-w").focus(); };
 $("back1").onclick = $("back2").onclick = () => { seq++; busy(false); show("ask"); focusTo($("t-title")); };
-if ($("landing-go")) $("landing-go").onclick = () => { show("ask"); focusTo($("t-title")); };
-show("landing");
+// Landing page <-> ask screen. "#ask" in the address keeps the phone/browser Back button working:
+// Back (or the Home button) returns to the landing page.
+const toAsk = () => { show("ask"); focusTo($("t-title")); };
+const toLanding = () => { seq++; busy(false); show("landing"); focusTo($("landing-title")); };
+if ($("landing-go")) $("landing-go").onclick = () => { history.pushState({s: "ask"}, "", "#ask"); toAsk(); };
+if ($("to-landing")) $("to-landing").onclick = () => {
+  if (history.state && history.state.s === "ask") history.back(); else { history.replaceState(null, "", location.pathname); toLanding(); } };
+window.addEventListener("popstate", () => { if (location.hash === "#ask") { if ($("landing") && !$("landing").hidden) toAsk(); } else toLanding(); });
+show(location.hash === "#ask" ? "ask" : "landing");
 paint();
 fetch("/api/crop-aliases").then(r => r.json()).then(doc => {
   cropPatterns = typeof buildAliasPatterns === "function" ? buildAliasPatterns(doc) : [];
