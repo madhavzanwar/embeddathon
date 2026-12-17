@@ -8,7 +8,8 @@ Raw output:
 - `config.json` → `not_sure`
 
 **Status:**
-- Sections 1–8 are measured with an **automatic rule** that only approximates "right answer" (section 2).
+- Sections 1–8 and 10–11 are measured with an **automatic rule** that only approximates "right answer" (section 2).
+- **Most honest single number:** section 11, questions never used for tuning: right answer in the top 3 for 22 of 36 (61%).
 - Section 9, judged by people, is **pending**: the team is marking `reports/manual_review.csv`.
 - Read every percentage as a rough signal from small samples, not a proven accuracy.
 
@@ -188,22 +189,45 @@ The rule was written down before the run: a change counts only if it finds at le
 **Cautions:**
 - The automatic "right answer" rule checks the crop, and B1 pushes results toward the crop it names. Part of B1's gain on this measure is therefore built in.
 - B1 raises the typical score from 0.814 to 0.880. The interim cut-offs still separate farming from off-topic questions (section 6); they will be set again from the human marks.
-- The 84 test questions have been used several times now (section 11).
+- The 84 test questions have been used several times now (section 12). Section 11 checks the shipped app on fresh questions.
 - Combining A and B1 was not in the fixed plan; it was measured only after shipping (section 4). The app also keeps its "same advice" grouping, so the fusion step merges groups with the word list rather than single records.
 
-**Opinion:** the gain is large enough to be worth shipping, but it needs confirming with the human marks and, after the competition, a fresh test set nobody has tuned on.
+**After shipping:** on the fresh questions of section 11, the shipped app found 22 of 36 against 20 of 36 for the 16 Dec app. The change did not hurt there, but most of the gain seen on the 84 questions came from tuning on them. **Opinion:** keep it, and treat the 57 of 84 as an upper bound.
 
-## 11. Limits of this evaluation
+## 11. Fresh test set (17 Dec): questions never used for any choice
+
+Because the 84 test questions were used to choose everything above, we wrote **36 new farming questions and 8 new off-topic questions**. They use crop and problem pairs not in the 84, in Marathi, Hindi and English, with 6 romanised. They were committed to git, together with the plan for reporting them (`scripts/eval_fresh.py`, commit `388d7fc`), **before their first run**. They were run once. Nothing in the app was changed because of the result. Full table, question by question: [`reports/fresh_eval.md`](reports/fresh_eval.md).
+
+| Language | Written in | N | App as shipped (17 Dec) | App of 16 Dec | Word search alone |
+|---|---|---|---|---|---|
+| Marathi | Devanagari | 10 | 5 | 5 | 4 |
+| Marathi | romanised | 3 | 1 | 0 | 1 |
+| Hindi | Devanagari | 10 | 5 | 4 | 6 |
+| Hindi | romanised | 3 | 1 | 1 | 0 |
+| English | English | 10 | 10 | 10 | 8 |
+| **All** | | **36** | **22 (61%)** | 20 (56%) | 19 (53%) |
+
+**Facts:**
+- On questions it was not tuned on, the shipped app finds a right answer in the top 3 for **61%**, against 68% (57 of 84) on the tuning questions.
+- The 17 Dec changes gain **2 questions** here (22 vs 20), much less than the 16 they gained on the tuning questions. The large gain in section 4 was mostly an effect of tuning on the same questions. On this sample, the honest estimate of the improvement is "small, possibly none".
+- English is strong (10 of 10). Marathi and Hindi in Devanagari find about half. Hindi word search alone does slightly better than the app here (6 vs 5).
+- No fresh farming question was sent to "not sure" (0 of 36).
+- **3 of the 8 fresh off-topic questions scored above the "weak" cut-off** (0.7089): "मोबाईल रिचार्ज कसा करायचा" (mobile recharge, 0.776), "पनीर की सब्जी कैसे बनाएं" (paneer recipe, 0.727) and "मेरे फोन की स्क्रीन टूट गई है" (broken phone screen, 0.710). They would see greyed answers with a warning instead of "not sure". Together with section 6, that is 4 of 24 off-topic questions (17%), not the 1 of 16 the cut-off was chosen on.
+- Typical misses: wrong problem on the right crop (tomato blight → capsicum fertiliser; wheat rust → wheat wilt), and some wrong crop (groundnut white grub → mango).
+
+**Limits:** these questions are written by the same team, not by farmers; 36 questions is a small sample (one question = about 3 points); the automatic rule is still a proxy.
+
+## 12. Limits of this evaluation
 
 - **Small samples.** There are 17 questions per language and script, so one question moves a rate by about 6 points.
 - **Test questions were drafted by us**, not collected from farmers, and are not yet reviewed by a native speaker. Real farmer questions are messier: spelling mistakes, mixed languages, local crop names.
-- **The same 84 questions were used to choose the text field and the cut-offs, and to report results.** There was no separate untouched test set, so the numbers are likely a little optimistic.
+- **The same 84 questions were used to choose the text field and the cut-offs, and to report results.** Section 11 adds a small untouched set (36 questions): there, the shipped app scores 61% against 68% on the tuning questions, and the 17 Dec gain shrinks from 16 questions to 2.
 - **The automatic "right answer" rule is a proxy** (section 2). Human judgements (section 9) will replace it.
 - **Only problems KCC has answered before can be found.**
 - **Romanised input works poorly.** Farmers who type Marathi or Hindi in English letters will mostly get "weak" or poor results.
 - **No farmer has used the app yet.** These are offline tests, not a field study.
 
-## 12. Reproduce
+## 13. Reproduce
 
 ```bash
 python3 scripts/compare_fields.py --batch 128
@@ -216,6 +240,9 @@ python3 scripts/calibrate.py
 ```
 ```bash
 python3 scripts/experiments.py
+```
+```bash
+python3 scripts/eval_fresh.py
 ```
 ```bash
 python3 scripts/calibrate_human.py

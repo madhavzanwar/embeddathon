@@ -1,12 +1,21 @@
 # Kisan Sawal — past-answer finder for farmers (BharatGen Embeddathon 2026)
 
-> **STATUS: OUTLINE / WORK IN PROGRESS.** The Param 2 API format is not implemented yet. Anything below marked TODO is not done. Nothing in this repo may be described as a Param 2 result until `data/vectors_meta.json` says `"backend": "param2"`.
+> **Status (17 Dec 2026):** working app on real Param 2 Embedding vectors (`data/vectors_meta.json`: `"backend": "param2"`, 45,000 records). Evaluated with automatic checks; judgement by people is still pending (`EVALUATION.md` section 9).
 
 ## Timing disclosure
 The published rules say building starts on 16 December 2026, 6 pm IST. **This project started on 15 December 2026** (first commits are timestamped 15 December, about 10:30 am IST, see `git log`) because the team WhatsApp group said the organisers allow building from 15 December, 9 am IST. The team later asked the organisers by phone and was told building from 15 December is allowed (**verbal confirmation only; no written record at the time of writing**). Work done before 6 pm on 16 December is: planning, repo skeleton, data cleaning, word search, screens, evaluation harness and a development stand-in. If the organisers say this is not allowed, that work should be discarded. Commit times are real and unedited.
 
 ## What it does
-A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to three real past answers from the Kisan Call Centre (KCC) to the same problem, each with the original question, crop, district, date and answer language. If the match is only fair, the cards are greyed with the helpline beside them; if nothing is close enough it says "we are not sure" and shows the KCC helpline 1800-180-1551. Past calls giving the same advice are merged into one card ("same advice in N past calls · years"), and crop/state chips narrow the results. A "words only" tab shows plain word search so the difference from meaning search is visible.
+A farmer picks Marathi, Hindi or English, types a farm problem, and sees up to three real past answers from the Kisan Call Centre (KCC) to the same problem, each with the original question, crop, district, date and answer language. If the match is only fair, the cards are greyed with the helpline beside them; if nothing is close enough it says "we are not sure" and shows the KCC helpline 1800-180-1551. Past calls giving the same advice are merged into one card ("same advice in N past calls · years"), and crop/state chips narrow the results. The "Best matches" list merges the Param 2 meaning ranking with plain word search; a "Words only" tab shows word search alone, so the difference is visible.
+
+<p>
+<img src="docs/screens/1_ask_mr.png" width="200" alt="Ask screen in Marathi: language picker, question box, example questions and a reminder to confirm with a Krishi Vigyan Kendra before spraying">
+<img src="docs/screens/2_results_mr.png" width="200" alt="Results in Marathi for pink bollworm in cotton: a warning with the helpline, crop and state chips, and past KCC answers with date, place and a dose warning">
+<img src="docs/screens/3_results_hi.png" width="200" alt="Results in Hindi for termites in wheat">
+<img src="docs/screens/4_not_sure_en.png" width="200" alt="Not sure screen for an off-topic question about cricket, with the KCC helpline button">
+</p>
+
+Screenshots of the live app (Param 2 backend, 17 Dec), phone size: ask (Marathi), results (Marathi, Hindi), "not sure" (English).
 
 ## Who it is for / the one thing they can do
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
@@ -60,9 +69,10 @@ KCC records, Ministry of Agriculture & Farmers Welfare, Government of India, via
 Full details: [`EVALUATION.md`](EVALUATION.md). Real Param 2 vectors, small samples, automatic "right answer" rule; human judgement pending.
 
 - **Which text to embed:** "crop: question + answer" beat "crop: question" by 9 of 84 test questions on a 2,000-record sample (rule fixed in advance), mainly for Marathi; on held-out questions typed by KCC staff it did worse. Details and both sides in `EVALUATION.md`.
-- **Best matches (Param 2 + word ranking), right answer in top 3:** English 94%, Hindi (Devanagari) 88%, Marathi (Devanagari) 88%; word search alone gets 88%, 76% and 82%. 57 of 84 test questions overall, up from 41 before the 17 Dec changes ("crop: question" query wording and rank fusion, each tested first with a rule fixed in advance; the combination was measured after shipping, on the same questions, so it is likely optimistic).
+- **Most honest number: 36 fresh questions never used for any choice** (committed before their only run): right answer in the top 3 for **22 of 36 (61%)**: English 10 of 10, Marathi 6 of 13, Hindi 6 of 13. The app of 16 Dec got 20, word search alone 19.
+- **On the 84 tuning questions** (used to choose the settings, so optimistic): 57 of 84; English 94%, Hindi (Devanagari) 88%, Marathi (Devanagari) 88%; word search alone 88%, 76% and 82%.
 - **Romanised Marathi/Hindi:** the weakest case: 35% for best matches, 24% or less for word search.
-- **Off-topic vs farming questions:** median best score 0.60 vs 0.88; below 0.709 the app says "not sure" and shows the KCC helpline. Every other answer is shown with a warning for now (cut-offs to be set from human judgements).
+- **Off-topic vs farming questions:** median best score 0.60 vs 0.88; below 0.709 the app says "not sure" and shows the KCC helpline. Every other answer is shown with a warning for now (cut-offs to be set from human judgements). Known weakness: 4 of 24 off-topic test questions (for example "mobile recharge") score above the cut-off and get greyed answers instead of "not sure".
 - **Speed:** 0.45 to 0.77 s per search (median), including the Param 2 call; it depends on the API's response time.
 
 ## Limits and safety

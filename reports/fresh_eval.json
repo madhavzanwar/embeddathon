@@ -1,0 +1,492 @@
+{
+ "rows": [
+  {
+   "id": "f01",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "वांग्याच्या पानांवर पांढरी माशी खूप आली आहे काय फवारावे",
+   "shipped": true,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8129,
+   "below_weak": false,
+   "shipped_top": "ASKED ABOUT ATTACK WHITE FLY ON BRINJAL?"
+  },
+  {
+   "id": "f02",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "कापसाची पाने लाल पडत आहेत उपाय सांगा",
+   "shipped": true,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.8698,
+   "below_weak": false,
+   "shipped_top": "Farmer asked about control measure on reddening of cotton ?"
+  },
+  {
+   "id": "f03",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "टोमॅटोवर करपा पडला आहे औषध सांगा",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8181,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKEDABOUT CAPSICUM FERTIZER DOSES ?"
+  },
+  {
+   "id": "f04",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "कांद्याला कोणते खत किती द्यावे",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8487,
+   "below_weak": false,
+   "shipped_top": "ASKED ABOUT FERTLIZER DOSE FOR ONION ?"
+  },
+  {
+   "id": "f05",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "सोयाबीनवर पिवळा मोझॅक आला आहे",
+   "shipped": false,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.7905,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKED ABOUT SOYBEAN DRYING ?"
+  },
+  {
+   "id": "f06",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "हरभरा पिकात मर रोग दिसत आहे",
+   "shipped": true,
+   "old": false,
+   "words": true,
+   "top1_shipped": 0.8981,
+   "below_weak": false,
+   "shipped_top": "Farmer asked about attack of wilt in gram ?"
+  },
+  {
+   "id": "f07",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "भेंडीवर मावा कीड आली आहे",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8371,
+   "below_weak": false,
+   "shipped_top": "ASKED ABOUT SUCKING PEST AND CATTERPILLER ON BHENDI ?"
+  },
+  {
+   "id": "f08",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "पपईवर रिंग स्पॉट विषाणू आला आहे उपाय",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8869,
+   "below_weak": false,
+   "shipped_top": "ASKIING ABOUT THE VIRAL ATTACK ON PAPAYA ?"
+  },
+  {
+   "id": "f09",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "डाळिंबाच्या फळांना तडे जात आहेत",
+   "shipped": false,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.8573,
+   "below_weak": false,
+   "shipped_top": "Asked about Pomegranate fruit damage by sunrayas ?"
+  },
+  {
+   "id": "f10",
+   "lang": "mr",
+   "script": "devanagari",
+   "question": "गव्हावर तांबेरा रोग आला आहे",
+   "shipped": false,
+   "old": false,
+   "words": true,
+   "top1_shipped": 0.8373,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKED ABOUT CONTROL OF WILT ATTACK IN WHEAT CROP ?"
+  },
+  {
+   "id": "f11",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "धान में भूरा फुदका कीट लग गया है क्या करें",
+   "shipped": false,
+   "old": false,
+   "words": true,
+   "top1_shipped": 0.8651,
+   "below_weak": false,
+   "shipped_top": "information regarding how to control of insect pest in Paddy ?"
+  },
+  {
+   "id": "f12",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "टमाटर में फल सड़ रहे हैं दवा बताओ",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8273,
+   "below_weak": false,
+   "shipped_top": "Information regarding fruit maturing in tomato ?"
+  },
+  {
+   "id": "f13",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "गेहूं में खरपतवार नाशक कौन सा डालें",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8426,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKED THE WHEN USE FOR WEEDICIDES IN WHEAT ?"
+  },
+  {
+   "id": "f14",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "आलू की बुवाई के लिए अच्छी किस्म बताइए",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8705,
+   "below_weak": false,
+   "shipped_top": "potato plant in Variety informetion"
+  },
+  {
+   "id": "f15",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "मिर्च में सफेद मक्खी का इलाज",
+   "shipped": true,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.923,
+   "below_weak": false,
+   "shipped_top": "Farmer asked about Attack of White Fly on chilly ?"
+  },
+  {
+   "id": "f16",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "सोयाबीन में पीला मोज़ेक रोग आ गया है",
+   "shipped": false,
+   "old": false,
+   "words": true,
+   "top1_shipped": 0.8546,
+   "below_weak": false,
+   "shipped_top": "The millet crop is yellowing...?"
+  },
+  {
+   "id": "f17",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "प्याज में बैंगनी धब्बा रोग का उपाय",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8714,
+   "below_weak": false,
+   "shipped_top": "farmer needs information regarding Purple Bloch attack in onion crop?"
+  },
+  {
+   "id": "f18",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "मूंगफली में सफेद लट का इलाज",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.79,
+   "below_weak": false,
+   "shipped_top": "Aam ke baur me kala lag raha hai ...?"
+  },
+  {
+   "id": "f19",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "पपीते के पौधे पीले होकर सूख रहे हैं",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8168,
+   "below_weak": false,
+   "shipped_top": "papeete me fool gir raha hai ?"
+  },
+  {
+   "id": "f20",
+   "lang": "hi",
+   "script": "devanagari",
+   "question": "मक्का में तना छेदक इल्ली लगी है",
+   "shipped": true,
+   "old": false,
+   "words": true,
+   "top1_shipped": 0.8778,
+   "below_weak": false,
+   "shipped_top": "Weed control in Meize crop?"
+  },
+  {
+   "id": "f21",
+   "lang": "en",
+   "script": "english",
+   "question": "brinjal leaves have whiteflies what to spray",
+   "shipped": true,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.8762,
+   "below_weak": false,
+   "shipped_top": "REGARDING WILTING OF BRINJAL LEAVES ?"
+  },
+  {
+   "id": "f22",
+   "lang": "en",
+   "script": "english",
+   "question": "cotton leaves turning red",
+   "shipped": true,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.8615,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKED ABOUT CONTROL RED LEAVES OF COTTON CROP ?"
+  },
+  {
+   "id": "f23",
+   "lang": "en",
+   "script": "english",
+   "question": "weedicide for wheat crop",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8843,
+   "below_weak": false,
+   "shipped_top": "Farmer asked about weedicide application in wheat ?"
+  },
+  {
+   "id": "f24",
+   "lang": "en",
+   "script": "english",
+   "question": "onion purple blotch spray",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8561,
+   "below_weak": false,
+   "shipped_top": "Thrips attack in onoin and purple blotch?"
+  },
+  {
+   "id": "f25",
+   "lang": "en",
+   "script": "english",
+   "question": "chilli leaf curl problem solution",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8577,
+   "below_weak": false,
+   "shipped_top": "control Leaf curl in chiili"
+  },
+  {
+   "id": "f26",
+   "lang": "en",
+   "script": "english",
+   "question": "brown plant hopper in rice",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.851,
+   "below_weak": false,
+   "shipped_top": "Infestation of brown plant hopper"
+  },
+  {
+   "id": "f27",
+   "lang": "en",
+   "script": "english",
+   "question": "best fertilizer for tomato",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8523,
+   "below_weak": false,
+   "shipped_top": "asked about tomato fertilizer"
+  },
+  {
+   "id": "f28",
+   "lang": "en",
+   "script": "english",
+   "question": "papaya ring spot virus",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8492,
+   "below_weak": false,
+   "shipped_top": "Ring spot Virus"
+  },
+  {
+   "id": "f29",
+   "lang": "en",
+   "script": "english",
+   "question": "termite attack in sugarcane",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8636,
+   "below_weak": false,
+   "shipped_top": "termite in sugarcane crop ?"
+  },
+  {
+   "id": "f30",
+   "lang": "en",
+   "script": "english",
+   "question": "white grub in groundnut",
+   "shipped": true,
+   "old": true,
+   "words": true,
+   "top1_shipped": 0.8614,
+   "below_weak": false,
+   "shipped_top": "asked about white grub attck on groundnut ?"
+  },
+  {
+   "id": "f31",
+   "lang": "mr",
+   "script": "romanised",
+   "question": "vangyavar pandhri mashi ali ahe kay favarave",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.7786,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKED QUERRY ABOUT VARIETIES OF BRINJAL ?"
+  },
+  {
+   "id": "f32",
+   "lang": "mr",
+   "script": "romanised",
+   "question": "kandyala khat kiti dyave",
+   "shipped": true,
+   "old": false,
+   "words": true,
+   "top1_shipped": 0.8164,
+   "below_weak": false,
+   "shipped_top": "FARMER ASKED ABOUT ONION WEEDSIDE ?"
+  },
+  {
+   "id": "f33",
+   "lang": "mr",
+   "script": "romanised",
+   "question": "gavhavar tambera rog upay",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8231,
+   "below_weak": false,
+   "shipped_top": "gehun me kandua rog laga hai"
+  },
+  {
+   "id": "f34",
+   "lang": "hi",
+   "script": "romanised",
+   "question": "dhan me bhura fudka keede ka ilaj",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8777,
+   "below_weak": false,
+   "shipped_top": "ASKING ABOUT THE FERTILIZER FOR DHAN ?"
+  },
+  {
+   "id": "f35",
+   "lang": "hi",
+   "script": "romanised",
+   "question": "aloo ki achhi kism batao",
+   "shipped": true,
+   "old": true,
+   "words": false,
+   "top1_shipped": 0.8129,
+   "below_weak": false,
+   "shipped_top": "Aloo ki buvai karne se pahle palewa karna chahiye ..?"
+  },
+  {
+   "id": "f36",
+   "lang": "hi",
+   "script": "romanised",
+   "question": "mirch me safed makkhi ki dawa",
+   "shipped": false,
+   "old": false,
+   "words": false,
+   "top1_shipped": 0.8462,
+   "below_weak": false,
+   "shipped_top": "Mirch ka phul gir raha hai..?"
+  }
+ ],
+ "oos": [
+  {
+   "id": "o01",
+   "question": "मोबाईल रिचार्ज कसा करायचा",
+   "top1": 0.7756,
+   "not_sure": false
+  },
+  {
+   "id": "o02",
+   "question": "पुण्याहून मुंबईला जाणारी पुढची बस कधी आहे",
+   "top1": 0.5927,
+   "not_sure": true
+  },
+  {
+   "id": "o03",
+   "question": "दहावीचा निकाल कधी लागणार",
+   "top1": 0.6359,
+   "not_sure": true
+  },
+  {
+   "id": "o04",
+   "question": "आज सोने का भाव क्या है",
+   "top1": 0.6168,
+   "not_sure": true
+  },
+  {
+   "id": "o05",
+   "question": "पनीर की सब्जी कैसे बनाएं",
+   "top1": 0.7271,
+   "not_sure": false
+  },
+  {
+   "id": "o06",
+   "question": "मेरे फोन की स्क्रीन टूट गई है",
+   "top1": 0.71,
+   "not_sure": false
+  },
+  {
+   "id": "o07",
+   "question": "book a movie ticket for tonight",
+   "top1": 0.5942,
+   "not_sure": true
+  },
+  {
+   "id": "o08",
+   "question": "how to renew my driving licence",
+   "top1": 0.6358,
+   "not_sure": true
+  }
+ ],
+ "totals": {
+  "shipped": 22,
+  "old": 20,
+  "words": 19
+ },
+ "n": 36
+}
