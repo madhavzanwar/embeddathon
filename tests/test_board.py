@@ -84,3 +84,16 @@ def test_board_source_is_a_public_name_not_a_path():
     src = json.loads(p.read_text(encoding="utf-8"))["source"]
     assert "data/raw" not in src and "parquet" not in src and "Kisan Call Centre" in src and "GODL-India" in src
     assert public_source([2017, 2021], 1000) == src
+
+
+def test_board_lazy_path_counts_and_cache(tmp_path):
+    import json
+    p = tmp_path / "call_counts.json"
+    p.write_text(json.dumps(COUNTS), encoding="utf-8")
+    b = Board(rows(8), None, p, CFG)
+    assert b.counts is None and b._state_cache == {}
+    v = b.view("Maharashtra", "Nasik", "2020")["volumes"]
+    assert v["total_calls"] == 80 and v["source"] == "test" and "Maharashtra" in b._state_cache
+    for i in range(5):
+        b._state_counts(f"State{i}")
+    assert len(b._state_cache) == 4

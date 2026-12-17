@@ -5,9 +5,11 @@ Plain in-memory numpy; no vector database. The only model call is
 """
 from __future__ import annotations
 
+from bisect import bisect_right
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -37,12 +39,20 @@ def qa_text(r: dict) -> str:
     return f'{r["embed_text"]}\n{(r.get("answer_display") or r["answer"])[:QA_ANSWER_CHARS]}'
 
 
-def load_corpus(path: Path) -> list[dict]:
+def load_corpus(path: Path, include_qa: bool = True) -> list[dict]:
+    intern_fields = ("crop", "district", "state", "answer_lang")
     with open(path, encoding="utf-8") as f:
         recs = [json.loads(l) for l in f if l.strip()]
     for r in recs:
-        if "embed_text" in r and "embed_text_qa" not in r:
+        for k in intern_fields:
+            v = r.get(k)
+            if isinstance(v, str):
+                r[k] = sys.intern(v)
+        if include_qa and "embed_text" in r and "embed_text_qa" not in r:
             r["embed_text_qa"] = qa_text(r)
+        elif not include_qa:
+            r.pop("embed_text_q", None)
+            r.pop("query_type", None)
     return recs
 
 
@@ -51,27 +61,29 @@ def corpus_fingerprint(records: list[dict], field: str) -> str:
     import hashlib
     h = hashlib.sha256()
     for r in records:
-        h.update(f"{r['id']}\t{r[field]}\n".encode("utf-8"))
+        val = r[field] if (field in r or field != "embed_text_qa") else qa_text(r)
+        h.update(f"{r['id']}\t{val}\n".encode("utf-8"))
     return h.hexdigest()
 
 
-def load_index(vec_dir: Path, corpus_path: Path) -> tuple[list[dict], np.ndarray, dict]:
+def load_index(vec_dir: Path, corpus_path: Path, *, mmap: bool = False, include_qa: bool = True) -> tuple[list[dict], object, dict]:
     """Corpus + vectors that belong together. If only a first slice of the corpus was embedded (slow API),
     the corpus is cut to the same records (the corpus file is in round-robin language order, so a first
     slice stays balanced). Refuses vectors made from a different corpus or text field."""
-    vectors, meta = load_vectors(vec_dir)
-    corpus = load_corpus(corpus_path)
+    vectors, meta = load_vectors(vec_dir, mmap=mmap)
+    corpus = load_corpus(corpus_path, include_qa=include_qa)
+    total_corpus = len(corpus)
     n = int(meta.get("count", len(vectors)))
     if n != len(vectors):
         raise ValueError(f"vectors_meta count {n} != vector rows {len(vectors)}")
-    if n > len(corpus):
-        raise ValueError(f"{n} vectors but only {len(corpus)} corpus records")
+    if n > total_corpus:
+        raise ValueError(f"{n} vectors but only {total_corpus} corpus records")
     corpus = corpus[:n]
     fp = meta.get("corpus_fingerprint")
     if fp is not None:
         if fp != corpus_fingerprint(corpus, meta.get("embedded_field", "embed_text")):
             raise ValueError("vectors were made from a different corpus or text field: re-embed")
-    elif n != len(load_corpus(corpus_path)):
+    elif n != total_corpus:
         raise ValueError("old vectors without a fingerprint must cover the whole corpus")
     return corpus, vectors, meta
 
@@ -109,12 +121,105 @@ def vector_files_mb(vec_dir: Path, meta: dict) -> list[float]:
     return [(vec_dir / n).stat().st_size / 1e6 for n in names]
 
 
-def load_vectors(vec_dir: Path) -> tuple[np.ndarray, dict]:
+class ShardedVectors:
+    """Read-only memory-mapped view across sharded float16 .npy vector files.
+
+    Keeps the server's anonymous heap near zero while providing exact float32 cosine dot products
+    in small chunks and fast array-like row indexing for themes/tests.
+    """
+
+    def __init__(self, shards: list[np.ndarray], block: int = 2048):
+        self.shards = shards
+        self.block = block
+        self.starts: list[int] = []
+        self.ends: list[int] = []
+        pos = 0
+        for s in shards:
+            self.starts.append(pos)
+            pos += len(s)
+            self.ends.append(pos)
+        self.shape = (pos, shards[0].shape[1] if shards else 0)
+        self.dtype = shards[0].dtype if shards else np.dtype(np.float32)
+        self.unit_norm = self._sample_is_unit()
+
+    def _sample_is_unit(self) -> bool:
+        for s in self.shards:
+            if not len(s):
+                continue
+            step = max(len(s) // 128, 1)
+            n = np.linalg.norm(np.asarray(s[::step], dtype=np.float32), axis=1)
+            if not np.all(np.abs(n - 1.0) < 1e-3):
+                return False
+        return True
+
+    def __len__(self) -> int:
+        return self.shape[0]
+
+    def __getitem__(self, key):
+        if isinstance(key, (int, np.integer)):
+            idx = int(key)
+            if idx < 0:
+                idx += self.shape[0]
+            if idx < 0 or idx >= self.shape[0]:
+                raise IndexError(idx)
+            si = bisect_right(self.ends, idx)
+            v = np.asarray(self.shards[si][idx - self.starts[si]], dtype=np.float32)
+            if not self.unit_norm:
+                v = v / max(float(np.linalg.norm(v)), 1e-9)
+            return v
+        if isinstance(key, slice):
+            idx = np.arange(*key.indices(self.shape[0]))
+        else:
+            idx = np.asarray(key)
+            if idx.dtype == bool:
+                idx = np.flatnonzero(idx)
+            elif len(idx):
+                idx = np.where(idx < 0, idx + self.shape[0], idx)
+        out = np.empty((len(idx), self.shape[1]), dtype=np.float32)
+        if not len(idx):
+            return out
+        for shard, start, end in zip(self.shards, self.starts, self.ends):
+            mask = (idx >= start) & (idx < end)
+            if mask.any():
+                chunk = np.asarray(shard[idx[mask] - start], dtype=np.float32)
+                if not self.unit_norm:
+                    chunk /= np.maximum(np.linalg.norm(chunk, axis=1, keepdims=True), 1e-9)
+                out[mask] = chunk
+        return out
+
+    def __matmul__(self, qvec: np.ndarray) -> np.ndarray:
+        q32 = np.asarray(qvec, dtype=np.float32)
+        out = np.empty(self.shape[0], dtype=np.float32)
+        for shard, start in zip(self.shards, self.starts):
+            m = len(shard)
+            for s in range(0, m, self.block):
+                e = min(s + self.block, m)
+                chunk = np.asarray(shard[s:e], dtype=np.float32)
+                if not self.unit_norm:
+                    chunk /= np.maximum(np.linalg.norm(chunk, axis=1, keepdims=True), 1e-9)
+                out[start + s:start + e] = chunk @ q32
+        return out
+
+
+def load_vectors(vec_dir: Path, *, mmap: bool = False) -> tuple[object, dict]:
     meta = json.loads((vec_dir / "vectors_meta.json").read_text(encoding="utf-8"))
     if meta["backend"] == "hash_standin" and submission_mode():
         raise StandInForbidden("stand-in vectors refused: SUBMISSION_MODE=1")
-    v = read_vector_files(vec_dir, meta).astype(np.float32)
-    v /= np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+    names = meta.get("shards") or ["vectors.npy"]
+    if mmap:
+        shards = [np.load(vec_dir / n, mmap_mode="r") for n in names]
+        return ShardedVectors(shards), meta
+    shards = [np.load(vec_dir / n, mmap_mode="r") for n in names]
+    total = sum(len(s) for s in shards)
+    dim = shards[0].shape[1] if shards else 0
+    v = np.empty((total, dim), dtype=np.float32)
+    pos = 0
+    for s in shards:
+        for start in range(0, len(s), 2048):
+            chunk = np.asarray(s[start:start + 2048], dtype=np.float32)
+            chunk /= np.maximum(np.linalg.norm(chunk, axis=1, keepdims=True), 1e-9)
+            v[pos:pos + len(chunk)] = chunk
+            pos += len(chunk)
     return v, meta
 
 
@@ -278,7 +383,13 @@ class Searcher:
                     row, qvec, _score = near
                     source, similar_to = "similar", row["question"]
         qvec = qvec / max(float(np.linalg.norm(qvec)), 1e-9)
-        cos = self.vectors @ qvec
+        if isinstance(self.vectors, np.ndarray) and self.vectors.dtype == np.float16:
+            q32 = np.asarray(qvec, dtype=np.float32)
+            cos = np.empty(len(self.vectors), dtype=np.float32)
+            for s in range(0, len(self.vectors), 2048):
+                cos[s:s + 2048] = self.vectors[s:s + 2048].astype(np.float32) @ q32
+        else:
+            cos = self.vectors @ qvec
         k = cfg["top_k_candidates"]
         unfiltered = [int(i) for i in np.argsort(-cos)[:k]]
         facets = self._facets(unfiltered)              # from the UNFILTERED neighbours, so the farmer can switch

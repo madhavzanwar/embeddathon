@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Optional
+import gc
 import json
 import os
 from pathlib import Path
@@ -26,19 +27,19 @@ def _load() -> None:
     vec_dir = Path(os.environ.get("VECTORS_DIR", ROOT / "data"))
     vectors = meta = None
     try:
-        corpus, vectors, meta = load_index(vec_dir, ROOT / "data" / "corpus.jsonl")   # corpus cut to the embedded slice
+        corpus, vectors, meta = load_index(vec_dir, ROOT / "data" / "corpus.jsonl", mmap=True, include_qa=False)   # corpus cut to the embedded slice
     except FileNotFoundError:
-        corpus = load_corpus(ROOT / "data" / "corpus.jsonl")   # meaning search reports "not set up"; word search works
+        corpus = load_corpus(ROOT / "data" / "corpus.jsonl", include_qa=False)   # meaning search reports "not set up"; word search works
     embedder = Embedder()                      # raises StandInForbidden in SUBMISSION_MODE
     if meta is not None and meta["backend"] != embedder.backend:
         raise RuntimeError(f"vectors made with {meta['backend']} but EMBED_BACKEND={embedder.backend}")
     state["searcher"] = Searcher(corpus, vectors, meta, embedder, CONFIG)
     state["searcher"].query_cache = QueryCache.load(vec_dir, meta)   # prepared questions (after the API ends)
     cc = ROOT / "data" / "call_counts.json"
-    counts = json.loads(cc.read_text(encoding="utf-8")) if cc.exists() else None
-    state["board"] = Board(corpus, vectors, counts, CONFIG)
+    state["board"] = Board(corpus, vectors, cc if cc.exists() else None, CONFIG)
     saved = ROOT / "app" / "saved_examples.json"
     state["saved"] = json.loads(saved.read_text(encoding="utf-8")).get("examples", []) if saved.exists() else []
+    gc.collect()
 
 
 app = FastAPI(title="Kisan past-answer finder")

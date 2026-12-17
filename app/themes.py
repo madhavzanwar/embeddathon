@@ -39,9 +39,9 @@ def tau_from_quantile(v: np.ndarray, q: float, sample: int = 2000, seed: int = 0
     n = len(v)
     if n < 2:
         return 1.0
-    u = _unit(v)
     if n > sample:
-        u = u[np.random.default_rng(seed).choice(n, sample, replace=False)]
+        v = v[np.random.default_rng(seed).choice(n, sample, replace=False)]
+    u = _unit(v)
     s = u @ u.T
     return float(np.quantile(s[np.triu_indices(len(u), k=1)], q))
 

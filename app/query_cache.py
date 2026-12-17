@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -84,9 +85,10 @@ class QueryCache:
         if len(rows) != len(vectors):
             raise ValueError(f"query cache: {len(rows)} questions but {len(vectors)} vectors")
         self.rows, self.meta = rows, meta
-        self.vectors = vectors.astype(np.float32)
+        # Keep float16 / mmap storage without duplicating to float32 across the whole matrix.
+        self.vectors = vectors
         self.index = {r["key"]: i for i, r in enumerate(rows)}
-        self._split = [split_words(r["question"]) for r in rows]
+        self._split = [tuple(frozenset(sys.intern(w) for w in part) for part in split_words(r["question"])) for r in rows]
 
     @classmethod
     def load(cls, d: Path, corpus_meta: Optional[dict]) -> Optional["QueryCache"]:
@@ -98,11 +100,11 @@ class QueryCache:
             if meta.get(f) != corpus_meta.get(f):
                 raise ValueError(f"query cache {f} {meta.get(f)!r} != corpus vectors {f} {corpus_meta.get(f)!r}")
         rows = [json.loads(l) for l in (d / QUESTIONS).read_text(encoding="utf-8").splitlines() if l.strip()]
-        return cls(rows, np.load(d / VECTORS), meta)
+        return cls(rows, np.load(d / VECTORS, mmap_mode="r"), meta)
 
     def get(self, q: str) -> Optional[np.ndarray]:
         i = self.index.get(key(q))
-        return None if i is None else self.vectors[i]
+        return None if i is None else np.asarray(self.vectors[i], dtype=np.float32)
 
     def closest(self, q: str, lang: str, min_score: float = 0.5) -> Optional[tuple[dict, np.ndarray, float]]:
         """The prepared question (same language, never an off-topic one) that best matches the typed one, by rules
@@ -133,7 +135,7 @@ class QueryCache:
                 best, best_i = rank, i
         if best_i is None or best[0] < min_score:
             return None
-        return self.rows[best_i], self.vectors[best_i], best[0]
+        return self.rows[best_i], np.asarray(self.vectors[best_i], dtype=np.float32), best[0]
 
     def suggestions(self, lang: str, q: str = "", n: int = 8) -> list[str]:
         """Prepared questions to offer when a typed one is not prepared: same language, hand-written sources

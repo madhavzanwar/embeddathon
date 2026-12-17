@@ -123,3 +123,24 @@ def test_farming_word_rule():
         assert L(q), q
     for q in ["what is the cricket score today", "who is the prime minister", "bitcoin price", "मोबाइल रिचार्ज कैसे करें"]:
         assert not L(q), q
+
+
+def test_sharded_vectors_mmap_matches_dense(tmp_path, monkeypatch):
+    import json
+    import app.search as S
+    monkeypatch.setattr(S, "SHARD_MAX_BYTES", 8 * 2 * 3)
+    rng = np.random.default_rng(7)
+    raw = (rng.normal(size=(10, 8)) * 5.0).astype(np.float16)
+    S.save_vectors(tmp_path, raw, {"backend": "x", "count": 10})
+    meta = json.loads((tmp_path / "vectors_meta.json").read_text())
+    assert len(meta["shards"]) == 4
+    v_dense, _ = S.load_vectors(tmp_path, mmap=False)
+    v_mmap, _ = S.load_vectors(tmp_path, mmap=True)
+    assert len(v_mmap) == 10 and v_mmap.shape == (10, 8)
+    assert np.allclose(v_dense[0], v_mmap[0], atol=1e-4)
+    assert np.allclose(v_dense[-1], v_mmap[-1], atol=1e-4)
+    idx = np.array([1, 4, 7, 9])
+    assert np.allclose(v_dense[idx], v_mmap[idx], atol=1e-4)
+    assert np.allclose(v_dense[2:6], v_mmap[2:6], atol=1e-4)
+    q = rng.normal(size=8).astype(np.float32)
+    assert np.allclose(v_dense @ q, v_mmap @ q, atol=1e-4)
