@@ -23,10 +23,33 @@ Screenshots of the live app (Param 2 backend, 17 Dec), phone size: ask (Marathi)
 Smallholder farmers (or helpers) on a phone: find what the call centre told others with the same problem, or be sent to the helpline. Phone-first, large text, three screens (Ask, Results, Not sure), no microphone.
 
 ## Interactive Multilingual Crop Name Recognition
-As a farmer types into the question box, the UI runs a rule-based lookup against [data/crop_name_aliases.json](data/crop_name_aliases.json) (loaded via `/api/crop-aliases`, built by `scripts/build_crop_aliases.py` with no AI model and no external translation API). When a crop name is recognised—standalone or inside a longer question such as `"yellow leaves in potato"`—rounded pill chips display its available regional equivalents underneath, and tapping any chip shows its language, script, dataset provenance (`kcc*` record ID where present), and review status. The farmer's original question is always sent to search unchanged.
 
-- **Supported languages and provenance:** All 47 crops include English, Marathi, and Hindi draft entries (plus romanised Marathi/Hindi forms) curated from `data/corpus.jsonl`, `app/agri_words.py`, and `app/static/labels.js`. Sparse mixed-script records in `data/corpus.jsonl` also attest base crop names for specific crops in **Gujarati** (12 crops, e.g., Potato `બટાકા` in `kcc001490`), **Punjabi** (8 crops, e.g., Potato `ਆਲੂ` in `kcc014759`), **Tamil** (7 crops, e.g., Paddy `நெல்` in `kcc000512`), and **Odia** (Brinjal `ବାଇଗଣ` in `kcc033386`).
-- **Scope and honesty:** Because `data/corpus.jsonl` dropped other-script answers during cleaning (`DATA.md`), **Urdu** has 0 records, **Bengali** and **Kannada** have no verified base crop names, and most crops only have English, Marathi, and Hindi equivalents. Unavailable languages are never invented or machine-translated, unverified spelling candidates (such as `pyaaz` for Onion) are kept separate from attested aliases, and all entries remain draft/pending human team review.
+### 1. Feature overview
+As a farmer types a crop name or agricultural question into the search box (in English, Marathi, Hindi, romanised forms, or supported regional scripts), Kisan Sawal automatically recognises the crop live—without pressing Search—and displays its available regional-language equivalents underneath as rounded pill-shaped chips. Clicking or tapping any chip shows its language, script, source dataset record, and draft review status. The farmer's original question is always sent to search unchanged (`POST /api/search`); no automatic translation or extra AI model is used.
+
+### 2. How it works
+`Farmer input` → `Alias matching` (`app/static/crop_match.js`, rule-based Unicode/danda normalization, word-boundary & longest-phrase lookup, stopword/partial-word guards) → `Canonical crop identification` → `Available language equivalents` (rounded chips rendered from `data/crop_name_aliases.json` via `/api/crop-aliases`) → `Provenance information` (language, script, `kcc*` record ID where available, and draft status shown on chip tap).
+
+### 3. Supported languages
+All entries in `data/crop_name_aliases.json` (`357` aliases across `47` crops + `5` unverified candidates) carry explicit verification statuses (`human_reviewed: false` on all entries until reviewed by our team):
+- **Corpus-attested draft aliases (`293` entries, `corpus_attested_draft`):** Matched directly inside `data/corpus.jsonl` under the same KCC crop label (`English`: 47 crops; `Marathi` Devanagari: 47; `Hindi` Devanagari: 47; `Gujarati`: 12 crops; `Punjabi` Gurmukhi: 8 crops; `Tamil`: 7 crops / 8 chips; `Odia`: 1 crop — Brinjal `ବାଇଗଣ` in `kcc033386`; plus attested romanised/stem forms such as `aaloo`, `batata`, `kanda`, `pyaj`, `प्याज़`).
+- **Existing developer-draft aliases (`64` entries, `repo_draft`):** Present in `app/agri_words.py` or `app/static/labels.js` (mostly romanised forms such as `pyaz`, `vangi`, `harbhara`), with `0` hits in the 45,000-record corpus sample.
+- **Human-reviewed aliases (`0` entries):** None yet; all regional labels remain draft entries pending native-speaker review by our team.
+- **Unverified candidates (`5` entries, kept separate in `unverified_candidates`, never shown as chips):** Onion `pyaaz` (`0` hits in `data/corpus.jsonl` and `app/agri_words.py`; accepted only as a pending input spelling variant while displaying Onion's attested aliases), plus inflected KCC snippets (`ਗੰਢਿਆਂ` `kcc033584`, `ਝੋਨੇ` `kcc000326`, `ਨਰਮੇ` `kcc023780`, `ಜೋಳದ` `kcc034904`).
+- **Unsupported / unavailable languages:** Because `data/corpus.jsonl` dropped other-script answers during cleaning (`DATA.md`), **Urdu** has `0` records and **Bengali** and **Kannada** have no verified base crop names; unavailable languages are never invented or machine-translated.
+
+### 4. Supported crops
+**`47` crops** in [data/crop_name_aliases.json](data/crop_name_aliases.json) (`44` from `app/agri_words.py` `CROPS` plus `Citrus`, `Drum Stick`, and `Pumpkin` from `app/static/labels.js` `CROP_NAMES`), backed by **`248` distinct `kcc*` source records**.
+
+### 5. Examples
+- **Potato** (`potato`, `aaloo`, `aloo`, `बटाटा`, `आलू`, `yellow leaves in potato`, `बटाट्याच्या पिकाला कोणते खत द्यावे?`): displays `Potato` (`English`, `kcc000097`), `बटाटा` (`Marathi`, `kcc002175`), `आलू` (`Hindi`, `kcc000250`), `બટાકા` (`Gujarati`, `kcc001490`), `ਆਲੂ` (`Punjabi`, `kcc014759`).
+- **Onion** (`onion`, `pyaz`, `pyaaz`, `कांदा`, `प्याज`, `प्याज़`, `कांद्यावरील करपा रोगासाठी कोणती फवारणी करावी?`): displays `Onion` (`English`, `kcc000075`), `कांदा` (`Marathi`, `kcc000012`), `प्याज` (`Hindi`, `kcc000088`).
+- **Tomato** (`tomato`, `टमाटर`, `टोमॅटो`, `What is the treatment for tomato leaf curl?`): displays `Tomato` (`English`, `kcc000089`), `टोमॅटो` (`Marathi`, `kcc000243`), `टमाटर` (`Hindi`, `kcc000220`), `ટામેટા` (`Gujarati`, `kcc002909`).
+- **Paddy** (`paddy`, `भात`, `धान`): displays `Paddy` (`English`, `kcc000004`), `भात` (`Marathi`, `kcc000105`), `धान` (`Hindi`, `kcc000004`), `ડાંગર` (`Gujarati`, `kcc023018`), `நெல்` (`Tamil`, `kcc000512`).
+- **Multiple crops** (`wheat, paddy and cotton pest control`): displays separate blocks for `Wheat`, `Paddy`, and `Cotton` without duplicate chips.
+
+### 6. Data sources
+Aliases are generated deterministically by [scripts/build_crop_aliases.py](scripts/build_crop_aliases.py) from Kisan Call Centre (KCC) transcripts published by the Ministry of Agriculture & Farmers Welfare, Government of India via `data.gov.in` (GODL-India) and accessed through the Hugging Face mirrors `AnmolNimmala0/kcc-farmer-query-transcripts` and `Omegaindebt/Kisan_Call_Centre_Transcripts` (`data/corpus.jsonl`), combined with the existing developer-draft lists in `app/agri_words.py` and `app/static/labels.js`. **Note:** KCC records are agricultural question-and-answer records, **not** parallel translation dictionaries; words co-occurring in a record are never assumed to be translations without matching crop context and script inspection.
 
 ## Every model call this product makes
 Param 2 Embedding is the **only** AI model. No LLM, translation, OCR, voice, re-ranker, language-detection model or other embedding model is used. All calls go through one file, `app/param2.py`, and each attempt is logged (never the key; only counts, lengths, latency, status).

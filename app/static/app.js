@@ -68,7 +68,7 @@ function withIcon(el, icon, text) {
 function renderCropMatch() {
   const box = $("crop-match"), t = T[lang];
   if (!box || typeof matchCrops !== "function" || !cropPatterns.length) return;
-  const hits = matchCrops($("q").value, cropPatterns, lang).slice(0, 3);
+  const hits = matchCrops($("q").value, cropPatterns, lang).slice(0, 5);
   if (!hits.length) { selectedChipKey = null; box.hidden = true; box.replaceChildren(); return; }
   const blocks = hits.map(hit => {
     const item = document.createElement("div"); item.className = "crop-match-item";
