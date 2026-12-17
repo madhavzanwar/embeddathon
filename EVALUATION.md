@@ -10,7 +10,7 @@ Raw output:
 **Status:**
 - Sections 1–8 and 10–11 are measured with an **automatic rule** that only approximates "right answer" (section 2).
 - **Most honest single number:** section 11, questions never used for tuning: right answer in the top 3 for 22 of 36 (61%).
-- Section 9, judged by people, is **pending**: the team is marking `reports/manual_review.csv`.
+- Section 9: no person marked the review sheet in time. An AI assistant (Claude, not part of the product) judged all 475 shown results instead: right answer in the top 3 for 54 of 84 questions (64%) with Best matches, 46 (55%) with words alone. Romanised Marathi and Hindi are the weak spot. Human marks are still pending.
 - Read every percentage as a rough signal from small samples, not a proven accuracy.
 
 ## 1. What was tested
@@ -159,7 +159,7 @@ Questions where no right answer is in the "Best matches" top 3 (automatic rule):
 - **Fixed since 16 Dec:** the Marathi pink bollworm question used to rank "red leaves on cotton" first; it now gets pink bollworm records. Marathi onion blight, pigeon pea pod borer, sugarcane fertiliser, pomegranate oily spot, wheat yellow rust (Hindi), mustard aphid and onion thrips (Hindi) are now found.
 - The full list of misses is in `reports/EVALUATION_DRAFT.md` section 5 and `reports/fresh_eval.md`.
 
-## 9. Judged by people (pending)
+## 9. Judged by people (pending), and by an AI assistant
 
 Status: `reports/manual_review.csv` (regenerated on 17 Dec for the shipped app, before any marks were made) has the top 3 word-search and top 3 "Best matches" results for each of the 84 test questions (method `meaning` in the CSV). The team marks every row 0 (wrong), 1 (partly right) or 2 (right). Then:
 
@@ -168,6 +168,23 @@ python3 scripts/calibrate_human.py --write
 ```
 
 That command writes `reports/HUMAN_EVAL.md` (hit rates as judged by people) and sets the cut-offs from those judgements. It uses saved vectors and makes no API calls. This section will be replaced with those results.
+
+### 9a. Judged by an AI assistant (17 Dec), not by people
+
+No person had time to mark the sheet before the deadline, so at the owner's request Claude (the AI coding assistant used to build the project; **not part of the product**, no Param 2 calls) judged all 475 rows: `reports/ai_review.csv`, summary in `reports/AI_JUDGED_EVAL.md`. Rule: 2 = the past answer addresses the asked problem on the asked crop; 1 = related; 0 = different crop or problem, or no advice. Treat it as one careful reader's opinion, not as ground truth.
+
+| Right answer (2) in the top 3 | Best matches (Param 2 + words) | Words only |
+|---|---|---|
+| All 84 questions | **54 (64%)** | 46 (55%) |
+| English (16) | 100% | 81% |
+| Hindi, Devanagari (17) | 94% | 71% |
+| Marathi, Devanagari (17) | 76% | 82% |
+| Hindi, romanised (17) | 41% | 29% |
+| Marathi, romanised (17) | 12% | 12% |
+
+What it shows: in Devanagari and English, meaning search usually finds a right past answer; for Marathi in Devanagari, word search alone did slightly better on these 17 questions. Questions typed in English letters (romanised) mostly fail, Marathi worst: the corpus has almost no romanised Marathi. Counting "partly right" too, Best matches reach 64 of 84 (76%). Rows: 211 right, 59 partly, 205 wrong.
+
+The cut-offs were **not** changed from these judgements (reason in `reports/AI_JUDGED_EVAL.md`). If people mark `reports/manual_review.csv` later, `scripts/calibrate_human.py` turns those into the human results.
 
 The vectors of the romanised questions in their old wording are also kept (`eval/questions_romanised_draft_v1.jsonl`, source `eval_old`, never suggested to farmers), so the 16 Dec numbers can be reproduced.
 
