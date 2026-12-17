@@ -1,6 +1,6 @@
 {
   "embed_backend_default": "param2",
-  "api_end_iso": "2026-12-17T18:00:00+05:30",
+  "api_end_iso": "2026-12-17T21:00:00+05:30",
   "param2": {
     "url": "https://api-3cf4b59f.bharatgen.com/v1/embeddings",
     "model": "param2-embedding",

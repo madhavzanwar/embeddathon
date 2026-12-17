@@ -268,4 +268,4 @@ python3 scripts/eval_fresh.py
 python3 scripts/calibrate_human.py
 ```
 
-All but the last call Param 2, and every call is logged in `logs/model_calls.jsonl`. `evaluate.py --use-saved-vectors` reuses the saved query vectors and makes no API calls; `calibrate_human.py` uses only saved vectors. After the API ends (17 Dec 2026, 6 pm IST), only those two can be re-run.
+All but the last call Param 2, and every call is logged in `logs/model_calls.jsonl`. `evaluate.py --use-saved-vectors` reuses the saved query vectors and makes no API calls; `calibrate_human.py` uses only saved vectors. After the API ends (17 Dec 2026, 9 pm IST, extended from 6 pm), only those two can be re-run.
