@@ -147,14 +147,17 @@ The shares come from the saved vectors of each set (shipped app, 17 Dec): 84 tes
 | API credits used in total by 17 Dec | about 426 by our call log: the first index (74.09), field test, two evaluation runs, prepared questions, saved examples, the section 10 experiments (about 3.4), re-embedding the reworded questions (about 7) and the prepared questions in the "crop: question" wording. The portal's budget was raised to unlimited during the day. |
 | Cost to us in rupees | ₹0: the organisers provide the API; hosting is on a free tier |
 
-## 8. Failures worth knowing about
+## 8. Failures worth knowing about (app as shipped, 17 Dec)
 
-- **Marathi in Devanagari:** onion blight ("कांद्यावर करपा रोगासाठी कोणती फवारणी करावी"), pigeon pea pod borer, chickpea pod borer, sugarcane fertiliser, pomegranate oily spot, banana leaf blight, turmeric rhizome rot and brinjal shoot and fruit borer find no right result in the meaning top 3.
-- **Hindi in Devanagari:** wheat yellow rust, chickpea pod borer, mustard aphid, onion thrips and maize fall armyworm find no right result in the meaning top 3.
-- **Romanised Marathi and Hindi:** most questions find nothing right, for example "harbharyala ghate ali lagli ahe kay karave".
-- **English:** "Pod borer attack in gram what to spray" and "Fruit fly control in mango or pomegranate" miss.
-- **Fixed by the new field:** the Marathi pink bollworm question used to rank "red leaves on cotton" first. It now gets three pink bollworm records.
-- The full list of misses is in `reports/EVALUATION_DRAFT.md` section 5.
+Questions where no right answer is in the "Best matches" top 3 (automatic rule):
+- **Marathi in Devanagari (2 of 17):** chickpea pod borer ("हरभऱ्याला घाटे अळी लागली आहे काय करावे") and tomato leaf curl.
+- **Hindi in Devanagari (2 of 17):** chickpea pod borer and maize fall armyworm.
+- **English (1 of 16):** "Fruit fly control in mango or pomegranate" (only 5 matching records exist).
+- **Romanised Marathi and Hindi (22 of 34):** most still miss, for example "harbharyala ghate ali lagli ahe kay karave" and "aloo me jhulsa rog ki dawa batao". Typing in Latin letters is the app's weakest case.
+- **Fresh questions (section 11):** wrong problem on the right crop is the usual miss (tomato blight → capsicum fertiliser; wheat rust → wheat wilt); a few go to the wrong crop (groundnut white grub → mango).
+- **Off-topic questions that get past "not sure":** "मोबाईल रिचार्ज कसा करायचा" (mobile recharge), "पनीर की सब्जी कैसे बनाएं" (paneer recipe), "मेरे फोन की स्क्रीन टूट गई है" (broken phone screen) and one of the original 16 (section 6). They see greyed answers with a warning and the helpline.
+- **Fixed since 16 Dec:** the Marathi pink bollworm question used to rank "red leaves on cotton" first; it now gets pink bollworm records. Marathi onion blight, pigeon pea pod borer, sugarcane fertiliser, pomegranate oily spot, wheat yellow rust (Hindi), mustard aphid and onion thrips (Hindi) are now found.
+- The full list of misses is in `reports/EVALUATION_DRAFT.md` section 5 and `reports/fresh_eval.md`.
 
 ## 9. Judged by people (pending)
 
