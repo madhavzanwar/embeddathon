@@ -32,7 +32,7 @@ Screenshots of the live app (Param 2 backend): desktop landing page (`KisanSawal
 
 ## Demo Video
 
-- **YouTube Demo:** [Watch Kisan Sawal Demo on YouTube](https://youtu.be/YOUR_YOUTUBE_LINK_HERE) *(replace with your uploaded YouTube URL)*
+- **YouTube Demo:** [Watch Kisan Sawal Demo on YouTube](https://youtu.be/vQVi1Ze03io?si=lclOrwzYnFC1kBey)
 
 ## Who it is for / core features
 Smallholder farmers (or helpers) on a phone or laptop: find what the call centre told others with the same problem, or be sent directly to the KCC helpline (`1800-180-1551`). Phone-first, high-contrast sunlight-friendly typography, clean landing entry (`Continue • आगे बढ़ें` + `Home` back navigation), three core screens (Ask, Results, Not sure), no microphone or external browser AI widgets.
