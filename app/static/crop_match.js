@@ -2,7 +2,7 @@
 const _CM_NORM = s => (s || "").normalize("NFC")
   .replace(/अॅ/g, "ॲ").replace(/अॉ/g, "ऑ").replace(/आॅ/g, "ऑ").replace(/अा/g, "आ")
   .replace(/\u093c/g, "").toLowerCase();
-const _CM_TOKEN = /[\w\u0900-\u0963\u0966-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C80-\u0CFF\u200c\u200d]+/g;
+const _CM_TOKEN = /[\w\u0900-\u0963\u0966-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u200c\u200d]+/g;
 const _CM_EN_BEFORE_US = new Set(["tell", "give", "help", "for", "with", "ask", "show", "let", "to", "of", "in", "by", "from", "about"]);
 const _CM_SKIP_TOKENS = new Set(["आम्ही", "आम्हाला", "आमचा", "आमची", "आमचे", "आमच्या"]);
 const _CM_DEV_STEMS_3 = new Set(["उसा", "आलू"]);

@@ -2,19 +2,20 @@
  "backend": "param2",
  "model": "Param 2 Embedding",
  "dim": 2048,
- "count": 45000,
+ "count": 50472,
  "dtype": "float16",
  "embedded_field": "embed_text_qa",
  "embedded_text": "crop: question + answer (first 600 chars)",
- "corpus_fingerprint": "80a5f6fc682d09045055200663ffd9b856a4f9808ae2e2655accd6ac35585739",
- "corpus_records_total": 45000,
- "api_cost": 292.1909,
- "created": "2026-12-16T14:07:47+00:00",
+ "corpus_fingerprint": "a2b34f365f94820e621a4db5b4afeb921e42c185776c2f8331af07c58bf40ba8",
+ "corpus_records_total": 50472,
+ "api_cost": 331.6823,
+ "created": "2026-12-18T04:57:49+00:00",
  "shards": [
   "vectors_000.npy",
   "vectors_001.npy",
   "vectors_002.npy",
   "vectors_003.npy",
-  "vectors_004.npy"
+  "vectors_004.npy",
+  "vectors_005.npy"
  ]
 }

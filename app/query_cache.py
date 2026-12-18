@@ -54,14 +54,35 @@ def _same_word(a: str, b: str) -> bool:
     return k >= 4 and k >= 0.6 * n
 
 
+# Index crop names by first character: _same_word(a, b) can only hold when a and b are non-empty and a[0] == b[0].
+_SINGLE_CROP_BY_C0: dict[str, list[tuple[str, str]]] = {}
+_MULTI_CROP_BY_C0: dict[str, list[tuple[str, list[str]]]] = {}
+for _label, _names in CROP_NAMES.items():
+    for _name in _names:
+        if not _name or not _name[0]:
+            continue
+        if len(_name) == 1:
+            _SINGLE_CROP_BY_C0.setdefault(_name[0][0], []).append((_name[0], _label))
+        else:
+            _MULTI_CROP_BY_C0.setdefault(_name[0][0], []).append((_label, _name))
+
+
 def crops_in(words: list[str]) -> frozenset:
     """Crop labels named in a list of words (all words of a crop name must appear; endings may differ)."""
+    if not words:
+        return frozenset()
+    by_c0: dict[str, list[str]] = {}
+    for w in words:
+        if w:
+            by_c0.setdefault(w[0], []).append(w)
     found = set()
-    for label, names in CROP_NAMES.items():
-        for name in names:
-            if all(any(_same_word(n, w) for w in words) for n in name):
+    for c0, wlist in by_c0.items():
+        for n, label in _SINGLE_CROP_BY_C0.get(c0, ()):
+            if label not in found and any(_same_word(n, w) for w in wlist):
                 found.add(label)
-                break
+        for label, name in _MULTI_CROP_BY_C0.get(c0, ()):
+            if label not in found and all(any(_same_word(n, w) for w in by_c0.get(n[0], ())) for n in name):
+                found.add(label)
     return frozenset(found)
 
 
@@ -69,8 +90,13 @@ def split_words(q: str) -> tuple[frozenset, set]:
     """(crops named, remaining non-generic words) of a question."""
     words = content_tokens(q)
     crops = crops_in(words)
-    crop_words = {n for label in crops for name in CROP_NAMES[label] for n in name}
-    rest = {w for w in words if w not in GENERIC and not any(_same_word(w, c) for c in crop_words)}
+    crop_by_c0: dict[str, list[str]] = {}
+    for label in crops:
+        for name in CROP_NAMES[label]:
+            for n in name:
+                if n:
+                    crop_by_c0.setdefault(n[0], []).append(n)
+    rest = {w for w in words if w and w not in GENERIC and not any(_same_word(w, c) for c in crop_by_c0.get(w[0], ()))}
     return crops, rest
 
 
@@ -162,6 +188,12 @@ fruit fruits flower flowers vegetable vegetables orchard nursery cattle cow buff
 किसान बुवाई बोआई पौधा पौधे पत्ती पत्तियां फल फूल सब्जी पेड़ पशु भैंस बकरी मुर्गी दूध
 rog kid kida ali illi keet keede khat khad urvarak beej biyane van kism upaj mati mitti sinchai fasal kheti sheti
 pik pikavar lagwad perni favarni chhidkav phal fal ful phool sabji bhajipala janavar pashu gay bhains sheli bakri
+જીવાત કીટક ઇયળ રોગ ફૂગ ફૂગનાશક કીટનાશક જંતુનાશક નીંદણનાશક છંટકાવ ખાતર છાણિયું યુરિયા ડીએપી એનપીકે કંપોસ્ટ પોષક બિયારણ વાવેતર જાતો ઉત્પાદન જમીન માટી સિંચાઈ પિયત નીંદણ પાક ખેતી ખેતર ખેડૂત કાપણી છોડ ઝાડ પાનમાં પાંદડા ફળ ફળો ફૂલ ફૂલો શાકભાજી બગીચો નર્સરી પશુ ગાય ભેંસ બકરી મરઘી ડેરી દૂધ મોલોમશી થ્રીપ્સ ફળમાખી કથીરી ઉધઈ ચીકટો તળછારો સુકારો ચરમી ગેરુ કોહવારો કોકડવા મોઝેક
+ਕੀੜਾ ਕੀੜੇ ਸੁੰਡੀ ਰੋਗ ਬਿਮਾਰੀ ਉੱਲੀ ਉੱਲੀਨਾਸ਼ਕ ਕੀਟਨਾਸ਼ਕ ਨਦੀਨਨਾਸ਼ਕ ਛਿੜਕਾਅ ਖਾਦ ਰੂੜੀ ਯੂਰੀਆ ਡੀਏਪੀ ਐਨਪੀਕੇ ਕੰਪੋਸਟ ਤੱਤ ਬੀਜ ਬਿਜਾਈ ਕਿਸਮ ਕਿਸਮਾਂ ਝਾੜ ਮਿੱਟੀ ਜ਼ਮੀਨ ਸਿੰਚਾਈ ਨਦੀਨ ਨਦੀਨਾਂ ਫ਼ਸਲ ਫਸਲ ਖੇਤੀ ਖੇਤ ਕਿਸਾਨ ਵਾਢੀ ਬੂਟਾ ਬੂਟੇ ਰੁੱਖ ਪੱਤਾ ਪੱਤੇ ਪੱਤਿਆਂ ਫਲ ਫਲਾਂ ਫੁੱਲ ਫੁੱਲਾਂ ਬਾਗ਼ ਨਰਸਰੀ ਪਸ਼ੂ ਗਾਂ ਮੱਝ ਬੱਕਰੀ ਮੁਰਗੀ ਡੇਅਰੀ ਦੁੱਧ ਚੇਪਾ ਥ੍ਰਿਪਸ ਤੇਲਾ ਸਿਉਂਕ ਮਿਲੀਬੱਗ ਮੋਜ਼ੇਕ ਕੁੰਗੀ ਝੁਲਸ ਉਖੇੜਾ ਡਾਊਨੀ ਮਿਲਡਿਊ
+பூச்சி பூச்சிகள் புழு நோய் பூஞ்சை பூஞ்சாணக்கொல்லி பூச்சிக்கொல்லி களைக்கொல்லி தெளிப்பு உரம் தொழுஉரம் யூரியா டிஏபி என்பிகே மக்கும் ஊட்டச்சத்து விதை விதைப்பு ரகம் ரகங்கள் மகசூல் மண் நிலம் நீர்ப்பாசனம் களை பயிர் வேளாண்மை விவசாயம் விவசாயி அறுவடை செடி மரம் மரத்தில் இலை இலைகள் பழம் பழத்தில் காய் காயில் பூ பூக்கள் பூவில் காய்கறி தோட்டம் நாற்றங்கால் கால்நடை பசு மாடு எருமை ஆடு கோழி பால் அசுவினி இலைப்பேன் தத்துப்பூச்சி காய்ப்புழு காய்த்துளைப்பான் துளைப்பான் படைப்புழு சிலந்திப்பேன் கறையான் மாவுப்பூச்சி அழுகல் சுருட்டல் கருகல் வாடல் தேமல்
+పురుగు పురుగులు తెగులు తెగుళ్ళు శిలీంధ్రం శిలీంధ్రనాశిని పురుగుమందు కలుపుమందు పిచికారీ ఎరువు ఎరువులు పశువులఎరువు యూరియా డిఎపి ఎన్పికె కంపోస్ట్ పోషకాలు విత్తనం విత్తనాలు విత్తడం రకం రకాలు దిగుబడి నేల మట్టి నీటిపారుదల కలుపు పంట పంటలు వ్యవసాయం పొలం రైతు కోత మొక్క మొక్కలు చెట్టు చెట్లు ఆకు ఆకులు పండు పండ్లు కాయ కాయలు పూత పువ్వు కూరగాయలు తోట నర్సరీ పశువులు ఆవు గేదె మేక కోడి పాలు పేనుబంక తెల్లదోమ పచ్చదోమ కాయతొలుచు వేరుపురుగు వేరుకుళ్ళు ఆకుమచ్చ మొజాయిక్ చెదలు నల్లి
+ପୋକ ପୋକରେ ଶୁଣ୍ଢି ରୋଗ ଫିମ୍ପି ଫିମ୍ପିନାଶକ କୀଟନାଶକ ଘାସମରା ସିଞ୍ଚନ ସାର ଖତ ଗୋବରଖତ ୟୁରିଆ ଡିଏପି ଏନପିକେ କମ୍ପୋଷ୍ଟ ପୋଷକ ବିହନ ମଞ୍ଜି ବୁଣା କିସମ ଅମଳ ମାଟି ଜମି ଜଳସେଚନ ଅନାବନା ଘାସ ଫସଲ ଚାଷ ଚାଷୀ କୃଷି ଗଛ ଗଛରେ ପତ୍ର ଫଳ ଫଳରେ ଫୁଲ ଫୁଲରେ ପନିପରିବା ବଗିଚା ନର୍ସରୀ ଗୋରୁ ଗାଈ ମଇଁଷି ଛେଳି କୁକୁଡ଼ା ଦୁଗ୍ଧ କ୍ଷୀର ଜଉପୋକ ଥ୍ରିପ୍ସ ବୁଢ଼ିଆଣୀ ପାଉଁଶିଆ ଅଙ୍ଗମାରୀ ଝାଉଁଳା କଳଙ୍କି ମୋଜାଇକ
+পোকা পোকামাকড় শুঁয়োপোকা রোগ রোগে ছত্রাক ছত্রাকনাশক কীটনাশক বালাইনাশক আগাছানাশক স্প্রে সার সারে গোবর জৈবসার ইউরিয়া ডিএপি এনপিকে কম্পোস্ট পুষ্টি বীজ বপন জাত ফলন মাটি মাটিতে জমি জমিতে সেচ আগাছা ফসল চাষ চাষে চাষি কৃষি কৃষক ফসলকাটা গাছ গাছে চারা পাতা পাতায় ফল ফলে ফলের ফুল ফুলে ফুলের সবজি বাগান নার্সারি গবাদি গরু মহিষ ছাগল মুরগি দুগ্ধ দুধ জাবপোকা থ্রিপস মাজরা উইপোকা মিলডিউ ধসা রাস্ট মোজাইক
 """.split()
 
 
@@ -174,6 +206,10 @@ def _problem_words() -> set:
 
 
 FARM_WORDS = frozenset(set(_FARM_EXTRA) | _problem_words())
+_FARM_BY_C0: dict[str, list[str]] = {}
+for _fw in FARM_WORDS:
+    if _fw:
+        _FARM_BY_C0.setdefault(_fw[0], []).append(_fw)
 _PROBLEM_RE = re.compile("|".join(p for p, *_ in PROBLEMS.values()))
 
 
@@ -182,6 +218,6 @@ def looks_agricultural(q: str) -> bool:
     words = content_tokens(q)
     if crops_in(words):
         return True
-    if any(any(_same_word(w, f) for f in FARM_WORDS) for w in words):
+    if any(w in FARM_WORDS or any(_same_word(w, f) for f in _FARM_BY_C0.get(w[0], ())) for w in words if w):
         return True
     return bool(_PROBLEM_RE.search(normalize(q).lower()))

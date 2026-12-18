@@ -33,7 +33,10 @@ def test_language_labels():
     assert answer_lang("गेहूं की किस्में", "UTTAR PRADESH") == "hi"
     assert answer_lang("गेहूं में यूरिया का प्रयोग करें", "MAHARASHTRA") == "hi"
     assert answer_lang("kisan ji coper oxiclorid 4 gram dawa pani ke hisab se spray kare", "UP") is None
-    assert answer_lang("கேள்வி பதில்", "TAMILNADU") is None
+    assert answer_lang("கேள்வி பதில்", "TAMILNADU") == "ta"
+    assert answer_lang("നെല്ല് കൃഷി വിവരങ്ങൾ", "KERALA") is None
+    assert answer_lang("गेहूं बाजरा", "TAMILNADU") is None
+    assert answer_lang("गेहूं बाजरा", "TAMILNADU", return_ambiguous=True) == "ambiguous"
     assert script_of("123") == "none"
 
 
@@ -255,3 +258,140 @@ def test_corpus_display_has_no_two_character_vowels():
     p = Path(__file__).resolve().parents[1] / "data" / "corpus.jsonl"
     rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines()]
     assert not [r["id"] for r in rows if any(b in r["answer_display"] for b in ("अॅ", "अॉ", "आॅ", "अा"))]
+
+
+# ---- multilingual Indic support, boilerplate/crop rules, BM25 & facets
+def test_multilingual_answer_lang_and_ambiguous_detection():
+    assert answer_lang("કપાસમાં ગુલાબી ઈયળ માટે દવા છાંટો", "GUJARAT") == "gu"
+    assert answer_lang("ਕਣਕ ਦੀ ਫ਼ਸਲ ਵਿੱਚ ਯੂਰੀਆ ਪਾਓ", "PUNJAB") == "pa"
+    assert answer_lang("వరి పంటలో ఆకు ముడత నివారణ", "ANDHRA PRADESH") == "te"
+    assert answer_lang("ଧାନ ଫସଲରେ ରୋଗ ନିୟନ୍ତ୍ରଣ କରନ୍ତୁ", "ODISHA") == "or"
+    assert answer_lang("ಭತ್ತದ ಬೆಳೆಗೆ ರೋಗ ನಿರೋಧಕ ಸಿಂಪಡಿಸಿ", "KARNATAKA") == "kn"
+    assert answer_lang("ধানের পোকা দমনের জন্য স্প্রে করুন", "WEST BENGAL") == "bn"
+    assert answer_lang("ধান খেতিৰ বাবে ৰোগ নিয়ন্ত্ৰণ কৰক", "ASSAM") == "as"
+    assert answer_lang("ধান পোক দমন", "BIHAR") is None
+    assert answer_lang("ধান পোক দমন", "BIHAR", return_ambiguous=True) == "ambiguous_bn_as"
+    assert answer_lang("Spray chlorantraniliprole వరి పంటలో పిచికారి చేయాలి", "ANDHRA PRADESH") is None
+    assert answer_lang("Spray chlorantraniliprole వరి పంటలో పిచికారి చేయాలి", "ANDHRA PRADESH", return_ambiguous=True) == "ambiguous_code_mixed"
+
+
+def test_script_counts_combining_marks_and_code_mixed_boundary():
+    from scripts.clean_data import _script_counts
+    # Combining marks/vowel signs count toward Indic script; dandas and Indic digits are excluded.
+    assert _script_counts("వరి।॥ ౧౨౩") == {"te": 3}
+    assert _script_counts("நெல்।॥ ௦௧௨") == {"ta": 4}
+    assert _script_counts("કપાસ।॥ ૦૧૨") == {"gu": 4}
+    # 30% secondary script (7 Telugu chars/marks + 3 Latin = 30% lat) -> stays 'te', not code-mixed
+    assert script_of("వరిపిచి abc") == "te"
+    assert answer_lang("వరిపిచి abc", "ANDHRA PRADESH") == "te"
+    # 35% secondary script (13 Telugu chars/marks + 7 Latin = 35% lat) -> ambiguous_code_mixed
+    assert script_of("వరిపంటలోపిచిక abcdefg") == "ambiguous_code_mixed"
+    assert answer_lang("వరిపంటలోపిచిక abcdefg", "ANDHRA PRADESH") is None
+    assert answer_lang("వరిపంటలోపిచిక abcdefg", "ANDHRA PRADESH", return_ambiguous=True) == "ambiguous_code_mixed"
+
+
+def test_indic_vowel_signs_preserved_in_tokens_and_norm_key():
+    from app.textutil import content_tokens, tokens
+    assert tokens("કપાસમાં દવા છાંટો।") == ["કપાસમાં", "દવા", "છાંટો"]
+    assert tokens("ਕਣਕ ਦੀ ਖੇਤੀ॥") == ["ਕਣਕ", "ਦੀ", "ਖੇਤੀ"]
+    assert tokens("நெல் பயிர் மேலாண்மை") == ["நெல்", "பயிர்", "மேலாண்மை"]
+    assert tokens("వరి పంట తెగులు") == ["వరి", "పంట", "తెగులు"]
+    assert tokens("ধানের রোগ দমন") == ["ধানের", "রোগ", "দমন"]
+    assert tokens("ଧାନ ରୋଗ ନିୟନ୍ତ୍ରଣ") == ["ଧାନ", "ରୋଗ", "ନିୟନ୍ତ୍ରଣ"]
+    assert norm_key("કીટ") != norm_key("કટ")
+    assert norm_key("ਕੀਟ") != norm_key("ਕਟ")
+    assert norm_key("நெல்") != norm_key("நல்")
+    assert norm_key("వరి") != norm_key("వర")
+    assert norm_key("ধান") != norm_key("ধন")
+    assert norm_key("ଧାନ") != norm_key("ଧନ")
+    assert norm_key("ಭತ್ತ") != norm_key("ಭತ")
+    assert content_tokens("કપાસમાં ગુલાબી ઈયળ માટે શું કરવું") == ["કપાસમાં", "ગુલાબી", "ઈયળ"]
+
+
+def test_gujarati_npk_digits_not_dropped_as_pii():
+    s, n = mask_pii("કપાસમાં ખાતર ૨૦-૨૦-૦૦-૧૩ અને ૧૯-૧૯-૧૯ આપવું")
+    assert n == 0 and "૨૦-૨૦-૦૦-૧૩" in s
+    rows = [_row("fertilizer dose in cotton crop", "કપાસમાં ખાતર ૨૦-૨૦-૦૦-૧૩ અને ૧૯-૧૯-૧૯ આપવું", state="GUJARAT", crop="Cotton")]
+    corpus, _, st = build(rows, quota={"gu": 1}, heldout_per_lang=0)
+    assert st.get("drop_pii", 0) == 0 and len(corpus) == 1 and corpus[0]["answer_lang"] == "gu"
+    assert not keep_record("૯૮૭૬૫૪૩૨૧૦ ૯૮૭૬૫", "કપાસમાં ખાતર ૨૦-૨૦-૦૦-૧૩ આપવું", "", "")
+
+
+def test_regional_thank_you_boilerplate_and_bad_crop_filtered():
+    assert is_junk_answer("Thank you for calling Kisan Call Centre")
+    assert is_junk_answer("કિસાન કોલ સેન્ટરમાં કોલ કરવા બદલ ધન્યવાદ")
+    assert is_junk_answer("ધન્યવાદ કિસાન કોલ સેંટર માં કોલ કરવા બદલ")
+    assert is_junk_answer("કિસાન કોલ સેન્ટર માં કોલ કર્યા બદલ આપનો આભાર.")
+    assert not is_junk_answer("કપાસમાં દવા વાપરેલ છે જેથી 2-5 દિવસ રાહ જોવી અને પછી કિસાન કોલ સેંટર માં સંપર્ક કરવો.")
+    assert not keep_record("ask about cotton crop", "Thank you for calling Kisan Call Centre today", "", "")
+    assert not keep_record("ask about cotton crop", "કિસાન કોલ સેન્ટરમાં કોલ કરવા બદલ આપનો આભાર", "", "")
+    assert not keep_record("control of blight in cotton", "Spray mancozeb 2 gm per litre water", "", "", crop="0")
+    assert not keep_record("control of blight in cotton", "Spray mancozeb 2 gm per litre water", "", "", crop="10702")
+    rows = [
+        _row("control of blight attack in cotton", "Spray Redomil Gold 30gm per 15 liter water", crop="0"),
+        _row("control of rust attack in wheat", "Spray propiconazole 1 ml per liter water", crop="10702"),
+        _row("control of thrips attack in onion", "Spray fipronil 2 ml per liter water", crop="Onion"),
+    ]
+    corpus, _, st = build(rows, quota={"en": 2}, heldout_per_lang=0)
+    assert st["drop_bad_crop"] == 2 and len(corpus) == 1 and corpus[0]["crop"] == "Onion"
+
+
+def test_keep_call_id_provenance_opt_in(tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from scripts.clean_data import iter_rows
+    t = pa.table({
+        "KCCCallID": [4757412],
+        "QueryText": ["top dressing fertilizer management for groundnut"],
+        "KccAns": ["கேள்வி நிலக்கடலை உர மேலாண்மை யூரியா கிலோ இடவும்"],
+        "StateName": ["TAMILNADU"],
+        "DistrictName": ["SALEM"],
+        "Crop": ["Groundnut"],
+        "QueryType": ["Nutrient Management"],
+        "Category": ["Oilseeds"],
+        "CreatedOn": ["2021-06-01"],
+        "_Year": [2021],
+    })
+    pq.write_table(t, tmp_path / "part-0.parquet")
+    default_rows = list(iter_rows(str(tmp_path)))
+    assert "KCCCallID" not in default_rows[0]
+    kept_rows = list(iter_rows(str(tmp_path), keep_call_id=True))
+    assert kept_rows[0]["KCCCallID"] == 4757412
+    corpus, _, _ = build(kept_rows, quota={"ta": 1}, heldout_per_lang=0, keep_call_id=True)
+    assert len(corpus) == 1 and corpus[0]["kcc_call_id"] == 4757412
+
+
+def test_multilingual_bm25_word_hits_use_bm25_ans_and_facets_keep_indic_crops():
+    from app.param2 import Embedder
+    from app.search import Searcher, _is_devanagari, _is_indic
+
+    corpus = [
+        {"id": "t1", "question": "paddy leaf folder control", "answer": "நெல் இலை சுருட்டு புழு கட்டுப்பாடு தெளிக்கவும்", "crop": "நெல்", "state": "TAMILNADU", "answer_lang": "ta", "embed_text": "Paddy: paddy leaf folder control"},
+        {"id": "t2", "question": "paddy stem borer control", "answer": "వరి కాండం తొలుచు పురుగు నివారణకు మందు పిచికారి చేయాలి", "crop": "వరి", "state": "ANDHRA PRADESH", "answer_lang": "te", "embed_text": "Paddy: paddy stem borer control"},
+        {"id": "t3", "question": "pink bollworm in cotton", "answer": "કપાસમાં ગુલાબી ઈયળ નિયંત્રણ માટે દવા છાંટો", "crop": "કપાસ", "state": "GUJARAT", "answer_lang": "gu", "embed_text": "Cotton: pink bollworm in cotton"},
+        {"id": "t4", "question": "yellow rust in wheat", "answer": "ਕਣਕ ਵਿੱਚ ਪੀਲੀ ਕੁੰਗੀ ਦੀ ਰੋਕਥਾਮ ਲਈ ਛਿੜਕਾਅ ਕਰੋ", "crop": "ਕਣਕ", "state": "PUNJAB", "answer_lang": "pa", "embed_text": "Wheat: yellow rust in wheat"},
+        {"id": "t5", "question": "cabbage aphid control", "answer": "गोभी में माहू नियंत्रण के लिए छिड़काव करें", "crop": "गोभी", "state": "UTTAR PRADESH", "answer_lang": "hi", "embed_text": "Cabbage: cabbage aphid control"},
+        {"id": "t6", "question": "sesame pest control", "answer": "तीळ पिकावरील किडीचे नियंत्रण करावे", "crop": "तीळ", "state": "MAHARASHTRA", "answer_lang": "mr", "embed_text": "Sesame: sesame pest control"},
+        {"id": "bad1", "question": "bad crop zero", "answer": "spray water only", "crop": "0", "state": "0", "answer_lang": "en", "embed_text": "0: bad crop zero"},
+        {"id": "bad2", "question": "bad crop digits", "answer": "spray water only", "crop": "१०७०२", "state": "10702", "answer_lang": "en", "embed_text": "10702: bad crop digits"},
+        {"id": "bad3", "question": "bad crop short", "answer": "spray water only", "crop": "का", "state": "A", "answer_lang": "en", "embed_text": "A: bad crop short"},
+        {"id": "bad4", "question": "bad crop mixed code", "answer": "spray water only", "crop": "क१२ख", "state": "1A", "answer_lang": "en", "embed_text": "1A: bad crop mixed code"},
+        {"id": "bad5", "question": "bad crop tamil numeral", "answer": "spray water only", "crop": "௰௱", "state": "Others", "answer_lang": "en", "embed_text": "Others: bad crop tamil numeral"},
+    ]
+    cfg = {"top_k_show": 3, "top_k_candidates": 20, "same_language_bonus": 0.0, "helpline": "1800-180-1551",
+           "max_facets": 10, "not_sure": {"min_top1_cosine": None, "min_margin_top1_top3": None}}
+    e = Embedder(backend="hash_standin")
+    s = Searcher(corpus, e.embed([c["embed_text"] for c in corpus], kind="document"), {"backend": "hash_standin"}, e, cfg)
+
+    assert _is_devanagari is _is_indic
+    for query, want_id in [("நெல் சுருட்டு புழு", "t1"), ("వరి కాండం పురుగు", "t2"), ("કપાસમાં ગુલાબી ઈયળ", "t3"), ("ਕਣਕ ਪੀਲੀ ਕੁੰਗੀ", "t4")]:
+        assert _is_indic(query)
+        assert s.bm25.search(query) == []
+        order, _ = s._word_hits(query)
+        assert order and corpus[order[0]]["id"] == want_id
+
+    facets = s._facets(list(range(len(corpus))))
+    crop_vals = {x["value"] for x in facets["crop"]}
+    assert {"நெல்", "వరి", "કપાસ", "ਕਣਕ", "गोभी", "तीळ"} == crop_vals
+    assert not (crop_vals & {"0", "१०७०२", "का", "क१२ख", "௰௱", "Others", "Na", "NA"})
+

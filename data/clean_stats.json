@@ -15,12 +15,18 @@
  "short_of_quota_hi": 0,
  "available_en": 280091,
  "short_of_quota_en": 0,
- "corpus": 45000,
+ "corpus": 50472,
  "heldout": 450,
  "corpus_by_lang": {
   "mr": 15000,
   "hi": 15000,
-  "en": 15000
+  "en": 15000,
+  "ta": 912,
+  "gu": 912,
+  "pa": 912,
+  "te": 912,
+  "or": 912,
+  "bn": 912
  },
  "corpus_years": {
   "2015": 470,
@@ -47,5 +53,42 @@
   "Assam": 1209,
   "Jammu And Kashmir": 1098
  },
- "source": "data/raw/kcc_full + data/raw/kcc_mirror.parquet"
+ "source": "data/raw/kcc_full + data/raw/kcc_mirror.parquet",
+ "multilingual_expansion": {
+  "added_records": 5472,
+  "added_by_lang": {
+   "ta": 912,
+   "gu": 912,
+   "pa": 912,
+   "te": 912,
+   "or": 912,
+   "bn": 912
+  },
+  "heldout_multilingual": 800,
+  "full_archive_unique_clean_non_others": {
+   "ta": 70453,
+   "gu": 40828,
+   "pa": 11056,
+   "te": 3310,
+   "or": 2863,
+   "bn": 1770,
+   "kn": 1240
+  },
+  "full_archive_distinct_crops": {
+   "te": 146,
+   "ta": 263,
+   "gu": 254,
+   "pa": 193,
+   "kn": 131,
+   "or": 106,
+   "bn": 130
+  },
+  "beta_languages": [
+   "or",
+   "bn"
+  ],
+  "unsupported_below_threshold": {
+   "kn": 1240
+  }
+ }
 }

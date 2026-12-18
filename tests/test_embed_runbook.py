@@ -150,13 +150,19 @@ def runner(**kw):
     return r
 
 
+def _corpus_count_and_est(r):
+    total = sum(1 for _ in open(A.ROOT / "data" / "corpus.jsonl", encoding="utf-8"))
+    return total
+
+
 def test_plan_fits_budget_and_keeps_language_balance():
+    total = _corpus_count_and_est(None)
     r = runner(budget_hours=0.5)
     r.state["probe"] = {"best_texts_per_s": 10.0}          # 70% of 10/s x 1800 s = 12,600 -> multiple of 3
     p = r.plan()
-    assert p["limit"] == 12600 and p["limit"] % 3 == 0 and p["of"] == 45000
+    assert p["limit"] == 12600 and p["limit"] % 3 == 0 and p["of"] == total
     r.state["probe"] = {"best_texts_per_s": 1000.0}
-    assert r.plan()["limit"] == 45000                         # never more than the corpus
+    assert r.plan()["limit"] == total - (total % 3)           # never more than the corpus
 
 
 def test_plan_refuses_tiny_corpus():
@@ -167,7 +173,7 @@ def test_plan_refuses_tiny_corpus():
 
 
 def test_plan_respects_the_cost_budget():
-    """API credits: the corpus may only use --corpus-budget (16 Dec: about 85 credits for all 45,000 records)."""
+    """API credits: the corpus may only use --corpus-budget (16 Dec: about 85 credits for 45k, ~100 for 50.4k)."""
     r = runner(corpus_budget=40.0)
     r.state["probe"] = {"best_texts_per_s": 1000.0}
     p = r.plan()
@@ -175,7 +181,7 @@ def test_plan_respects_the_cost_budget():
     assert p["max_cost"] == 40.0
     full = runner(corpus_budget=1000.0)
     full.state["probe"] = {"best_texts_per_s": 1000.0}
-    assert 75 < full.plan()["est_cost"] < 100                 # whole corpus, with the 5% margin
+    assert 75 < full.plan()["est_cost"] < 150                 # whole corpus, with the 5% margin
 
 
 def test_embedding_stops_at_the_cost_cap_and_remembers_it_across_runs(corpus, tmp_path, monkeypatch):

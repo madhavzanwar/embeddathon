@@ -22,9 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.textutil import standard_vowels  # noqa: E402
 
 HELPLINE = re.compile(r"1800[\s-]?180[\s-]?1551")
-PHONE = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)")
-LONGNUM = re.compile(r"(?<!\d)\d[\d\s-]{8,}\d(?!\d)|(?<!\d)\d{8,}(?!\d)")
-REGNO = re.compile(r"(?<![A-Za-z])[A-Z]{2}\d{8,}(?!\d)")
+PHONE = re.compile(r"(?<![0-9])(?:\+?91[\s-]?)?[6-9][0-9]{4}[\s-]?[0-9]{5}(?![0-9])")
+LONGNUM = re.compile(r"(?<![0-9])[0-9][0-9\s-]{8,}[0-9](?![0-9])|(?<![0-9])[0-9]{8,}(?![0-9])")
+REGNO = re.compile(r"(?<![A-Za-z])[A-Z]{2}[0-9]{8,}(?![0-9])")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 URL = re.compile(r"https?://\S+|www\.\S+")
 TEMPLATE = re.compile(r"^\s*farmer\s+asked\s+(?:query\s+)?(?:on|about)\s+\w+\s*\??\s*$", re.I)
@@ -64,47 +64,120 @@ def mask_pii(s: str) -> tuple[str, int]:
     return s, n
 
 
-def script_of(s: str) -> str:
-    c = Counter()
+_INDIC_SCRIPTS = ("dev", "bn", "pa", "gu", "or", "ta", "te", "kn", "ml")
+_CODE_MIXED_SHARE = 0.35
+
+
+def _script_counts(s: str) -> Counter:
+    c: Counter = Counter()
     for ch in s:
-        if not ch.isalpha():
-            continue
         o = ord(ch)
-        if 0x900 <= o <= 0x97F:
-            c["dev"] += 1
-        elif o < 0x250:
-            c["lat"] += 1
-        else:
-            c["oth"] += 1
-    return c.most_common(1)[0][0] if c else "none"
+        if 0x900 <= o <= 0xD7F:
+            # Count Indic base letters + combining vowel signs/marks (Mc/Mn); excludes dandas (\u0964\u0965, Po) and digits (Nd/No).
+            if (ch.isalpha() or unicodedata.category(ch) in ("Mc", "Mn")) and ch not in "\u0964\u0965":
+                c[_INDIC_SCRIPTS[(o - 0x900) >> 7]] += 1
+        elif ch.isalpha():
+            if o < 0x250:
+                c["lat"] += 1
+            else:
+                c["oth"] += 1
+    return c
 
 
-# Word lists (rule-based, no model) to tell Marathi / Hindi / romanised Hindi from English.
+def script_of(s: str) -> str:
+    c = _script_counts(s)
+    total = sum(c.values())
+    if not total:
+        return "none"
+    top_script, top_n = c.most_common(1)[0]
+    if len(c) > 1 and (total - top_n) / total >= _CODE_MIXED_SHARE:
+        return "ambiguous_code_mixed"
+    return top_script
+
+
+# Word lists (rule-based, no model) to separate Marathi/Hindi, Bengali/Assamese, and romanised Hindi from English.
 MR_WORDS = set("आहे आहेत करा करावी करावे करावा नियंत्रणासाठी पाण्यात पाण्यातून लिटर ग्रॅम फवारणी फवारावे आणि किंवा साठी मध्ये येत्या तुमच्या शेतकरी पिकावर पिकात घ्या द्यावे".split())
 HI_WORDS = set("है हैं करें करे में का की के से को लिए और या पर किसान फसल छिड़काव डालें दें करना होता चाहिए प्रति".split())
 ROMAN_HI = set("kare karen karein ke ki ka ko me mein se hai hain kisan ji dawa dava pani paani chidkav chhidkav hisab liye lie fasal khad mitti bhai aur ya par nahi hota kar karna dalen dale ghol mishran matra".split())
+BN_WORDS = set("এবং জন্য থেকে করে করুন করতে হয় হবে হয়েছে পারেন কিভাবে কী দিয়ে নিয়ে মধ্যে ওপর".split())
+AS_WORDS = set("আৰু বাবে পৰা কেনেকৈ হৈছে কৰক কৰিব কৰি কৰা দিব দিয়ক লগতে নহয় হয়নে কিয় পাৰি পাৰে".split())
+
+MR_STATES = {"MAHARASHTRA", "GOA"}
+HI_STATES = {
+    "UTTAR PRADESH", "MADHYA PRADESH", "BIHAR", "RAJASTHAN", "HARYANA",
+    "HIMACHAL PRADESH", "UTTARAKHAND", "UTTARANCHAL", "JHARKHAND", "JHARKAND",
+    "CHHATTISGARH", "CHATTISGARH", "DELHI", "NCT OF DELHI", "CHANDIGARH",
+}
+BN_STATES = {"WEST BENGAL", "TRIPURA"}
+AS_STATES = {"ASSAM"}
+SINGLE_SCRIPT_LANGS = frozenset({"gu", "pa", "ta", "te", "or", "kn"})
+KEEP_Q_SCRIPTS = frozenset({"lat", "dev", "bn", "pa", "gu", "or", "ta", "te", "kn"})
 
 
 def _count(words: list[str], vocab: set[str]) -> int:
     return sum(1 for w in words if w in vocab)
 
 
-def answer_lang(answer: str, state: str) -> str | None:
-    """Heuristic label from script + word lists + state. Not a model. None = out of scope
-    (other scripts, or romanised Hindi, which would be mislabelled English)."""
+def detect_answer_lang(answer: str, state: str = "") -> tuple[str | None, str]:
+    """Heuristic label from script + word lists + state. Not a model.
+    Returns (lang_or_None, detail_label), where detail_label distinguishes
+    'ambiguous' (Dev), 'ambiguous_bn_as' (Bengali/Assamese), 'ambiguous_code_mixed' (>=35% secondary script),
+    'romanised_hi', 'other_script', or 'none'.
+    """
     sc = script_of(answer)
-    words = re.findall(r"[\w\u0900-\u0963\u0966-\u097F]+", answer.lower())
+    if sc == "none":
+        return None, "none"
+    if sc == "ambiguous_code_mixed":
+        return None, "ambiguous_code_mixed"
+    words = _KEY_TOKEN.findall(answer.lower())
+    st = state.strip().upper()
     if sc == "lat":
         roman = _count(words, ROMAN_HI)
-        return None if roman >= 2 and roman / max(len(words), 1) >= 0.08 else "en"
+        if roman >= 2 and roman / max(len(words), 1) >= 0.08:
+            return None, "romanised_hi"
+        return "en", "en"
     if sc == "dev":
         mr, hi = _count(words, MR_WORDS), _count(words, HI_WORDS)
         if mr > hi:
-            return "mr"
+            return "mr", "mr"
         if hi > mr:
-            return "hi"
-        return "mr" if state.strip().upper() in {"MAHARASHTRA", "GOA"} else "hi"
-    return None
+            return "hi", "hi"
+        if st in MR_STATES:
+            return "mr", "mr"
+        if st in HI_STATES:
+            return "hi", "hi"
+        return None, "ambiguous"
+    if sc == "bn":
+        has_as_char = "\u09f0" in answer or "\u09f1" in answer   # Assamese ৰ / ৱ
+        bn_hits = _count(words, BN_WORDS)
+        as_hits = _count(words, AS_WORDS)
+        if has_as_char and bn_hits == 0:
+            return "as", "as"
+        if has_as_char and bn_hits > 0:
+            return None, "ambiguous_bn_as"
+        if bn_hits > as_hits:
+            return "bn", "bn"
+        if as_hits > bn_hits:
+            return "as", "as"
+        if bn_hits > 0:
+            return None, "ambiguous_bn_as"
+        if st in BN_STATES:
+            return "bn", "bn"
+        if st in AS_STATES:
+            return "as", "as"
+        return None, "ambiguous_bn_as"
+    if sc in SINGLE_SCRIPT_LANGS:
+        return sc, sc
+    return None, "other_script"
+
+
+def answer_lang(answer: str, state: str = "", *, return_ambiguous: bool = False) -> str | None:
+    """Heuristic label from script + word lists + state. Not a model.
+    None = out of scope (other scripts, romanised Hindi, code-mixed, or ambiguous),
+    unless return_ambiguous=True to inspect 'ambiguous' / 'ambiguous_bn_as' / 'ambiguous_code_mixed'.
+    """
+    lang, detail = detect_answer_lang(answer, state)
+    return detail if return_ambiguous else lang
 
 
 PREFIX = re.compile(r"^\s*(?:farmer\s+(?:is\s+)?(?:asked|asking|needs?|wants?|want|enquir\w*)\s*(?:query|information|info|for|about|on|regarding|to know about)?\s*(?:about|on|regarding|of|for)?\s*|(?:asked|asking|query|information|info)\s+(?:about|on|regarding)\s+|asking\s+about\s+|give\s+(?:me\s+)?information\s+(?:about|on|regarding)\s+|information\s+(?:about|regarding|on)\s+|tell\s+me\s+(?:about\s+)?)", re.I)
@@ -120,16 +193,16 @@ def strip_prefix(q: str) -> str:
     return out if len(out.split()) >= 2 else q
 
 
-_KEY_TOKEN = re.compile(r"[\w\u0900-\u0963\u0966-\u097F]+")
+_KEY_TOKEN = re.compile(r"[\w\u0900-\u0963\u0966-\u0DFF\u200c\u200d]+")
 
 
 def norm_key(s: str) -> str:
-    """Lowercase word tokens joined by spaces. Keeps Devanagari vowel signs (\\w alone drops them,
-    which made different Hindi/Marathi words collide during de-duplication)."""
+    """Lowercase word tokens joined by spaces. Keeps Indic vowel signs (\\w alone drops them,
+    which made different Indic words collide during de-duplication)."""
     return " ".join(_KEY_TOKEN.findall(s.lower()))
 
 
-SALUTE = re.compile(r"^\s*(?:(?:प्रि(?:य|ये|या)\s*)?(?:श्री\s*मान\s*जी|श्री\s*मान|महोदय(?:\s*जी)?|(?:किसान|किशान)\s*(?:भाईयों|भाईयो|भाइयों|भाई|जी)|कृषक(?:\s*(?:बंधु|बंधू))?|शेतकरी\s*(?:बंधू|बंधु|मित्र))|प्रिय|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))(?![\w\u0900-\u0963\u0966-\u097F])\s*[,:।!-]*\s*", re.I)   # whole word only: not "किसानों", "प्रियंका", "sirsa"
+SALUTE = re.compile(r"^\s*(?:(?:प्रि(?:य|ये|या)\s*)?(?:श्री\s*मान\s*जी|श्री\s*मान|महोदय(?:\s*जी)?|(?:किसान|किशान)\s*(?:भाईयों|भाईयो|भाइयों|भाई|जी)|कृषक(?:\s*(?:बंधु|बंधू))?|शेतकरी\s*(?:बंधू|बंधु|मित्र))|प्रिय|नमस्कार|dear\s+(?:sir|farmer)|respected\s+sir|sir|kisan\s+(?:ji|bhai))(?![\w\u0900-\u0963\u0966-\u0DFF\u200c\u200d])\s*[,:।!-]*\s*", re.I)   # whole word only: not "किसानों", "प्रियंका", "sirsa"
 REFERRAL = re.compile(r"(?:contact|consult|visit|call)\s+(?:your\s+)?(?:nearest\s+)?(?:kvk|krishi vigyan|agri(?:culture)?\s+officer|ado|block|district|veterinary|bank)"
                       r"|संपर्क\s*(?:करें|करे|करा|साधा|करावा)|सम्पर्क\s*(?:करें|करे)|भेट\s*द्या", re.I)
 ANS_LEAD = re.compile(r"^\s*(?:information|query|question|details?)\s+(?:regarding|about|on|of)\s+", re.I)
@@ -168,7 +241,7 @@ def _display_answer(q: str, a: str) -> str:
     qn, bn = norm_key(strip_prefix(q)), norm_key(body)
     if len(qn.split()) >= 4 and bn.startswith(qn):
         n = len(qn.split())
-        spans = list(re.finditer(r"[\w\u0900-\u0963\u0966-\u097F]+", body))
+        spans = list(_KEY_TOKEN.finditer(body))
         if len(spans) > n:
             d = body[spans[n].start():].lstrip(" ?:.-,")
     letters = [ch for ch in d if ch.isalpha() and ord(ch) < 0x250]
@@ -179,8 +252,20 @@ def _display_answer(q: str, a: str) -> str:
     return d[:1].upper() + d[1:] if d[:1].isascii() else d
 
 
-JUNK_ANS = re.compile(r"not sure about|no answer|wrong number|call (?:dropped|disconnected|cut)|disconnected (?:by|due)|"
-                      r"no response from|test call|blank call|call conference|not clear|not audible|call again|^\W*(?:na|nil|no|ok|yes|done)\W*$", re.I)
+THANK_YOU = re.compile(
+    r"thank\s*you\s*for\s*calling|kisan\s*call\s*cent(?:er|re).{0,30}(?:thank|welcome)|"
+    r"(?:કિસાન\s*કોલ\s*(?:સેન્ટર|સેંટર).{0,25}(?:કોલ|ફોન)\s*કર(?:વા|્યા|ાવ)|"
+    r"કોલ\s*કર(?:વા|્યા)\s*(?:બદલ|બાદલ).{0,25}(?:ધન્યવાદ|આભાર)|"
+    r"(?:ધન્યવાદ|આભાર)\s+.{0,30}કિસાન\s*કોલ\s*(?:સેન્ટર|સેંટર)|"
+    r"^\W*(?:ધન્યવાદ|આભાર)\W*$|(?:ધન્યવાદ|આભાર)\s*[\.।!]*\s*$)",
+    re.I,
+)
+JUNK_ANS = re.compile(
+    r"not sure about|no answer|wrong number|call (?:dropped|disconnected|cut)|disconnected (?:by|due)|"
+    r"no response from|test call|blank call|call conference|not clear|not audible|call again|"
+    r"^\W*(?:na|nil|no|ok|yes|done)\W*$|" + THANK_YOU.pattern,
+    re.I,
+)
 PRICE_ANS = re.compile(r"(?:रुपये|रुपए|रु\.?|rs\.?|₹)\s*/?\s*(?:(?:प्रति|per)\s*)?(?:क्विंटल|quint\w*|qtl)|(?:क्विंटल|quint\w*|qtl)\s*(?:रुपये|रुपए|rs)"
                        r"|बाजारभाव|बाजार\s*भाव|market\s*rates?|bazar\s*bhav", re.I)
 
@@ -219,8 +304,24 @@ def personal_case(q: str, a: str) -> bool:
     return bool(PERSONAL_I.search(a) or PERSONAL_NAME.search(a) or PERSONAL_NAME.search(q))
 
 
-def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
+def is_bad_crop(crop: str) -> bool:
+    """Reject missing or numeric-only KCC crop codes like '0', '10702', 'Na', 'NA', 'Unknown'."""
+    c = (crop or "").strip()
+    if c in ("", "0", "Na", "NA", "Unknown"):
+        return True
+    if re.search(r"[A-Za-z]{2}", c):
+        return False
+    # Allow Indic crop names (>=2 Indic letters) and synthetic test labels like "C0" (1 ASCII letter + digits),
+    # while rejecting numeric/punctuation-only codes ("0", "10702", "--") and lone symbols ("A", "1A").
+    if sum(0x0900 <= ord(ch) <= 0x0D7F and ch.isalpha() for ch in c) >= 2:
+        return False
+    return not re.fullmatch(r"[A-Za-z]\d+", c)
+
+
+def keep_record(q: str, a: str, qtype: str, category: str, crop: str | None = None) -> bool:
     if not q or not a or is_template(q):
+        return False
+    if crop is not None and is_bad_crop(crop):
         return False
     if qtype.strip().lower() == "weather" or category.strip().lower() == "weather":
         return False
@@ -228,7 +329,7 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
         return False
     if MANDI.search(a[:120]) or re.search(r"\bprice\b|\brates? of\b|market\s*rates?|भाव|दाम", q, re.I):
         return False
-    if is_referral_only(a) or is_junk_answer(a) or PRICE_ANS.search(a) or answer_adds_little(q, a):
+    if is_referral_only(a) or is_junk_answer(a) or THANK_YOU.search(q) or PRICE_ANS.search(a) or answer_adds_little(q, a):
         return False
     nq, na = len(q.split()), len(a.split())
     if nq < 3 or nq > 40 or na < 4 or na > 120:
@@ -237,7 +338,7 @@ def keep_record(q: str, a: str, qtype: str, category: str) -> bool:
         return False
     if sum(ch.isdigit() for ch in q) > len(q) * 0.3:
         return False
-    if script_of(q) != "lat" and script_of(q) != "dev":
+    if script_of(q) not in KEEP_Q_SCRIPTS:
         return False
     return True
 
@@ -254,7 +355,7 @@ def _h(s: str) -> int:
 
 
 def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int | None = None,
-          reservoir: int = 200_000):
+          reservoir: int = 200_000, keep_call_id: bool = False):
     """rows: iterable of dicts (streamed). Returns (corpus, heldout, stats).
 
     Every accepted record goes through a per-language reservoir sample (Algorithm R),
@@ -277,9 +378,10 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
         if not keep_record(q, a, str(r.get("QueryType", "")), str(r.get("Category", ""))):
             stats["drop_quality"] += 1
             continue
-        lang = answer_lang(a, str(r.get("StateName", "")))
+        lang, lang_detail = detect_answer_lang(a, str(r.get("StateName", "")))
         if lang is None:
             stats["drop_other_script"] += 1
+            stats[f"drop_lang_{lang_detail}"] += 1
             continue
         q, nq = mask_pii(q)
         a, na = mask_pii(a)
@@ -288,6 +390,10 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
             continue
         if personal_case(q, a):
             stats["drop_personal_case"] += 1
+            continue
+        crop = str(r.get("Crop", "")).strip()
+        if is_bad_crop(crop):
+            stats["drop_bad_crop"] += 1
             continue
         pair = _h(norm_key(q) + "|" + norm_key(a))
         if pair in seen_pair:
@@ -300,7 +406,6 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
             stats["drop_dup_question"] += 1
             continue
         seen_q.add(qk)
-        crop = str(r.get("Crop", "")).strip()
         ek = _h(qs + "|" + crop.lower())
         if ek in seen_e:
             stats["drop_dup_embed_text"] += 1
@@ -315,6 +420,8 @@ def build(rows, seed: int = 7, quota: dict | None = None, heldout_per_lang: int 
                 "query_type": str(r.get("QueryType", "")).strip(),
                 "state": place(r.get("StateName")), "district": place(r.get("DistrictName")),
                 "date": str(r.get("CreatedOn", ""))[:10]}
+        if keep_call_id and r.get("KCCCallID") is not None:
+            item["kcc_call_id"] = r["KCCCallID"]
         n_acc[lang] += 1
         bucket = res[lang]
         if len(bucket) < reservoir:
@@ -370,9 +477,10 @@ RENAME = {"_Year": "year", "_Month": "month"}
 DROP_COLS = {"KCCCallID", "_StateCD", "_DistrictCd", "BlockName"}   # call IDs / codes / block: not needed
 
 
-def iter_rows(*srcs: str):
+def iter_rows(*srcs: str, keep_call_id: bool = False):
     """Stream rows from parquet files and/or directories of parquet parts, in the order given."""
     import pyarrow.parquet as pq
+    drop_cols = DROP_COLS - {"KCCCallID"} if keep_call_id else DROP_COLS
     files = []
     for src in srcs:
         p = Path(src)
@@ -380,7 +488,7 @@ def iter_rows(*srcs: str):
     for n, f in enumerate(files, 1):
         t = pq.read_table(f)
         t = t.rename_columns([RENAME.get(c, c) for c in t.column_names])
-        keep = [c for c in t.column_names if c not in DROP_COLS]
+        keep = [c for c in t.column_names if c not in drop_cols]
         for r in t.select(keep).to_pylist():
             yield r
         if n % 100 == 0:
@@ -395,9 +503,11 @@ def main() -> None:
     ap.add_argument("--per-lang", type=int, default=None, help="corpus records per answer language")
     ap.add_argument("--heldout", type=int, default=HELDOUT_PER_LANG, help="held-out records per language")
     ap.add_argument("--source-name", default="")
+    ap.add_argument("--keep-call-id", action="store_true", help="preserve KCCCallID provenance as kcc_call_id on kept records")
     a = ap.parse_args()
     quota = {l: a.per_lang for l in QUOTA} if a.per_lang else QUOTA
-    corpus, heldout, stats = build(iter_rows(*a.src), quota=quota, heldout_per_lang=a.heldout)
+    corpus, heldout, stats = build(iter_rows(*a.src, keep_call_id=a.keep_call_id), quota=quota,
+                                   heldout_per_lang=a.heldout, keep_call_id=a.keep_call_id)
     stats["source"] = a.source_name or " + ".join(a.src)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

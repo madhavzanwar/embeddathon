@@ -29,6 +29,18 @@ def test_script_classification():
     assert script_of_query({"lang": "en", "question": "pink bollworm in cotton"}) == "english"
 
 
+@pytest.mark.parametrize("lang,question,expected", [
+    ("ta", "நெல் பயிரில் தண்டு துளைப்பான் பூச்சியை எவ்வாறு கட்டுப்படுத்துவது", "tamil"),
+    ("gu", "કપાસમાં ગુલાબી ઈયળના નિયંત્રણ માટે શું કરવું જોઈએ", "gujarati"),
+    ("pa", "ਨਰਮੇ ਵਿੱਚ ਗੁਲਾਬੀ ਸੁੰਡੀ ਦੀ ਰੋਕਥਾਮ ਕਿਵੇਂ ਕਰੀਏ", "gurmukhi"),
+    ("te", "వరి పంటలో సుడి దోమ నివారణకు ఏ మందు పిచికారీ చేయాలి", "telugu"),
+    ("or", "ଧାନ ଫସଲରେ କାଣ୍ଡବିନ୍ଧା ପୋକ ଦମନ ପାଇଁ କଣ ସିଞ୍ଚନ କରିବେ", "odia"),
+    ("bn", "ধানের মাজরা পোকা দমনে কোন কীটনাশক স্প্রে করব", "bengali"),
+])
+def test_script_classification_multilingual(lang, question, expected):
+    assert script_of_query({"lang": lang, "question": question}) == expected
+
+
 def test_weak_match_uses_exact_crop_labels():
     # regression: substring "gram" used to accept pigeon pea / moong records for a chickpea question
     assert not weak_match(rec("x", "Pigeon pea (red gram/arhar/tur)", "pod borer", "spray"), CHICKPEA_Q)
@@ -103,6 +115,32 @@ def test_question_files_valid(path, expected_script):
         assert script_of_query(q) == want, q
 
 
+MULTILINGUAL_SCRIPTS = {
+    "ta": "tamil",
+    "gu": "gujarati",
+    "pa": "gurmukhi",
+    "te": "telugu",
+    "or": "odia",
+    "bn": "bengali",
+}
+
+
+def test_multilingual_question_and_oos_files_valid():
+    qs = [json.loads(l) for l in open(ROOT / "eval/questions_multilingual_draft.jsonl", encoding="utf-8") if l.strip()]
+    assert qs and len({q["id"] for q in qs}) == len(qs)
+    assert {q["lang"] for q in qs} == set(MULTILINGUAL_SCRIPTS)
+    for q in qs:
+        assert q["expect_crops"] and q["expect_terms"]
+        assert script_of_query(q) == MULTILINGUAL_SCRIPTS[q["lang"]], q
+
+    oos = [json.loads(l) for l in open(ROOT / "eval/oos_multilingual_draft.jsonl", encoding="utf-8") if l.strip()]
+    assert oos and len({q["id"] for q in oos}) == len(oos)
+    assert {q["lang"] for q in oos} == set(MULTILINGUAL_SCRIPTS)
+    for q in oos:
+        assert q["question"].strip()
+        assert script_of_query(q) == MULTILINGUAL_SCRIPTS[q["lang"]], q
+
+
 # ---------------------------------------------------------------- end to end on a fixture
 def test_evaluate_script_end_to_end(tmp_path):
     from app.param2 import Embedder
@@ -126,3 +164,44 @@ def test_evaluate_script_end_to_end(tmp_path):
     assert "STAND-IN RESULTS: NOT Param 2" in rep
     assert "| en | english | 1 | 1 | 100% | 100% | 100% | 100% | 0 | 0 |" in rep
     assert (out / "manual_review.csv").read_text().count("\n") == 1 + 1 + 3   # header + 1 word hit (only r2 shares words) + 3 meaning rows (always top 3)
+
+
+def test_evaluate_script_multilingual_multi_file_args(tmp_path):
+    from app.param2 import Embedder
+    corpus = [
+        dict(rec("r1", "Wheat", "yellow rust", "spray propiconazole", lang="en"), embed_text="Wheat: yellow rust", district="D", state="S", date="2020-01-01"),
+        dict(rec("r2", "Paddy (Dhan)", "paddy stem borer", "நெல் தண்டு துளைப்பான் மருந்து", lang="ta"), embed_text="Paddy (Dhan): paddy stem borer", district="D", state="TAMILNADU", date="2021-01-01"),
+        dict(rec("r3", "Cotton (Kapas)", "pink bollworm", "કપાસમાં ગુલાબી ઈયળ માટે દવા", lang="gu"), embed_text="Cotton (Kapas): pink bollworm", district="D", state="GUJARAT", date="2021-01-01"),
+    ]
+    (tmp_path / "corpus.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in corpus), encoding="utf-8")
+    vec = Embedder(backend="hash_standin").embed([r["embed_text"] for r in corpus], kind="document")
+    vd = tmp_path / "vec"
+    vd.mkdir()
+    np.save(vd / "vectors.npy", vec.astype(np.float16))
+    (vd / "vectors_meta.json").write_text(json.dumps({"backend": "hash_standin", "model": "stand-in", "dim": 256, "count": 3, "created": "test"}))
+    q1 = tmp_path / "q1.jsonl"
+    q2 = tmp_path / "q2.jsonl"
+    q1.write_text(json.dumps({"id": "e1", "lang": "en", "question": "yellow rust", "expect_crops": ["Wheat"], "expect_terms": ["rust"]}) + "\n", encoding="utf-8")
+    q2.write_text(json.dumps({"id": "t1", "lang": "ta", "question": "நெல் தண்டு துளைப்பான்", "expect_crops": ["Paddy (Dhan)"], "expect_terms": ["தண்டு துளைப்பான்"]}, ensure_ascii=False) + "\n", encoding="utf-8")
+    o1 = tmp_path / "o1.jsonl"
+    o2 = tmp_path / "o2.jsonl"
+    o1.write_text(json.dumps({"id": "o1", "lang": "en", "question": "cricket score"}) + "\n", encoding="utf-8")
+    o2.write_text(json.dumps({"id": "o2", "lang": "ta", "question": "ரயில் டிக்கெட்"}, ensure_ascii=False) + "\n", encoding="utf-8")
+    h1 = tmp_path / "h1.jsonl"
+    h2 = tmp_path / "h2.jsonl"
+    h1.write_text(json.dumps(dict(corpus[1], id="ht1"), ensure_ascii=False) + "\n", encoding="utf-8")
+    h2.write_text(json.dumps(dict(corpus[2], id="hg1"), ensure_ascii=False) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    r = subprocess.run([
+        sys.executable, str(ROOT / "scripts" / "evaluate.py"),
+        "--vectors-dir", str(vd), "--corpus", str(tmp_path / "corpus.jsonl"),
+        "--questions", str(q1), str(q2), "--oos", str(o1), str(o2), "--heldout", str(h1), str(h2),
+        "--out-dir", str(out),
+    ], capture_output=True, text=True, cwd=ROOT, env={"MODEL_CALL_LOG": str(tmp_path / "calls.jsonl"), "PATH": "/usr/bin:/bin"})
+    assert r.returncode == 0, r.stderr
+    rep = (out / "EVAL_STANDIN.md").read_text(encoding="utf-8")
+    assert "| en | english | 1 | 1 |" in rep
+    assert "| ta | tamil | 1 | 1 |" in rep
+    assert rep.index("| en | english |") < rep.index("| ta | tamil |")
+    assert "| ta | 1 |" in rep and "| gu | 1 |" in rep
+    assert rep.index("| ta | 1 |") < rep.index("| gu | 1 |")

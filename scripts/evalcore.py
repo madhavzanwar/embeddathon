@@ -5,14 +5,27 @@ from __future__ import annotations
 import time
 from collections import defaultdict
 
-SCRIPTS = ("devanagari", "romanised", "english")
+INDIC_SCRIPTS = (
+    ("devanagari", 0x0900, 0x097F),
+    ("bengali", 0x0980, 0x09FF),
+    ("gurmukhi", 0x0A00, 0x0A7F),
+    ("gujarati", 0x0A80, 0x0AFF),
+    ("odia", 0x0B00, 0x0B7F),
+    ("tamil", 0x0B80, 0x0BFF),
+    ("telugu", 0x0C00, 0x0C7F),
+    ("kannada", 0x0C80, 0x0CFF),
+)
+SCRIPTS = tuple(name for name, _, _ in INDIC_SCRIPTS) + ("romanised", "english")
 
 
 def script_of_query(q: dict) -> str:
-    """Rule, not a model: Devanagari letters dominate -> devanagari; else English questions -> english; else romanised."""
+    """Rule, not a model: dominant Indic Unicode block (>50% of letters) -> that script; else English questions -> english; else romanised."""
     letters = [ch for ch in q["question"] if ch.isalpha()]
-    if letters and sum(0x900 <= ord(ch) <= 0x97F for ch in letters) > len(letters) / 2:
-        return "devanagari"
+    if letters:
+        half = len(letters) / 2
+        for name, lo, hi in INDIC_SCRIPTS:
+            if sum(lo <= ord(ch) <= hi for ch in letters) > half:
+                return name
     return "english" if q["lang"] == "en" else "romanised"
 
 

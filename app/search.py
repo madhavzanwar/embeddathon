@@ -22,10 +22,19 @@ from .param2 import CONFIG, Embedder, EmbedError, NotConfigured, StandInForbidde
 from .textutil import normalize
 
 
-def _is_devanagari(q: str) -> bool:
-    """Rule: query is mostly Devanagari letters (no model)."""
+def _is_indic(q: str) -> bool:
+    """Rule: query is mostly Indic-script letters (Devanagari..Malayalam, U+0900-U+0D7F; no model)."""
     letters = [ch for ch in q if ch.isalpha()]
-    return bool(letters) and sum(0x900 <= ord(ch) <= 0x97F for ch in letters) > len(letters) / 2
+    return bool(letters) and sum(0x0900 <= ord(ch) <= 0x0D7F for ch in letters) > len(letters) / 2
+
+
+_is_devanagari = _is_indic
+
+# Matches >=2 adjacent ASCII letters OR >=2 Indic base letters (allowing Indic combining signs/joiners
+# between them, while blocking Indic digits and dandas); paired with alpha count >= 2 to reject Tamil No numerals.
+_FACET_LABEL = re.compile(
+    r"[A-Za-z]{2}|(?:(?=[\u0900-\u0D7F])[^\W\d_])(?:(?![\d।॥])[\u0900-\u0D7F\u200c\u200d])*(?:(?=[\u0900-\u0D7F])[^\W\d_])"
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ("id", "question", "answer", "answer_display", "crop", "district", "state", "date", "answer_lang")
@@ -310,7 +319,7 @@ class Searcher:
                 self._by[f].setdefault(c.get(f), []).append(i)
         self._by = {f: {k: np.array(v) for k, v in d.items()} for f, d in self._by.items()}
         # Two plain word indexes so the baseline is FAIR: corpus questions are typed in Latin
-        # letters, so a Devanagari query can only match words inside the (Devanagari) answers.
+        # letters, so an Indic-script query can only match words inside the (Indic-script) answers.
         self.bm25 = BM25([c.get("embed_text") or c["question"] for c in corpus])
         self.bm25_ans = BM25([(c.get("embed_text") or c["question"]) + " " + c["answer"] for c in corpus])
 
@@ -339,7 +348,7 @@ class Searcher:
     def _word_hits(self, q: str, crop: Optional[str] = None, state: Optional[str] = None) -> tuple[list[int], dict]:
         """BM25 order (top 20 after filters, same advice removed) and scores. Plain word counting, no model."""
         filt = crop is not None or state is not None
-        hits = (self.bm25_ans if _is_devanagari(q) else self.bm25).search(q, 5000 if filt else 20)
+        hits = (self.bm25_ans if _is_indic(q) else self.bm25).search(q, 5000 if filt else 20)
         hits = [(i, v) for i, v in hits if self._keep(i, crop, state)][:20]
         return self._dedupe([i for i, _ in hits], self.corpus), dict(hits)
 
@@ -467,7 +476,7 @@ class Searcher:
             cnt: dict = {}
             for i in idx:
                 v = self.corpus[i].get(f)
-                if v and v not in ("Others", "Na", "NA") and re.search(r"[A-Za-z]{2}", v):   # no "0" / "10702" labels
+                if v and v not in ("Others", "Na", "NA") and _FACET_LABEL.search(v) and sum(ch.isalpha() for ch in v) >= 2:   # no "0" / "10702" / Indic-digit labels
                     cnt[v] = cnt.get(v, 0) + 1
             out[f] = [{"value": v, "n": n} for v, n in sorted(cnt.items(), key=lambda x: (-x[1], x[0]))][: self.cfg.get("max_facets", 6)]
         return out

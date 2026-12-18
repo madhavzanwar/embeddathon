@@ -2,13 +2,13 @@
 every call logged like any other) and save the vectors next to the corpus vectors. See app/query_cache.py.
 
 Sources, in this order (duplicates after app.query_cache.key are dropped):
-  prepared  data/prepared_questions.jsonl   hand-written likely farmer questions (mr / hi / en, some romanised)
-  eval      eval/questions_draft.jsonl, eval/questions_romanised_draft.jsonl
-  generated data/prepared_generated.jsonl      crop x problem templates (scripts/make_prepared.py)
-  oos       eval/oos_questions.jsonl          off-topic questions (they must still get "not sure"; never suggested)
+  prepared  data/prepared_questions.jsonl        hand-written likely farmer questions (mr / hi / en, some romanised)
+  eval      eval/questions_draft.jsonl, eval/questions_romanised_draft.jsonl, eval/questions_multilingual_draft.jsonl
+  generated data/prepared_generated.jsonl           crop x problem templates (scripts/make_prepared.py)
+  oos       eval/oos_questions.jsonl, eval/oos_multilingual_draft.jsonl  off-topic questions (they must still get "not sure"; never suggested)
   eval_old  eval/questions_romanised_draft_v1.jsonl  romanised test questions as worded before 17 Dec: the
             manual-review CSV was made from them, so scripts/calibrate_human.py needs their vectors; never suggested
-  heldout   data/heldout.jsonl               450 real KCC questions kept out of the corpus
+  heldout   data/heldout.jsonl, data/heldout_multilingual.jsonl  real KCC questions kept out of the corpus (when present)
 
 Usage:
   python scripts/cache_queries.py                         # Param 2 -> data/query_cache_*
@@ -33,9 +33,13 @@ from app.search import query_text, query_wording  # noqa: E402
 
 SOURCES = [("prepared", "data/prepared_questions.jsonl"), ("eval", "eval/questions_draft.jsonl"),
            ("generated", "data/prepared_generated.jsonl"),
-           ("eval", "eval/questions_romanised_draft.jsonl"), ("oos", "eval/oos_questions.jsonl"),
+           ("eval", "eval/questions_romanised_draft.jsonl"),
+           ("eval", "eval/questions_multilingual_draft.jsonl"),
+           ("oos", "eval/oos_questions.jsonl"),
+           ("oos", "eval/oos_multilingual_draft.jsonl"),
            ("eval_old", "eval/questions_romanised_draft_v1.jsonl"),
-           ("heldout", "data/heldout.jsonl")]
+           ("heldout", "data/heldout.jsonl"),
+           ("heldout", "data/heldout_multilingual.jsonl")]
 
 
 def collect(root: Path = ROOT) -> list[dict]:

@@ -32,14 +32,23 @@ from app.search import Searcher, choose_threshold, load_index  # noqa: E402
 from app.textutil import tokens  # noqa: E402
 from scripts.evalcore import SCRIPTS, evaluate_questions, jaccard  # noqa: E402
 
+LANG_ORDER = ("mr", "hi", "en", "ta", "gu", "pa", "te", "or", "bn")
+
+
+def ordered_langs(seen) -> list[str]:
+    """Canonical language order followed by any additional observed language codes."""
+    seen_set = set(seen)
+    return [L for L in LANG_ORDER if L in seen_set] + sorted(seen_set - set(LANG_ORDER))
+
+
 ap = argparse.ArgumentParser()
 ap.add_argument("--vectors-dir", default=str(ROOT / "data"))
 ap.add_argument("--corpus", default=str(ROOT / "data" / "corpus.jsonl"))
 ap.add_argument("--out-dir", default=None, help="default: reports/ (Param 2) or reports/standin/")
 ap.add_argument("--questions", nargs="+", default=[str(ROOT / "eval" / "questions_draft.jsonl"),
                                                    str(ROOT / "eval" / "questions_romanised_draft.jsonl")])
-ap.add_argument("--oos", default=str(ROOT / "eval" / "oos_questions.jsonl"))
-ap.add_argument("--heldout", default=str(ROOT / "data" / "heldout.jsonl"))
+ap.add_argument("--oos", nargs="+", default=[str(ROOT / "eval" / "oos_questions.jsonl")])
+ap.add_argument("--heldout", nargs="+", default=[str(ROOT / "data" / "heldout.jsonl")])
 ap.add_argument("--heldout-n", type=int, default=450)
 ap.add_argument("--max-wrong-rate", type=float, default=0.10)
 ap.add_argument("--use-saved-vectors", action="store_true",
@@ -50,7 +59,8 @@ a = ap.parse_args()
 
 
 def jl(p):
-    return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
+    with open(p, encoding="utf-8") as f:
+        return [json.loads(l) for l in f if l.strip()]
 
 
 def pct(x, n):
@@ -92,14 +102,14 @@ cell, fails, rows, top1_in, lat = evaluate_questions(
     questions, corpus, lambda t, L: S.word_search(t, L, 3), lambda t, L: S.meaning_search(t, L), (EmbedError,))
 
 oos_scores = []
-for q in jl(a.oos):
+for q in [q for p in a.oos for q in jl(p)]:
     try:
         oos_scores.append(S.meaning_search(q["question"], q["lang"])["top1"])
     except EmbedError:
         pass
 
 hd = defaultdict(lambda: defaultdict(int))
-for h in jl(a.heldout)[: a.heldout_n]:
+for h in [h for p in a.heldout for h in jl(p)][: a.heldout_n]:
     L = h["answer_lang"]
     words = S.word_search(h["question"], L, 3)
     try:
@@ -124,7 +134,7 @@ md += [f"Backend: `{meta['backend']}` | model: {meta['model']} | dim {meta['dim'
        "## 1. Test questions by language and script (weak automatic match; proxy, not a human judgement)", "",
        "| Language | Written in | N | Answerable | Words hit@1 | Words hit@3 | Meaning hit@1 | Meaning hit@3 | Only meaning found it | Only words found it |",
        "|---|---|---|---|---|---|---|---|---|---|"]
-for L in ("mr", "hi", "en"):
+for L in ordered_langs(L for L, _ in cell):
     for sc in SCRIPTS:
         g = cell.get((L, sc))
         if not g:
@@ -134,7 +144,7 @@ for L in ("mr", "hi", "en"):
 md += ["", "Hit rates are over *answerable* questions only. Unanswerable questions are listed under Failures.", "",
        "## 2. Held-out KCC questions (never in the corpus; Latin script as typed by call-centre staff)", "",
        "| Answer language | N | Words hit@3 | Meaning hit@3 |", "|---|---|---|---|"]
-for L in ("mr", "hi", "en"):
+for L in ordered_langs(L for L, _ in hd):
     w, m_ = hd[(L, "words")], hd[(L, "meaning")]
     md.append(f"| {L} | {m_['n']} | {pct(w['h3'], w['n'])} | {pct(m_['h3'], m_['n'])} |")
 md += ["", (f"## 3. Query latency: not measured in this run ({n_saved[0]} saved query vectors used, {n_saved[1]} live calls)"
